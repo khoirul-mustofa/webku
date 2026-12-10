@@ -28,7 +28,6 @@ vendor/bin/pint --test      # cek format tanpa mengubah
 ```
 Catatan:
 - PHP lokal berasal dari Laravel Herd (`~/.config/herd/bin/php.bat`); jalankan perintah `php`/`composer`/`vendor/bin/*` lewat PowerShell — di Git Bash `php` tidak ditemukan.
-- `vendor/bin/pint --test` saat ini masih gagal pada beberapa file bawaan skeleton (lihat `RTD-006` di backlog); jangan perbaiki di luar task tersebut.
 - Di `phpunit.xml` baris `DB_CONNECTION=sqlite` / `:memory:` masih dikomentari, sehingga test memakai database dari `.env`.
 
 ## Dokumen Rujukan
