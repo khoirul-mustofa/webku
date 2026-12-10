@@ -1,0 +1,14 @@
+# 14 — Environment Variables
+
+Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan mencatat nilai secret.
+
+| Variable | Tujuan | Required | Catatan |
+|---|---|---:|---|
+| `APP_ENV` | Environment aplikasi | Ya | development/staging/production sesuai stack |
+| `APP_URL` | Base URL aplikasi | Ya | Jangan gunakan URL localhost di production |
+| `DATABASE_URL` | Koneksi database | Ya | Simpan aman |
+| `REDIS_URL` | Cache/queue jika dipakai | Kondisional | Jangan dokumentasikan credential |
+| `XENDIT_SECRET_KEY` | Secret API Xendit | Kondisional | Server-side only |
+| `XENDIT_WEBHOOK_TOKEN` | Verifikasi webhook jika mekanisme yang dipakai memerlukannya | Kondisional | Ikuti dokumentasi resmi dan konfigurasi akun |
+
+Tambahkan variabel lain hanya setelah benar-benar digunakan. Catat nama, fungsi, required/optional, environment scope, dan prosedur rotasi—bukan nilainya.
