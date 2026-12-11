@@ -20,6 +20,7 @@
 - Security review untuk perubahan auth, payment, license, dan upload.
 - Cookie `admin_sidebar` sengaja dikecualikan dari enkripsi karena ditulis JS; isinya hanya preferensi tampilan (`collapsed`/`expanded`) dan server hanya membandingkannya dengan string tetap.
 - Upload gambar (Implemented, RTD-035): hanya staf, throttle 30/menit, whitelist JPG/PNG/WebP (SVG ditolak karena bisa memuat script), maks 5 MB dan 6000 px. File diproses ulang dengan GD lalu disimpan dengan nama UUID dan ekstensi dari MIME, sehingga metadata (termasuk lokasi GPS) dan isi non-gambar terbuang. Form artikel hanya menerima path yang cocok dengan pola upload dan ada di disk (`bail` mencegah path traversal mencapai Storage).
+- Lupa/atur ulang password (Implemented, RTD-036): selain throttle per email dari password broker, middleware `ThrottlePasswordResetRequests` (dipasang lewat `fortify.middleware`) membatasi per IP: `POST /forgot-password` 5×/menit dan 20×/jam, `POST /reset-password` 10×/menit. Batas terlampaui dibalas error validasi pada field `email`; karena per IP, pesannya tidak membocorkan email mana yang terdaftar.
 
 ## Incident
 Isolasi dampak, rotasi secret yang terpapar, simpan bukti relevan, nilai data terdampak, pulihkan layanan, dan dokumentasikan tindakan. Jangan melakukan penghapusan bukti/log.

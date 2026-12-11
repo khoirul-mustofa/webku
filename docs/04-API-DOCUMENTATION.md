@@ -37,9 +37,9 @@ Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halam
 | POST | `/login` | `login.store` | `email`, `password`, `remember`; rate limit 5×/menit per email+IP; sukses → `/admin` |
 | POST | `/logout` | `logout` | Keluar → `/` |
 | GET | `/forgot-password` | `password.request` | Form lupa password |
-| POST | `/forgot-password` | `password.email` | Kirim tautan reset; respons sama untuk email terdaftar/tidak |
+| POST | `/forgot-password` | `password.email` | Kirim tautan reset; respons sama untuk email terdaftar/tidak; per IP maks 5×/menit dan 20×/jam (error validasi `email`, RTD-036) |
 | GET | `/reset-password/{token}` | `password.reset` | Form password baru (`?email=`) |
-| POST | `/reset-password` | `password.update` | `token`, `email`, `password`, `password_confirmation` → `/login` |
+| POST | `/reset-password` | `password.update` | `token`, `email`, `password`, `password_confirmation` → `/login`; per IP maks 10×/menit (RTD-036) |
 | PUT | `/user/password` | `user-password.update` | Ganti password (login); `current_password`, `password`, `password_confirmation` |
 | GET/POST | `/user/confirm-password` | `password.confirm` | Konfirmasi password; berlaku `AUTH_PASSWORD_TIMEOUT` detik (default 3 jam). Dipakai halaman keamanan dan semua route 2FA |
 | GET | `/two-factor-challenge` | `two-factor.login` | Form kode 2FA setelah password benar (`Auth/TwoFactorChallenge`, tamu saja) |
