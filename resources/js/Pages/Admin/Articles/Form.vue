@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, useForm } from '@inertiajs/vue3';
 import StatusBadge from '@/Components/Admin/StatusBadge.vue';
+import CoverImageField from '@/Components/Admin/CoverImageField.vue';
 import MarkdownEditor from '@/Components/Admin/MarkdownEditor.vue';
 import FormField from '@/Components/FormField.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -17,6 +18,7 @@ const form = useForm({
     slug: props.article?.slug ?? '',
     category_id: props.article?.category_id ?? '',
     excerpt: props.article?.excerpt ?? '',
+    cover_image: props.article?.cover_image ?? '',
     body: props.article?.body ?? '',
     meta_title: props.article?.meta_title ?? '',
     meta_description: props.article?.meta_description ?? '',
@@ -26,7 +28,7 @@ const form = useForm({
 
 function submit() {
     const options = { preserveScroll: true };
-    const payload = (data) => ({ ...data, category_id: data.category_id || null });
+    const payload = (data) => ({ ...data, category_id: data.category_id || null, cover_image: data.cover_image || null });
 
     if (props.article) {
         form.transform(payload).put(props.article.updateUrl, options);
@@ -97,6 +99,10 @@ function destroy() {
                             <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
                         </select>
                     </FormField>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 bg-white p-5">
+                    <CoverImageField v-model="form.cover_image" :initial-url="article?.coverUrl ?? null" :error="form.errors.cover_image" />
                 </div>
 
                 <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5">

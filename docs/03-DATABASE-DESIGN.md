@@ -67,3 +67,11 @@ Tabel baru `audit_logs` (migration `2026_12_11_025054_create_audit_logs_table`).
 | `created_at` | timestamp, index | Tanpa `updated_at` |
 
 Morph map dipaksa (`Relation::enforceMorphMap` di `AppServiceProvider`). Retensi/pruning belum ada (`Planned`).
+
+## Perubahan RTD-035 (Implemented)
+
+| Tabel | Kolom | Keterangan |
+|---|---|---|
+| `articles` | `cover_image` (string, nullable) | Path gambar sampul di disk `public` (`uploads/YYYY/MM/<uuid>.jpg\|png\|webp`). Divalidasi terhadap pola path dan keberadaan file. Migration `2026_12_11_033241_add_cover_image_to_articles_table` (tanpa `down()`, lihat catatan audit log). |
+
+File upload belum punya tabel sendiri; jejaknya ada di `audit_logs` (`image.uploaded`). Pembersihan file yatim (diunggah tetapi tidak dipakai) belum ada (`Planned`).

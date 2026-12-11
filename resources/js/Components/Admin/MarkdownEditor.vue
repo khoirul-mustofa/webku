@@ -14,6 +14,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { common, createLowlight } from 'lowlight';
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { ACCEPTED_IMAGE_TYPES, uploadImage } from '@/Components/Admin/uploadImage.js';
 import Icon from '@/Components/Icon.vue';
 
 const model = defineModel({ type: String, default: '' });
@@ -54,7 +55,80 @@ const panelUrl = ref('');
 const panelAlt = ref('');
 const panelError = ref('');
 const panelInput = ref(null);
+const altInput = ref(null);
+const fileInput = ref(null);
+const uploading = ref(false);
 let lastEmitted = model.value;
+
+/** Gambar hasil paste/drop: unggah, lalu minta deskripsi lewat panel gambar. */
+function imageFrom(files) {
+    return Array.from(files ?? []).find((file) => file.type.startsWith('image/'));
+}
+
+function handleFiles(files) {
+    const file = imageFrom(files);
+
+    if (!file) {
+        return false;
+    }
+
+    startUpload(file);
+
+    return true;
+}
+
+async function startUpload(file) {
+    if (panel.value !== 'image') {
+        await openPanel('image');
+    }
+
+    uploading.value = true;
+    panelError.value = '';
+
+    try {
+        const result = await uploadImage(file);
+        panelUrl.value = result.url;
+        await nextTick();
+        altInput.value?.focus();
+    } catch (error) {
+        panelError.value = error.message;
+    } finally {
+        uploading.value = false;
+    }
+}
+
+function onFileChosen(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (file) {
+        startUpload(file);
+    }
+}
+
+function editorProps() {
+    return {
+        attributes: editorAttributes(),
+        handlePaste: (view, event) => {
+            if (!imageFrom(event.clipboardData?.files)) {
+                return false;
+            }
+
+            event.preventDefault();
+
+            return handleFiles(event.clipboardData.files);
+        },
+        handleDrop: (view, event, slice, moved) => {
+            if (moved || !imageFrom(event.dataTransfer?.files)) {
+                return false;
+            }
+
+            event.preventDefault();
+
+            return handleFiles(event.dataTransfer.files);
+        },
+    };
+}
 
 function editorAttributes() {
     return {
@@ -93,7 +167,7 @@ const editor = useEditor({
         CharacterCount,
         Markdown.configure({ markedOptions: { gfm: true } }),
     ],
-    editorProps: { attributes: editorAttributes() },
+    editorProps: editorProps(),
     onUpdate: ({ editor: instance }) => {
         lastEmitted = instance.getMarkdown();
         model.value = lastEmitted;
@@ -112,7 +186,7 @@ watch(model, (value) => {
 
 watch(
     () => [props.describedby, props.invalid, props.label],
-    () => editor.value?.setOptions({ editorProps: { attributes: editorAttributes() } }),
+    () => editor.value?.setOptions({ editorProps: editorProps() }),
 );
 
 onBeforeUnmount(() => editor.value?.destroy());
@@ -202,7 +276,19 @@ function normalizeUrl(value, allowMailto) {
     return /^[a-z][a-z0-9+.-]*:/i.test(url) ? null : `https://${url}`;
 }
 
+/** Enter di kolom isian memasang; Enter di tombol tetap menjalankan tombolnya. */
+function onPanelEnter(event) {
+    if (event.target.tagName === 'INPUT') {
+        event.preventDefault();
+        applyPanel();
+    }
+}
+
 function applyPanel() {
+    if (uploading.value) {
+        return;
+    }
+
     const url = normalizeUrl(panelUrl.value, panel.value === 'link');
 
     if (url === null) {
@@ -331,7 +417,7 @@ function handleKeydown(event) {
                     role="group"
                     :aria-label="panel === 'link' ? 'Pasang tautan' : 'Sisipkan gambar'"
                     class="flex flex-col gap-2 border-b border-slate-200 bg-white px-3 py-2.5 sm:flex-row sm:items-start"
-                    @keydown.enter.prevent="applyPanel"
+                    @keydown.enter="onPanelEnter"
                     @keydown.esc.prevent="closePanel"
                 >
                     <div class="flex-1 space-y-2">
@@ -348,13 +434,20 @@ function handleKeydown(event) {
                             :aria-describedby="panelError ? `${uid}-panel-error` : undefined"
                         />
                         <template v-if="panel === 'image'">
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                <button type="button" class="btn-secondary py-1.5" :disabled="uploading" @click="fileInput?.click()">
+                                    {{ uploading ? 'Mengunggah…' : 'Unggah dari komputer' }}
+                                </button>
+                                <span>atau tempel URL di atas. JPG, PNG, WebP, maks 5 MB. Bisa juga paste/seret gambar ke editor.</span>
+                                <input ref="fileInput" type="file" :accept="ACCEPTED_IMAGE_TYPES" class="sr-only" tabindex="-1" aria-hidden="true" @change="onFileChosen" />
+                            </div>
                             <label :for="`${uid}-alt`" class="sr-only">Deskripsi gambar</label>
-                            <input :id="`${uid}-alt`" v-model="panelAlt" type="text" maxlength="200" class="form-input" placeholder="Deskripsi gambar (wajib, untuk pembaca layar dan SEO)" />
+                            <input :id="`${uid}-alt`" ref="altInput" v-model="panelAlt" type="text" maxlength="200" class="form-input" placeholder="Deskripsi gambar (wajib, untuk pembaca layar dan SEO)" />
                         </template>
                         <p v-if="panelError" :id="`${uid}-panel-error`" class="text-xs text-red-600">{{ panelError }}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" class="btn-primary py-1.5" @click="applyPanel">{{ panel === 'link' ? 'Pasang tautan' : 'Sisipkan gambar' }}</button>
+                        <button type="button" class="btn-primary py-1.5" :disabled="uploading" @click="applyPanel">{{ panel === 'link' ? 'Pasang tautan' : 'Sisipkan gambar' }}</button>
                         <button v-if="panel === 'link' && editor.isActive('link')" type="button" class="btn-secondary py-1.5" @click="removeLink">Lepas</button>
                         <button type="button" class="btn-secondary py-1.5" @click="closePanel">Batal</button>
                     </div>

@@ -107,3 +107,24 @@ Verifikasi:
 Risiko / tindak lanjut:
 - Simpan pertama artikel lama lewat editor bisa menormalkan format Markdown (isi sama), terlihat di diff audit log.
 - Gambar via URL eksternal: pertimbangkan membatasi ke domain sendiri setelah RTD-035.
+
+## RTD-035: Upload gambar konten dan sampul artikel
+
+- Owner/agent: Claude Code
+- Branch: `feat/RTD-035-image-upload`
+- Tanggal selesai: 2026-12-11
+- Scope: endpoint `POST /admin/uploads/images` + `App\Support\ImageUploader` (re-encode GD, buang EXIF, perbaiki orientasi, batasi 2000 px); upload dari editor (tombol, paste, drag & drop); kolom `articles.cover_image` + `CoverImageField`; sampul di kartu, halaman artikel, `og:image`, dan JSON-LD `image`; terjemahan validasi file.
+- Non-goals: pustaka media, sampul produk, pembersihan file yatim, CDN/object storage.
+
+Acceptance criteria:
+- [x] Upload tervalidasi MIME, ukuran, dan dimensi; SVG dan file palsu ditolak
+- [x] Gambar bisa disisipkan dari editor tanpa menulis URL
+- [x] Sampul artikel tampil di situs dan pratinjau media sosial
+
+Verifikasi:
+- `php artisan test`: 100 test lulus (8 test upload, termasuk path traversal pada `cover_image` yang sebelumnya menghasilkan 500 dan kini ditolak 422); `vendor/bin/pint`: lulus; `npm run build`: sukses.
+- Browser (SSR aktif): unggah sampul, unggah gambar dari panel, drop, dan paste ke editor; deskripsi kosong ditolak; simpan; sampul tampil di daftar artikel publik.
+
+Risiko / tindak lanjut:
+- File yang diunggah tetapi tidak jadi dipakai tetap tersimpan (`Planned`: pembersihan berkala).
+- Server production wajib `storage:link`, ekstensi `gd` + `exif`, dan batas upload ≥ 5 MB.
