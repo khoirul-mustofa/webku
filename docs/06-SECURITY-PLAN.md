@@ -14,7 +14,7 @@
 - TLS untuk koneksi publik.
 - Secret tidak disimpan dalam Git.
 - Admin routes dilindungi di backend.
-- Audit perubahan penting.
+- Audit perubahan penting. Implemented (RTD-034): tabel `audit_logs` mencatat buat/ubah/hapus artikel, kategori, produk; pembuatan staf dan perubahan role (`app:create-staff`); ganti/reset password; aktif/nonaktif 2FA dan buat ulang kode pemulihan. Perubahan konten dan log ditulis dalam satu transaksi DB. Hanya admin yang bisa membaca (memuat IP staf, termasuk data pribadi); tidak ada fitur ubah/hapus. Login gagal/berhasil belum dicatat (`Planned`).
 - Backup terenkripsi dan uji restore berkala.
 - Staging terpisah dari production.
 - Security review untuk perubahan auth, payment, license, dan upload.

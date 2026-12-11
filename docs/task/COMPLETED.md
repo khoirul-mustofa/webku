@@ -61,3 +61,26 @@ Verifikasi:
 
 Risiko / tindak lanjut:
 - Token warna masih `Proposed` (RTD-004); sidebar gelap perlu diselaraskan saat desain FigCraft disetujui.
+
+## RTD-034: Audit log tindakan admin
+
+- Owner/agent: Claude Code
+- Branch: `feat/RTD-034-audit-log`
+- Tanggal selesai: 2026-12-11
+- Scope: tabel `audit_logs` + model `AuditLog` (`record()`, `recordChanges()`, `diff()`); pencatatan di controller artikel/kategori/produk (satu transaksi dengan perubahan), `app:create-staff` (staf baru, perubahan role), aksi Fortify ganti/reset password, listener event 2FA Fortify; halaman `/admin/audit-log` (admin saja) dengan filter jenis dan staf; morph map.
+- Perbaikan ikutan: menyimpan form artikel tanpa mengubah waktu terbit dulu memotong detik `published_at` (input `datetime-local` tanpa detik) sehingga tercatat sebagai perubahan palsu. `ArticleRequest::publishedAt()` kini mempertahankan nilai lama bila menitnya sama.
+- Non-goals: log login berhasil/gagal, retensi/pruning, ekspor, halaman manajemen user.
+
+Acceptance criteria:
+- [x] Buat/ubah/hapus artikel, kategori, produk tercatat (siapa, kapan, apa, kolom yang berubah)
+- [x] Perubahan role tercatat, termasuk dari CLI
+- [x] Nilai rahasia (password, secret 2FA) tidak pernah masuk log
+- [x] Hanya admin yang bisa melihat; tidak ada route ubah/hapus
+
+Verifikasi:
+- `php artisan test`: 90 test lulus (7 test audit log + 1 regresi `published_at`; test regresi terbukti gagal sebelum perbaikan); `vendor/bin/pint`: lulus; `npm run build`: sukses.
+- Browser (1440px dan 390px): ubah judul artikel, log tampil dengan 1 kolom berubah, rincian `<details>`, filter; console tanpa error/warning.
+
+Risiko / tindak lanjut:
+- Tabel tumbuh terus; perlu kebijakan retensi (`Planned`).
+- IP staf adalah data pribadi; batasi akses DB dan cantumkan di kebijakan privasi bila dibutuhkan.

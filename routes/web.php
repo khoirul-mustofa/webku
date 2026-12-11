@@ -28,6 +28,7 @@ Route::prefix('admin')
         Route::resource('articles', Admin\ArticleController::class)->except('show');
         Route::resource('categories', Admin\CategoryController::class)->except('show');
         Route::resource('products', Admin\ProductController::class)->except('show');
+        Route::get('/audit-log', Admin\AuditLogController::class)->name('audit-logs.index');
         Route::get('/akun/password', [Admin\AccountController::class, 'password'])->name('account.password');
         Route::get('/akun/keamanan', [Admin\AccountController::class, 'security'])
             ->middleware('password.confirm')

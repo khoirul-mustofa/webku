@@ -3,8 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -47,7 +49,10 @@ class CreateStaffUser extends Command
         $user = User::where('email', $email)->first();
 
         if ($user) {
-            $user->forceFill(['role' => UserRole::from($role)])->save();
+            DB::transaction(function () use ($user, $role): void {
+                $user->forceFill(['role' => UserRole::from($role)])->save();
+                AuditLog::recordChanges('user.role_changed', $user);
+            });
             $this->info("Role {$email} diubah menjadi {$role}.");
 
             return self::SUCCESS;
@@ -61,7 +66,12 @@ class CreateStaffUser extends Command
         );
 
         $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
-        $user->forceFill(['role' => UserRole::from($role), 'email_verified_at' => now()])->save();
+        $user->forceFill(['role' => UserRole::from($role), 'email_verified_at' => now()]);
+
+        DB::transaction(function () use ($user): void {
+            $user->save();
+            AuditLog::record('user.created', $user, ['role' => ['from' => null, 'to' => $user->role->value]]);
+        });
 
         $this->info("Akun {$role} {$email} berhasil dibuat.");
 

@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
+use App\Models\AuditLog;
 use App\Models\Product;
 use App\Support\Seo;
 use App\Support\UniqueSlug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -62,7 +64,11 @@ class ProductController extends Controller
         $product = new Product($request->safe()->except('slug'));
         $product->slug = $request->validated('slug') ?: UniqueSlug::make(Product::class, $request->validated('name'), maxLength: 170);
         $product->currency = 'IDR';
-        $product->save();
+
+        DB::transaction(function () use ($product): void {
+            $product->save();
+            AuditLog::record('product.created', $product);
+        });
 
         return to_route('admin.products.edit', $product)->with('success', 'Produk berhasil dibuat.');
     }
@@ -78,7 +84,11 @@ class ProductController extends Controller
     {
         $product->fill($request->safe()->except('slug'));
         $product->slug = $request->validated('slug') ?: UniqueSlug::make(Product::class, $request->validated('name'), $product->id, 170);
-        $product->save();
+
+        DB::transaction(function () use ($product): void {
+            $product->save();
+            AuditLog::recordChanges('product.updated', $product);
+        });
 
         return to_route('admin.products.edit', $product)->with('success', 'Perubahan produk disimpan.');
     }
@@ -90,7 +100,10 @@ class ProductController extends Controller
     {
         Gate::authorize('delete', $product);
 
-        $product->delete();
+        DB::transaction(function () use ($product): void {
+            AuditLog::record('product.deleted', $product);
+            $product->delete();
+        });
 
         return to_route('admin.products.index')->with('success', 'Produk dihapus.');
     }

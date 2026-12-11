@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Article;
+use App\Models\Category;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +35,17 @@ class AppServiceProvider extends ServiceProvider
 
         // Hanya staf (admin/editor) yang boleh masuk panel admin.
         Gate::define('access-admin', fn (User $user): bool => $user->isStaff());
+
+        // Audit log memuat aktivitas semua staf (termasuk IP), jadi hanya admin.
+        Gate::define('view-audit-log', fn (User $user): bool => $user->isAdmin());
+
+        // Alias pendek untuk kolom polymorphic (mis. `audit_logs.subject_type`), bukan nama class.
+        Relation::enforceMorphMap([
+            'article' => Article::class,
+            'category' => Category::class,
+            'product' => Product::class,
+            'user' => User::class,
+        ]);
 
         Password::defaults(fn () => $this->app->isProduction()
             ? Password::min(10)->letters()->numbers()->uncompromised()
