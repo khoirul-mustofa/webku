@@ -10,7 +10,7 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
 - Acceptance criteria:
   - [x] Stack dan alasan keputusan terdokumentasi
   - [x] Disetujui pemilik produk (2026-12-11): semua halaman/frontend memakai Vue.js rilis terbaru via Inertia + SSR → ADR `Accepted`
-  - [ ] Dokumen deployment final (proses SSR di server) setelah hosting ditetapkan
+  - [ ] Dokumen deployment final (proses SSR di server) setelah hosting production ditetapkan (staging sudah: `docs/10`, RTD-050)
 - Status: keputusan diterima; dokumentasi diperbarui.
 
 ## RTD-031: Upgrade Inertia.js ke v3

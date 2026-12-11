@@ -18,14 +18,14 @@ Situs uji `https://rakitide.my.id` di shared hosting cPanel + CloudLinux (LiteSp
 | Hal | Nilai |
 |---|---|
 | Akses | SSH `rakitide@rakitide.my.id` port 22, key `ed25519` (alias lokal `rakitide` di `~/.ssh/config`) |
-| Runtime | PHP 8.4 (`/usr/local/bin/php`), Composer, Git, MySQL. Node tidak ada di PATH (tersedia lewat CloudLinux "Setup Node.js App", belum dipakai) |
+| Runtime | PHP 8.4 (`/usr/local/bin/php`), Composer, Git, MySQL. Node tidak ada di PATH; SSR memakai `/opt/alt/alt-nodejs22/root/usr/bin/node` (CloudLinux) langsung |
 | Kode | `/home/rakitide/rakitide-app` (clone `origin/main` dari GitHub) |
 | Document root | `~/public_html` adalah symlink ke `rakitide-app/public`; isi bawaan hosting disimpan di `~/public_html.bak` |
 | Environment | `APP_ENV=staging`, `APP_DEBUG=false`, `robots.txt` otomatis `Disallow: /`, `SESSION_SECURE_COOKIE=true`, log `daily` |
-| SSR | Mati (`INERTIA_SSR_ENABLED=false`): halaman dirender di browser. Wajib diaktifkan sebelum production (SEO), lihat RTD-050 |
+| SSR | Aktif (RTD-050). `node bootstrap/ssr/ssr.js` mendengarkan di Unix socket `storage/framework/ssr.sock` (izin 600), bukan port TCP, karena port `127.0.0.1` di hosting bersama bisa diakses akun lain. `.env`: `INERTIA_SSR_ENABLED=true`, `INERTIA_SSR_SOCKET=/home/rakitide/rakitide-app/storage/framework/ssr.sock`, `INERTIA_SSR_URL=http://localhost`. Proses dijaga `scripts/ssr-supervise.sh` (cron tiap menit, start ulang bila `/health` gagal; log `storage/logs/ssr.log`). Bundel SSR mandiri (`ssr.noExternal`), jadi server tidak butuh `node_modules`. Panel admin tidak di-SSR |
 | Database | MySQL `rakitide_app` / user `rakitide_app` (dibuat lewat cPanel UAPI, password acak hanya di `.env` server) |
 | Email | SMTP hosting, akun `noreply@rakitide.my.id`, `MAIL_HOST=rakitide.my.id` port 465 (`smtps`). Resolver server belum mengenal `mail.rakitide.my.id` saat setup; sertifikat berlaku untuk `rakitide.my.id` |
-| Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit) dan `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen) |
+| Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit), `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen), dan `scripts/ssr-supervise.sh` |
 | Upload | `php artisan storage:link` sudah dijalankan |
 
 Deploy berikutnya dari komputer developer (main harus bersih dan sama dengan `origin/main`):
@@ -34,8 +34,8 @@ Deploy berikutnya dari komputer developer (main harus bersih dan sama dengan `or
 scripts/deploy-staging.sh
 ```
 
-Skrip membangun aset Vite di lokal, menyalakan maintenance mode, `git reset --hard origin/main` di server, `composer install --no-dev`, mengunggah `public/build` dan `bootstrap/ssr`, lalu `migrate --force`, `optimize`, `queue:restart`, dan `up`. Bila satu langkah gagal, situs tetap di maintenance mode sampai skrip dijalankan ulang dengan sukses.
+Skrip membangun aset Vite di lokal, menyalakan maintenance mode, `git reset --hard origin/main` di server, `composer install --no-dev`, mengunggah `public/build` dan `bootstrap/ssr`, lalu `migrate --force`, `optimize`, `queue:restart`, `scripts/ssr-supervise.sh restart` (memuat bundel SSR baru), dan `up`; terakhir memperingatkan bila beranda tidak ter-render SSR. Bila satu langkah gagal, situs tetap di maintenance mode sampai skrip dijalankan ulang dengan sukses.
 
 **PHP untuk web:** situs memakai PHP 8.4 dari CloudLinux ("Select PHP Version"), yang punya `pdo_mysql`. Jangan mengubah PHP domain lewat cPanel **MultiPHP Manager**: menu itu menulis `AddHandler application/x-httpd-ea-php84` ke `public/.htaccess`, dan `ea-php84` di server ini tidak punya driver MySQL sehingga semua halaman error 500 (`could not find driver`, terjadi 2026-12-11, RTD-052). Bila terjadi, jalankan `git checkout -- public/.htaccess` di server; `scripts/deploy-staging.sh` juga memulihkannya karena memakai `git reset --hard`, dan skrip gagal bila `/` atau `/login` tidak 200.
 
-Belum ada di staging: backup database terjadwal, monitoring/uptime check, kunci Xendit test (`XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`), dan akun admin (buat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app:create-staff --email=... --role=admin`).
+Akun admin dibuat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app:create-staff --email=... --role=admin`. Belum ada di staging: backup database terjadwal dan monitoring/uptime check (RTD-051).

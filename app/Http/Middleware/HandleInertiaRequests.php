@@ -19,6 +19,13 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
+     * Panel admin tidak butuh SEO; tanpa SSR beban server SSR lebih ringan.
+     *
+     * @var array<int, string>
+     */
+    protected $withoutSsr = ['admin', 'admin/*'];
+
+    /**
      * Determines the current asset version.
      *
      * @see https://inertiajs.com/asset-versioning
