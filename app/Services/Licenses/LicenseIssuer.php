@@ -12,6 +12,7 @@ use LogicException;
  * Menerbitkan lisensi untuk order lunas. Dipanggil oleh OrderPaymentService di dalam
  * transaksi yang sama dengan perubahan status order, sehingga order lunas selalu
  * punya lisensi dan kegagalan menerbitkan lisensi membatalkan status lunas.
+ * Juga mencabut lisensi saat order di-refund.
  */
 class LicenseIssuer
 {
@@ -47,6 +48,22 @@ class LicenseIssuer
         ])->save();
 
         return $license;
+    }
+
+    /**
+     * Cabut lisensi aktif milik order (refund, RTD-045). Mengembalikan true bila ada
+     * lisensi yang dicabut. Dipanggil di dalam transaksi perubahan status order.
+     */
+    public function revokeFor(Order $order): bool
+    {
+        $license = License::query()->where('order_id', $order->id)->lockForUpdate()->first();
+        if ($license === null || $license->status === LicenseStatus::Revoked) {
+            return false;
+        }
+
+        $license->forceFill(['status' => LicenseStatus::Revoked, 'revoked_at' => now()])->save();
+
+        return true;
     }
 
     private function uniqueKey(): string

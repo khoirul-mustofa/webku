@@ -106,6 +106,8 @@ Tabel `orders` (migration `2026_12_11_043057_create_orders_table`, tanpa `down()
 | `payment_url` | string 255, nullable | Halaman bayar hosted |
 | `payment_id` | string 64, nullable | `py-...` setelah lunas |
 | `expires_at`, `paid_at` | timestamp nullable | |
+| `refunded_at` | timestamp nullable | Waktu admin mencatat refund (RTD-045) |
+| `refund_reason` | string 500 nullable | Alasan refund dari admin (RTD-045) |
 | `created_at`, `updated_at` | timestamp | Index `(user_id, status)`, `(status, created_at)` |
 
 Kolom status/pembayaran tidak mass-assignable; hanya `App\Services\Payments\OrderPaymentService` yang mengubahnya.
@@ -129,7 +131,7 @@ Tabel `licenses` (migration `2026_12_11_080614_create_licenses_table`, tanpa `do
 | `activation_limit` | unsigned smallint nullable | Snapshot dari produk saat terbit; perubahan produk tidak mengubah lisensi yang sudah terjual |
 | `updates_until` | timestamp | `paid_at` + 12 bulan (`License::UPDATE_PERIOD_MONTHS`) |
 | `status` | string 20 | `active`, `revoked` (`App\Enums\LicenseStatus`) |
-| `revoked_at` | timestamp nullable | Diisi saat refund (RTD-045, `Planned`) |
+| `revoked_at` | timestamp nullable | Diisi saat order di-refund (RTD-045, `LicenseIssuer::revokeFor()`) |
 | `created_at`, `updated_at` | timestamp | Index `(user_id, status)` |
 
 Tidak ada kolom mass-assignable; lisensi hanya dibuat oleh `App\Services\Licenses\LicenseIssuer`, di dalam transaksi yang sama dengan perubahan order menjadi `paid`. Tabel aktivasi perangkat belum ada (`Planned`, RTD-047).

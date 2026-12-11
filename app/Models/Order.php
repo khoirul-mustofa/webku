@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 
@@ -20,6 +21,9 @@ class Order extends Model
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
 
+    /** Batas pengajuan refund sejak pembayaran (ADR 0004). */
+    public const REFUND_WINDOW_DAYS = 7;
+
     protected $fillable = [];
 
     protected function casts(): array
@@ -29,6 +33,7 @@ class Order extends Model
             'status' => OrderStatus::class,
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
+            'refunded_at' => 'datetime',
         ];
     }
 
@@ -60,6 +65,12 @@ class Order extends Model
     public function formattedAmount(): string
     {
         return Number::currency($this->amount, in: $this->currency, locale: 'id', precision: 0);
+    }
+
+    /** Batas akhir pengajuan refund oleh pembeli; null bila belum lunas. */
+    public function refundDeadline(): ?Carbon
+    {
+        return $this->paid_at?->copy()->addDays(self::REFUND_WINDOW_DAYS);
     }
 
     /** Masih bisa dibayar lewat tautan yang sama. */

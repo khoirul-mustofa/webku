@@ -1,5 +1,5 @@
 <script setup>
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
 import AdminPagination from '@/Components/Admin/AdminPagination.vue';
 import EmptyState from '@/Components/EmptyState.vue';
@@ -47,7 +47,9 @@ function applyFilters() {
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     <tr v-for="order in orders.data" :key="order.reference">
-                        <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-700">{{ order.reference }}</td>
+                        <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">
+                            <Link :href="order.url" class="text-brand-700 hover:text-brand-900 hover:underline">{{ order.reference }}</Link>
+                        </td>
                         <td class="px-4 py-3">
                             <span class="block font-medium text-slate-900">{{ order.customer }}</span>
                             <span class="block text-xs text-slate-500">{{ order.email }}</span>

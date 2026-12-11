@@ -41,7 +41,7 @@ class LicenseController extends Controller
             ->withQueryString()
             ->through(fn (License $license): array => [
                 'id' => $license->id,
-                'maskedKey' => '*****-*****-*****-*****-'.Str::afterLast($license->key, '-'),
+                'maskedKey' => $license->maskedKey(),
                 'product' => $license->product_name,
                 'productVersion' => $license->product_version,
                 'customer' => $license->user->name,

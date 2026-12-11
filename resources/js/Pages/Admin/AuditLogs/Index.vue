@@ -29,6 +29,7 @@ const actions = {
     'product.created': ['membuat produk', 'created'],
     'product.updated': ['mengubah produk', 'updated'],
     'product.deleted': ['menghapus produk', 'deleted'],
+    'order.refunded': ['mencatat refund pesanan', 'deleted'],
     'user.created': ['membuat akun staf', 'security'],
     'user.role_changed': ['mengubah role', 'security'],
     'user.password_changed': ['mengganti password', 'security'],
@@ -68,6 +69,9 @@ const fields = {
     meta_title: 'Meta title',
     meta_description: 'Meta description',
     status: 'Status',
+    refunded_at: 'Waktu refund',
+    refund_reason: 'Alasan refund',
+    license: 'Lisensi',
     published_at: 'Waktu terbit',
     role: 'Role',
 };
@@ -104,6 +108,7 @@ const hasFilters = () => Boolean(props.filters.type || props.filters.user);
                 <option value="article">Artikel</option>
                 <option value="category">Kategori</option>
                 <option value="product">Produk</option>
+                <option value="order">Pesanan</option>
                 <option value="user">Akun staf</option>
             </select>
             <label for="user" class="sr-only">Pelaku</label>

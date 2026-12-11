@@ -97,7 +97,7 @@ class AuditLog extends Model
 
     private static function labelFor(Model $subject): ?string
     {
-        $label = $subject->getAttribute('title') ?? $subject->getAttribute('name');
+        $label = $subject->getAttribute('title') ?? $subject->getAttribute('name') ?? $subject->getAttribute('reference');
 
         return $label === null ? null : Str::limit((string) $label, 250);
     }

@@ -41,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
         // Data order memuat email pelanggan dan nominal, jadi hanya admin.
         Gate::define('view-orders', fn (User $user): bool => $user->isAdmin());
 
+        // Refund mengubah uang dan mencabut lisensi pembeli: hanya admin (RTD-045).
+        Gate::define('refund-orders', fn (User $user): bool => $user->isAdmin());
+
         Gate::define('view-licenses', fn (User $user): bool => $user->isAdmin());
 
         Gate::define('view-audit-log', fn (User $user): bool => $user->isAdmin());
