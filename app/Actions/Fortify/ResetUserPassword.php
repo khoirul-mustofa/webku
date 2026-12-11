@@ -30,6 +30,8 @@ class ResetUserPassword implements ResetsUserPasswords
             'password' => Hash::make($input['password']),
         ])->save();
 
-        AuditLog::record('user.password_reset', $user, actor: $user);
+        if ($user->isStaff()) {
+            AuditLog::record('user.password_reset', $user, actor: $user);
+        }
     }
 }

@@ -28,13 +28,27 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 | GET | `/sitemap.xml` | `sitemap` | XML sitemap berisi URL publik saja |
 | GET | `/robots.txt` | `robots` | `Disallow: /` di luar production; menyertakan URL sitemap |
 
+## Akun pelanggan (Implemented, RTD-042)
+Middleware `auth` + `noindex`. Pelanggan = user tanpa role.
+
+| Method | Path | Name | Keterangan |
+|---|---|---|---|
+| GET | `/akun` | `account.dashboard` | Ringkasan akun (`Account/Dashboard`); butuh email terverifikasi (`verified`), bila belum → `/email/verify`. Lisensi dan pesanan masih empty state (`Planned`, RTD-043/044) |
+| GET | `/akun/profil` | `account.profile` | Ubah nama/email dan password (`Account/Profile`); bisa dibuka sebelum verifikasi agar email yang salah bisa diperbaiki |
+
 ## Auth (Implemented, RTD-032: Laravel Fortify)
 Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halaman Vue via Inertia.
 
 | Method | Path | Name | Keterangan |
 |---|---|---|---|
 | GET | `/login` | `login` | Halaman masuk (`Auth/Login`) |
-| POST | `/login` | `login.store` | `email`, `password`, `remember`; rate limit 5×/menit per email+IP (terlampaui: error validasi `email`, RTD-041); sukses → `/admin` |
+| POST | `/login` | `login.store` | `email`, `password`, `remember`; rate limit 5×/menit per email+IP (terlampaui: error validasi `email`, RTD-041); sukses → staf ke `/admin`, pelanggan ke `/akun` (atau URL yang dituju sebelumnya, RTD-042) |
+| GET | `/register` | `register` | Form daftar pelanggan (`Auth/Register`, RTD-042) |
+| POST | `/register` | `register.store` | `name`, `email` (disimpan huruf kecil, unik), `password`, `password_confirmation`; akun baru tanpa role; kirim email verifikasi → `/akun`; per IP maks 5×/menit dan 20×/jam |
+| GET | `/email/verify` | `verification.notice` | Halaman "cek email" (`Auth/VerifyEmail`) |
+| GET | `/email/verify/{id}/{hash}` | `verification.verify` | Tautan bertanda tangan dari email; throttle 6/menit → `/akun?verified=1` |
+| POST | `/email/verification-notification` | `verification.send` | Kirim ulang tautan verifikasi; throttle 6/menit |
+| PUT | `/user/profile-information` | `user-profile-information.update` | `name`, `email`; ganti email mengosongkan `email_verified_at` dan mengirim verifikasi baru |
 | POST | `/logout` | `logout` | Keluar → `/` |
 | GET | `/forgot-password` | `password.request` | Form lupa password |
 | POST | `/forgot-password` | `password.email` | Kirim tautan reset; respons sama untuk email terdaftar/tidak; per IP maks 5×/menit dan 20×/jam (error validasi `email`, RTD-036) |
@@ -43,7 +57,7 @@ Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halam
 | PUT | `/user/password` | `user-password.update` | Ganti password (login); `current_password`, `password`, `password_confirmation` |
 | GET/POST | `/user/confirm-password` | `password.confirm` | Konfirmasi password; berlaku `AUTH_PASSWORD_TIMEOUT` detik (default 3 jam). Dipakai halaman keamanan dan semua route 2FA |
 | GET | `/two-factor-challenge` | `two-factor.login` | Form kode 2FA setelah password benar (`Auth/TwoFactorChallenge`, tamu saja) |
-| POST | `/two-factor-challenge` | `two-factor.login.store` | `code` (TOTP 6 digit) atau `recovery_code`; rate limit 5×/menit per sesi login (terlampaui: error validasi `code`, RTD-041); sukses → `/admin` |
+| POST | `/two-factor-challenge` | `two-factor.login.store` | `code` (TOTP 6 digit) atau `recovery_code`; rate limit 5×/menit per sesi login (terlampaui: error validasi `code`, RTD-041); sukses → halaman awal sesuai role |
 | POST | `/user/two-factor-authentication` | `two-factor.enable` | Buat secret (status menunggu konfirmasi). Butuh konfirmasi password |
 | POST | `/user/confirmed-two-factor-authentication` | `two-factor.confirm` | `code` → 2FA aktif. Error di error bag `confirmTwoFactorAuthentication` |
 | DELETE | `/user/two-factor-authentication` | `two-factor.disable` | Nonaktifkan / batalkan setup (UI menyembunyikan tombol nonaktif untuk admin) |

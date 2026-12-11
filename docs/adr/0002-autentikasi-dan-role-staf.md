@@ -26,6 +26,6 @@ Panel admin untuk mengelola artikel, kategori, dan produk butuh login dan otoris
 ## Consequences
 - Menambah dependency `laravel/fortify` (beserta paket passkeys yang ikut terpasang walau belum dipakai).
 - Menambah role baru berarti mengubah enum, policy, dan test matriks hak akses.
-- Saat akun pelanggan dibangun: aktifkan `Features::registration()` dan `emailVerification()`, lalu tentukan redirect login per role (saat ini semua login diarahkan ke `/admin`; user tanpa role mendapat 403).
+- Akun pelanggan (RTD-042, ADR 0004): `Features::registration()`, `emailVerification()`, dan `updateProfileInformation()` aktif; login mengarahkan staf ke `/admin` dan pelanggan ke `/akun` (`App\Http\Responses\LoginResponse`). Pelanggan yang membuka `/admin` tetap 403.
 - Audit log tindakan admin belum ada (RTD-034).
 - Admin yang kehilangan perangkat autentikator dan semua kode pemulihan tidak bisa masuk sendiri; pemulihan butuh admin lain atau akses server (hapus kolom 2FA user tersebut). Prosedurnya perlu dibakukan sebelum launch.

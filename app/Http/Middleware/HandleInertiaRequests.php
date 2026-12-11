@@ -49,6 +49,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $request->user()->role?->value,
                     'isStaff' => $request->user()->isStaff(),
                     'isAdmin' => $request->user()->isAdmin(),
+                    'emailVerified' => $request->user()->hasVerifiedEmail(),
                 ] : null,
             ],
             // Preferensi UI admin dari cookie (tidak dienkripsi, ditulis oleh JS); hanya memengaruhi tampilan.

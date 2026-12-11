@@ -168,7 +168,7 @@ Verifikasi:
 - Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
 - Branch: `feat/RTD-036-password-reset-throttle`
 - Tanggal selesai: 2026-12-11
-- Scope: middleware `App\Http\Middleware\ThrottlePasswordResetRequests` di `fortify.middleware`; `POST /forgot-password` 5×/menit + 20×/jam per IP, `POST /reset-password` 10×/menit per IP; pesan `passwords.ip_throttled`.
+- Scope: middleware `App\Http\Middleware\ThrottleGuestAuthRequests` di `fortify.middleware`; `POST /forgot-password` 5×/menit + 20×/jam per IP, `POST /reset-password` 10×/menit per IP; pesan `passwords.ip_throttled`.
 - Non-goals: CAPTCHA, throttle login/2FA (sudah ada; tampilan 429 dicatat sebagai RTD-041).
 
 Acceptance criteria:
@@ -193,3 +193,28 @@ Acceptance criteria:
 
 Verifikasi:
 - `php artisan test`: 110 test lulus (2 test throttle diperbarui); `vendor/bin/pint`: lulus.
+
+## RTD-001: Validasi keputusan produk dan model lisensi
+
+- Owner/agent: pemilik produk (keputusan), Claude Code (pencatatan)
+- Tanggal selesai: 2026-12-11
+- Hasil: `docs/adr/0004-model-lisensi-checkout-dan-refund.md` (Accepted): sekali bayar + update 1 tahun, batas aktivasi per produk, wajib akun terverifikasi, refund manual 7 hari. Pajak, mata uang, dan metode pembayaran masih sementara (IDR, harga final).
+
+## RTD-042: Akun pelanggan (registrasi, verifikasi email, halaman akun)
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11; keputusan di ADR 0004)
+- Branch: `feat/RTD-042-customer-accounts`
+- Tanggal selesai: 2026-12-11
+- Scope: Fortify `registration`, `emailVerification`, `updateProfileInformation`; `CreateNewUser`, `UpdateUserProfileInformation`; `User implements MustVerifyEmail`; `LoginResponse` per role; `/akun` dan `/akun/profil`; halaman `Auth/Register`, `Auth/VerifyEmail`, `Account/*`, `AccountLayout`; header publik (Masuk/Akun); email auth berbahasa Indonesia; throttle registrasi per IP (`ThrottleGuestAuthRequests`, sebelumnya `ThrottlePasswordResetRequests`).
+- Non-goals: order, pembayaran, lisensi (RTD-043/044), hapus akun, login sosial, 2FA pelanggan.
+
+Acceptance criteria:
+- [x] Pengunjung bisa daftar; akun baru tanpa role dan belum terverifikasi; email verifikasi terkirim
+- [x] `/akun` butuh email terverifikasi; tautan verifikasi mengaktifkan akun
+- [x] Login: staf ke `/admin`, pelanggan ke `/akun`; pelanggan di `/admin` 403
+- [x] Ganti email mewajibkan verifikasi ulang; ganti password berjalan
+- [x] Registrasi di-throttle per IP; role tidak bisa disisipkan dari form
+
+Verifikasi:
+- `php artisan test`: 119 test lulus (10 test baru di `tests/Feature/Auth/CustomerAccountTest.php`); `vendor/bin/pint`: lulus; `npm run build`: sukses.
+- Browser dengan SSR: daftar → halaman cek email → tautan dari log email (teks Indonesia) → `/akun`; ganti email di `/akun/profil` (390 px) memunculkan peringatan belum terverifikasi; tanpa overflow; console tanpa error. User uji dihapus setelahnya.

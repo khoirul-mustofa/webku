@@ -29,6 +29,12 @@ Home, article listing, article detail, category, product listing, product detail
 - Sampul tampil di `ArticleCard` (atas kartu) dan halaman artikel (di bawah header, `fetchpriority="high"`), serta sebagai `og:image` + `twitter:card=summary_large_image`.
 - Belum ada: pewarnaan sintaks di halaman publik, pustaka media (pilih ulang gambar lama) (`Planned`).
 
+## Akun pelanggan (Implemented, RTD-042)
+- `Auth/Register`, `Auth/VerifyEmail` memakai `AuthLayout`. Halaman login berjudul "Masuk" (staf dan pelanggan) dengan tautan ke daftar.
+- `Layouts/AccountLayout.vue` membungkus `PublicLayout`: judul, menu akun (Ringkasan, Profil & password, Keluar) di kiri pada desktop dan baris horizontal di mobile.
+- `Account/Dashboard`: empty state lisensi dan pesanan. `Account/Profile`: form profil dan ganti password, peringatan kuning bila email belum terverifikasi.
+- Header publik: tamu melihat tombol "Masuk", pelanggan "Akun", staf "Admin".
+
 ## Teknologi frontend
 Semua halaman (publik, akun, checkout, admin) dibangun dengan Vue.js 3 rilis terbaru lewat Inertia.js v2 (ADR 0001). Gunakan `<script setup>`, satu root element per komponen, `<Link>` Inertia untuk navigasi internal, dan komponen bersama sebelum membuat yang baru. Halaman Blade baru tidak dibuat.
 
