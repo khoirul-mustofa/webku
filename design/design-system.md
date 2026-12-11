@@ -16,3 +16,10 @@ Modern, minimal, readable, content-first, jelas pada alur pembelian, dan konsist
 Button, input, select, checkbox, badge, card, modal/dialog, navigation, pagination, article card, product card, price summary, alert/toast, table, admin form.
 
 Jangan menetapkan nilai token final sebelum disetujui melalui desain.
+
+## Token sementara yang dipakai kode (Proposed, RTD-007)
+Didefinisikan di `resources/css/app.css` (`@theme`) agar halaman publik dapat dibangun sebelum desain final:
+- Font: system UI stack (tanpa web font eksternal).
+- Warna brand: `brand-50`, `brand-100`, `brand-600`, `brand-700`, `brand-900` (indigo, OKLCH); neutral memakai palet `slate` Tailwind.
+- Radius kartu `rounded-xl`, tombol `rounded-lg`; container `max-w-6xl`, artikel `max-w-3xl`.
+Ganti nilai ini saat token FigCraft disetujui.

@@ -5,9 +5,13 @@ Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan m
 | Variable | Tujuan | Required | Catatan |
 |---|---|---:|---|
 | `APP_ENV` | Environment aplikasi | Ya | development/staging/production sesuai stack |
+| `APP_NAME` | Nama situs di title, OG, header | Ya | `RakitIde` |
+| `APP_LOCALE` | Bahasa aplikasi dan format tanggal | Ya | `id` |
 | `APP_URL` | Base URL aplikasi | Ya | Jangan gunakan URL localhost di production |
 | `DATABASE_URL` | Koneksi database | Ya | Simpan aman |
 | `REDIS_URL` | Cache/queue jika dipakai | Kondisional | Jangan dokumentasikan credential |
+| `INERTIA_SSR_ENABLED` | Mengaktifkan server-side rendering Inertia (`config/inertia.php`) | Opsional | Default `true`; wajib `true` di production demi SEO |
+| `INERTIA_SSR_URL` | URL server SSR Inertia | Opsional | Default `http://127.0.0.1:13714` |
 | `XENDIT_SECRET_KEY` | Secret API Xendit | Kondisional | Server-side only |
 | `XENDIT_WEBHOOK_TOKEN` | Verifikasi webhook jika mekanisme yang dipakai memerlukannya | Kondisional | Ikuti dokumentasi resmi dan konfigurasi akun |
 

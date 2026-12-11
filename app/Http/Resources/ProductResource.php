@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/** @mixin Product */
+class ProductResource extends JsonResource
+{
+    public bool $withDescription = false;
+
+    public function withDescription(): static
+    {
+        $this->withDescription = true;
+
+        return $this;
+    }
+
+    public function toArray(Request $request): array
+    {
+        return [
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'tagline' => $this->tagline,
+            'url' => route('products.show', $this->slug),
+            'price' => $this->price,
+            'currency' => $this->currency,
+            'formattedPrice' => $this->formattedPrice(),
+            'version' => $this->version,
+            // HTML sudah disanitasi di server (Markdown, html_input=escape).
+            'descriptionHtml' => $this->when($this->withDescription, fn () => $this->descriptionHtml()),
+        ];
+    }
+}

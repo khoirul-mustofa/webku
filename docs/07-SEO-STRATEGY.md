@@ -8,3 +8,10 @@
 - Hindari index untuk admin, akun, checkout, hasil pembayaran privat, dan halaman parameter duplikat.
 - Buat strategi redirect untuk perubahan slug/URL.
 - Pantau index coverage, search performance, dan Core Web Vitals.
+
+## Implementasi saat ini (RTD-007)
+- Halaman dibangun dengan Vue + Inertia dan di-SSR (`resources/js/ssr.js`, `php artisan inertia:start-ssr`) agar isi artikel/produk ada di HTML awal. SSR wajib berjalan di production; tanpa SSR konten jatuh ke client-side rendering.
+- Root template `resources/views/app.blade.php` menyetel `<title>`, meta description, canonical (termasuk `?page=` untuk halaman paginasi), Open Graph, dan `lang`.
+- JSON-LD: `WebSite` (home), `Article` (detail artikel), `SoftwareApplication` + `Offer` (detail produk). Tidak ada rating/review.
+- `/sitemap.xml` dinamis (home, listing, kategori, artikel terbit, produk aktif); `/robots.txt` dinamis dan memblokir indexing di luar `APP_ENV=production`.
+- Halaman 404 memakai `noindex, follow`. Breadcrumb tampil sebagai navigasi (structured data breadcrumb masih `Planned`).
