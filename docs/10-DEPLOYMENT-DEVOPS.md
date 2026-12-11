@@ -25,7 +25,7 @@ Situs uji `https://rakitide.my.id` di shared hosting cPanel + CloudLinux (LiteSp
 | SSR | Mati (`INERTIA_SSR_ENABLED=false`): halaman dirender di browser. Wajib diaktifkan sebelum production (SEO), lihat RTD-050 |
 | Database | MySQL `rakitide_app` / user `rakitide_app` (dibuat lewat cPanel UAPI, password acak hanya di `.env` server) |
 | Email | SMTP hosting, akun `noreply@rakitide.my.id`, `MAIL_HOST=rakitide.my.id` port 465 (`smtps`). Resolver server belum mengenal `mail.rakitide.my.id` saat setup; sertifikat berlaku untuk `rakitide.my.id` |
-| Cron | Setiap menit: `schedule:run` dan `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen) |
+| Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit) dan `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen) |
 | Upload | `php artisan storage:link` sudah dijalankan |
 
 Deploy berikutnya dari komputer developer (main harus bersih dan sama dengan `origin/main`):

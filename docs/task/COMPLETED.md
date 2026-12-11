@@ -293,3 +293,20 @@ Acceptance criteria:
 Verifikasi:
 - `php artisan test`: 144 test lulus (3 baru di `tests/Feature/OrderPaidNotificationTest.php`); `vendor/bin/pint`: lulus.
 - Email contoh dirender lokal (tanpa menulis database): teks Bahasa Indonesia, kunci lisensi, waktu WIB, tombol "Lihat pesanan".
+
+## RTD-046: Rekonsiliasi order tertunda
+
+- Owner/agent: Claude Code (disetujui pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-046-reconcile-orders`
+- Tanggal selesai: 2026-12-11
+- Scope: command `orders:reconcile` terjadwal tiap 10 menit; sinkron order `pending` dari API Xendit lewat `OrderPaymentService`; order tanpa sesi yang lewat `expires_at` ditandai `expired` (`OrderPaymentService::expireWithoutSession()`).
+- Non-goals: sinkron ulang order `expired`/`failed`, notifikasi admin saat rekonsiliasi gagal (ikut monitoring RTD-051).
+
+Acceptance criteria:
+- [x] Order lunas yang webhooknya hilang menjadi `paid`, lisensi terbit, dan email terkirim lewat jalur yang sama dengan webhook
+- [x] Order yang baru dibuat (kurang dari 10 menit) dan order non-pending tidak dicek
+- [x] Error API pada satu order tidak menghentikan order lain; command keluar dengan status gagal dan mencatat log
+- [x] Order tanpa sesi Xendit hanya kedaluwarsa setelah `expires_at`
+
+Verifikasi:
+- `php artisan test`: 3 test baru di `tests/Feature/ReconcilePendingOrdersTest.php` lulus; `php artisan schedule:list` menampilkan `*/10 * * * * orders:reconcile`.
