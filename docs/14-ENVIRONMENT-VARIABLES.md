@@ -15,7 +15,9 @@ Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan m
 | `INERTIA_SSR_ENABLED` | Mengaktifkan server-side rendering Inertia (`config/inertia.php`) | Opsional | Default `true`; wajib `true` di production demi SEO |
 | `INERTIA_SSR_URL` | URL server SSR Inertia | Opsional | Default `http://127.0.0.1:13714` |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Pengiriman email verifikasi akun dan reset password | Ya (production) | Lokal `log` (email masuk `storage/logs/laravel.log`). Production wajib SMTP/layanan email nyata, kalau tidak pelanggan tidak bisa memverifikasi akun (RTD-042). `MAIL_PASSWORD` rahasia |
-| `XENDIT_SECRET_KEY` | Secret API Xendit | Kondisional | Server-side only |
-| `XENDIT_WEBHOOK_TOKEN` | Verifikasi webhook jika mekanisme yang dipakai memerlukannya | Kondisional | Ikuti dokumentasi resmi dan konfigurasi akun |
+| `XENDIT_SECRET_KEY` | Secret API key Xendit untuk membuat dan membaca Payment Session (`config/services.php`) | Ya untuk checkout | Server-side only. Harus **secret key** (`xnd_development_...` di test mode, `xnd_production_...` di live), bukan public key `xnd_public_...`. Kosong: checkout menampilkan "Pembayaran sedang tidak tersedia". Butuh permission Money-in write |
+| `XENDIT_WEBHOOK_TOKEN` | Verification token webhook dari dashboard Xendit (Settings → Webhooks), dicocokkan dengan header `x-callback-token` | Ya untuk checkout | Rahasia. Kosong: semua webhook ditolak 401 |
+| `XENDIT_BASE_URL` | Base URL API Xendit | Opsional | Default `https://api.xendit.co` (test/live dibedakan oleh key) |
+| `XENDIT_SESSION_TTL_MINUTES` | Masa berlaku sesi pembayaran | Opsional | Default `1440` (24 jam) |
 
 Tambahkan variabel lain hanya setelah benar-benar digunakan. Catat nama, fungsi, required/optional, environment scope, dan prosedur rotasi, bukan nilainya.

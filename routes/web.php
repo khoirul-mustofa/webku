@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\Account\AccountController;
+use App\Http\Controllers\Account\CheckoutController;
+use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\SeoController;
+use App\Http\Controllers\Webhooks\XenditWebhookController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -17,6 +21,20 @@ Route::get('/kategori/{category:slug}', [ArticleController::class, 'category'])-
 Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
 Route::get('/produk/{slug}', [ProductController::class, 'show'])->name('products.show');
 
+// Checkout (RTD-043): wajib login + email terverifikasi; nominal dihitung server.
+Route::middleware(['auth', 'verified', 'noindex'])->group(function () {
+    Route::get('/produk/{slug}/beli', [CheckoutController::class, 'start'])->name('checkout.start');
+    Route::post('/produk/{slug}/beli', [CheckoutController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('checkout.store');
+});
+
+// Webhook Xendit: diverifikasi lewat header x-callback-token, bukan CSRF.
+Route::post('/webhooks/xendit', XenditWebhookController::class)
+    ->withoutMiddleware([ValidateCsrfToken::class])
+    ->middleware('throttle:120,1')
+    ->name('webhooks.xendit');
+
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
@@ -27,6 +45,7 @@ Route::prefix('akun')
     ->group(function () {
         Route::get('/', [AccountController::class, 'dashboard'])->middleware('verified')->name('dashboard');
         Route::get('/profil', [AccountController::class, 'profile'])->name('profile');
+        Route::get('/pesanan/{order}', [OrderController::class, 'show'])->middleware('verified')->name('orders.show');
     });
 
 // Panel admin: hanya staf (admin/editor). Otorisasi per resource lewat Policy.
@@ -41,6 +60,7 @@ Route::prefix('admin')
         Route::post('/uploads/images', Admin\ImageUploadController::class)
             ->middleware('throttle:30,1')
             ->name('uploads.images');
+        Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
         Route::get('/audit-log', Admin\AuditLogController::class)->name('audit-logs.index');
         Route::get('/akun/password', [Admin\AccountController::class, 'password'])->name('account.password');
         Route::get('/akun/keamanan', [Admin\AccountController::class, 'security'])

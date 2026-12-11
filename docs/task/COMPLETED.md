@@ -218,3 +218,22 @@ Acceptance criteria:
 Verifikasi:
 - `php artisan test`: 119 test lulus (10 test baru di `tests/Feature/Auth/CustomerAccountTest.php`); `vendor/bin/pint`: lulus; `npm run build`: sukses.
 - Browser dengan SSR: daftar → halaman cek email → tautan dari log email (teks Indonesia) → `/akun`; ganti email di `/akun/profil` (390 px) memunculkan peringatan belum terverifikasi; tanpa overflow; console tanpa error. User uji dihapus setelahnya.
+
+## RTD-043: Order dan checkout Xendit
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11; ADR 0005)
+- Branch: `feat/RTD-043-xendit-checkout`
+- Tanggal selesai: 2026-12-11
+- Scope: tabel `orders` dan `payment_webhook_events`, `XenditClient` (Payment Sessions), `OrderPaymentService`, checkout dari halaman produk, webhook terverifikasi, halaman pesanan pelanggan, daftar pesanan admin, event `OrderPaid`.
+- Non-goals: lisensi (RTD-044), refund (RTD-045), rekonsiliasi terjadwal (RTD-046), keranjang multi-produk, kupon.
+
+Acceptance criteria:
+- [x] Order dibuat server dengan nominal dari database; sesi Xendit dibuat server-side
+- [x] Webhook diverifikasi token + status diambil ulang dari API Xendit; cocok reference/amount/currency
+- [x] Idempotent: webhook ganda, retry, replay, urutan terbalik, event terlambat
+- [x] Redirect browser bukan bukti bayar; halaman pesanan hanya untuk pemilik
+
+Verifikasi:
+- `php artisan test`: 135 test lulus (16 baru di `CheckoutTest` dan `XenditWebhookTest`, API Xendit di-fake); `vendor/bin/pint`: lulus; `npm run build`: sukses.
+- Browser dengan SSR: "Masuk untuk membeli" → login → kembali ke produk → "Beli sekarang" tanpa secret key menampilkan pesan rapi, order `failed` tampil di akun dan di `/admin/orders`; console tanpa error. Data uji dihapus.
+- **Belum diuji ke Xendit sungguhan:** `.env` lokal baru berisi public key; butuh `XENDIT_SECRET_KEY` dan `XENDIT_WEBHOOK_TOKEN`.

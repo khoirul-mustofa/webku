@@ -25,5 +25,16 @@ Backend membuat order dan menghitung nominal dari data katalog/database. Fronten
 - Jangan menerbitkan license dari client-side event.
 - Siapkan refund/void/expiry handling setelah kebijakan bisnis ditetapkan.
 
+## Implementasi saat ini (RTD-043, ADR 0005)
+- API: **Payment Sessions** (`POST /sessions`, `session_type=PAY`, `mode=PAYMENT_LINK`), dipanggil lewat `App\Services\Payments\XenditClient` (HTTP client Laravel, Basic Auth secret key).
+- Checkout `POST /produk/{slug}/beli` (login + email terverifikasi, throttle 10/menit): `OrderPaymentService::checkout()` membuat order `pending` (reference `RI-<ULID>`, nominal dan mata uang dari `products`), lalu sesi Xendit (berlaku 24 jam), lalu pembeli diarahkan ke `payment_link_url`. Order tertunda yang masih berlaku untuk produk dan harga yang sama dipakai ulang (tidak membuat sesi ganda). Gagal membuat sesi: order `failed`, pembeli melihat pesan.
+- Webhook `POST /webhooks/xendit`: token `x-callback-token` (timing-safe) → event `payment_session.completed`/`.expired` → status diambil ulang lewat `GET /sessions/{id}` → dicocokkan `payment_session_id`, `reference_id`, `session_type`, `amount`, `currency` → diterapkan dalam transaksi + `lockForUpdate`. Semua webhook bertoken valid dicatat di `payment_webhook_events` (`processed`/`ignored`/`mismatch`/`error`).
+- Transisi: `pending|expired|failed` → `paid` hanya dari sesi `COMPLETED` terverifikasi (event lunas yang datang setelah kedaluwarsa tetap dihitung); `pending` → `expired` dari `EXPIRED`/`CANCELED`; `paid`/`refunded` tidak pernah diubah webhook. Mismatch dicatat `Log::critical` dan order tidak berubah.
+- Event `App\Events\OrderPaid` dikirim sekali setelah commit; penerbitan lisensi (RTD-044) akan mendengarkannya.
+- Halaman `/akun/pesanan/{reference}` (tujuan kembali dari Xendit) menyinkronkan order `pending` dari API Xendit, paling sering sekali per 10 detik.
+- Belum ada: rekonsiliasi terjadwal untuk order tertunda yang webhooknya hilang, refund (RTD-045), lisensi (RTD-044). Status `Planned`.
+
+Teruji (`tests/Feature/XenditWebhookTest.php`, `CheckoutTest.php`): token salah/kosong, webhook ganda/replay, isi webhook palsu (API bilang masih `ACTIVE`), mismatch amount/currency/reference, event terlambat dan urutan terbalik, sesi tidak dikenal, API Xendit gagal (503 agar dikirim ulang), harga dari request diabaikan.
+
 ## Konfigurasi
-Nama env dan callback URL aktual dicatat di `docs/14-ENVIRONMENT-VARIABLES.md`. Jangan menulis secret atau nilai produksi di dokumentasi.
+Nama env dicatat di `docs/14-ENVIRONMENT-VARIABLES.md`. URL webhook yang didaftarkan di dashboard Xendit (Settings → Webhooks, event Payment Session): `https://<domain>/webhooks/xendit`. Jangan menulis secret atau nilai produksi di dokumentasi.

@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Xendit Payment Sessions (RTD-043, ADR 0005). Secret key dan webhook token hanya di server.
+    'xendit' => [
+        'secret_key' => env('XENDIT_SECRET_KEY'),
+        'webhook_token' => env('XENDIT_WEBHOOK_TOKEN'),
+        'base_url' => env('XENDIT_BASE_URL', 'https://api.xendit.co'),
+        // Lama sesi pembayaran; transfer VA butuh waktu, jadi lebih panjang dari default 30 menit.
+        'session_ttl_minutes' => (int) env('XENDIT_SESSION_TTL_MINUTES', 1440),
+    ],
+
 ];

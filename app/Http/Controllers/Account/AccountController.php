@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Support\Seo;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +17,10 @@ class AccountController extends Controller
 {
     public function dashboard(Request $request): Response
     {
+        $orders = $request->user()->orders()->with('product:id,slug,status')->latest('id')->limit(20)->get();
+
         return Inertia::render('Account/Dashboard', [
+            'orders' => $orders->map(fn (Order $order) => OrderController::present($order)),
             'seo' => Seo::make(title: 'Akun saya', noindex: true),
         ]);
     }

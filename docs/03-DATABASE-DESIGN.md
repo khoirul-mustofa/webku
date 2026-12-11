@@ -88,3 +88,26 @@ Tabel baru `slug_redirects` (migration `2026_12_11_034804_create_slug_redirects_
 | `created_at` | timestamp | Tanpa `updated_at` |
 
 Diisi otomatis oleh trait `App\Models\Concerns\HasSlugRedirects` (event `updated` saat slug berubah). Slug yang kembali dipakai sebagai slug aktif dihapus dari tabel ini, dan baris ikut terhapus saat model dihapus. Kategori belum memakai redirect (`Planned`).
+
+## Perubahan RTD-043 (Implemented)
+
+Tabel `orders` (migration `2026_12_11_043057_create_orders_table`, tanpa `down()`):
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | bigint PK | |
+| `reference` | string 40, unique | `RI-<ULID>`, dikirim ke Xendit sebagai `reference_id`; dipakai di URL `/akun/pesanan/{reference}` |
+| `user_id` | FK `users`, `restrictOnDelete` | Pembeli |
+| `product_id` | FK `products`, nullable, `nullOnDelete` | Produk boleh dihapus; snapshot tetap ada |
+| `product_name`, `product_version` | string 150 / 30 nullable | Snapshot saat checkout |
+| `amount`, `currency` | unsigned bigint / char 3 | Dari `products` saat checkout, tidak pernah dari request |
+| `status` | string 20 | `pending`, `paid`, `expired`, `failed`, `refunded` (`App\Enums\OrderStatus`) |
+| `payment_session_id` | string 64, nullable, unique | `ps-...` dari Xendit |
+| `payment_url` | string 255, nullable | Halaman bayar hosted |
+| `payment_id` | string 64, nullable | `py-...` setelah lunas |
+| `expires_at`, `paid_at` | timestamp nullable | |
+| `created_at`, `updated_at` | timestamp | Index `(user_id, status)`, `(status, created_at)` |
+
+Kolom status/pembayaran tidak mass-assignable; hanya `App\Services\Payments\OrderPaymentService` yang mengubahnya.
+
+Tabel `payment_webhook_events` (migration `2026_12_11_043059_create_payment_webhook_events_table`, tanpa `down()`, append-only): `id`, `provider`, `event`, `payment_session_id` (index), `order_id` (FK nullable, `nullOnDelete`), `payload` (json), `result` (`processed`/`ignored`/`mismatch`/`error`), `note`, `created_at` (index). Webhook dengan token salah tidak disimpan. Retensi belum ada (`Planned`).

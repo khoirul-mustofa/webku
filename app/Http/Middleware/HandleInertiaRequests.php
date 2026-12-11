@@ -56,6 +56,7 @@ class HandleInertiaRequests extends Middleware
             'adminSidebarCollapsed' => fn (): bool => $request->cookie(self::SIDEBAR_COOKIE) === 'collapsed',
             'flash' => fn (): array => [
                 'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
             ],
         ];
     }

@@ -1,0 +1,189 @@
+<?php
+
+namespace App\Services\Payments;
+
+use App\Enums\OrderStatus;
+use App\Events\OrderPaid;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Satu-satunya tempat yang membuat order dan mengubah status pembayarannya.
+ *
+ * Status hanya berubah berdasarkan objek sesi yang diambil langsung dari API Xendit
+ * (bukan dari isi webhook atau redirect browser), dicocokkan reference, amount,
+ * currency, dan tipe sesinya, lalu diterapkan dalam transaksi dengan row lock
+ * sehingga webhook ganda, retry, dan event tidak berurutan aman.
+ */
+class OrderPaymentService
+{
+    public const RESULT_PROCESSED = 'processed';
+
+    public const RESULT_IGNORED = 'ignored';
+
+    public const RESULT_MISMATCH = 'mismatch';
+
+    public function __construct(private XenditClient $xendit) {}
+
+    /**
+     * Buat order + sesi pembayaran, atau pakai ulang order tertunda yang masih bisa dibayar.
+     *
+     * @throws PaymentGatewayException
+     */
+    public function checkout(User $customer, Product $product): Order
+    {
+        $existing = Order::query()
+            ->whereBelongsTo($customer)
+            ->whereBelongsTo($product)
+            ->where('status', OrderStatus::Pending)
+            ->where('amount', $product->price)
+            ->where('currency', $product->currency)
+            ->where('expires_at', '>', now()->addMinutes(5))
+            ->whereNotNull('payment_url')
+            ->latest('id')
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $order = new Order;
+        $order->forceFill([
+            'reference' => Order::newReference(),
+            'user_id' => $customer->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'product_version' => $product->version,
+            // Nominal selalu dari database, tidak pernah dari request.
+            'amount' => $product->price,
+            'currency' => $product->currency,
+            'status' => OrderStatus::Pending,
+            'expires_at' => now()->addMinutes(config('services.xendit.session_ttl_minutes')),
+        ])->save();
+
+        try {
+            $session = $this->xendit->createSession($order, $customer);
+        } catch (PaymentGatewayException $e) {
+            $order->forceFill(['status' => OrderStatus::Failed])->save();
+
+            throw $e;
+        }
+
+        $order->forceFill([
+            'payment_session_id' => $session['payment_session_id'],
+            'payment_url' => $session['payment_link_url'] ?? null,
+            'expires_at' => isset($session['expires_at']) ? now()->parse($session['expires_at']) : $order->expires_at,
+        ])->save();
+
+        if ($order->payment_url === null) {
+            $order->forceFill(['status' => OrderStatus::Failed])->save();
+
+            throw new PaymentGatewayException('Xendit tidak mengembalikan tautan pembayaran.');
+        }
+
+        return $order;
+    }
+
+    /**
+     * Ambil status sesi dari Xendit lalu terapkan ke order.
+     *
+     * @throws PaymentGatewayException
+     */
+    public function syncFromProvider(Order $order): string
+    {
+        if ($order->payment_session_id === null) {
+            return self::RESULT_IGNORED;
+        }
+
+        return $this->applySession($order, $this->xendit->getSession($order->payment_session_id));
+    }
+
+    /**
+     * Terapkan objek sesi (hasil GET dari Xendit) ke order. Idempotent.
+     *
+     * @param  array<string, mixed>  $session
+     */
+    public function applySession(Order $order, array $session): string
+    {
+        if (! $this->sessionMatchesOrder($order, $session)) {
+            Log::critical('Xendit session does not match order', [
+                'order' => $order->reference,
+                'session_id' => $session['payment_session_id'] ?? null,
+                'reference_id' => $session['reference_id'] ?? null,
+                'amount' => $session['amount'] ?? null,
+                'currency' => $session['currency'] ?? null,
+            ]);
+
+            return self::RESULT_MISMATCH;
+        }
+
+        $paid = false;
+
+        $result = DB::transaction(function () use ($order, $session, &$paid): string {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            return match ($session['status'] ?? null) {
+                'COMPLETED' => $this->markPaid($locked, $session, $paid),
+                'EXPIRED', 'CANCELED' => $this->markExpired($locked),
+                default => self::RESULT_IGNORED,
+            };
+        });
+
+        $order->refresh();
+
+        if ($paid) {
+            OrderPaid::dispatch($order);
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  array<string, mixed>  $session
+     */
+    private function markPaid(Order $order, array $session, bool &$paid): string
+    {
+        // Pending, kedaluwarsa (event tidak berurutan), atau gagal tetap jadi lunas bila uang
+        // terbukti masuk. Lunas/dikembalikan tidak diubah lagi (webhook ganda).
+        if (! in_array($order->status, [OrderStatus::Pending, OrderStatus::Expired, OrderStatus::Failed], true)) {
+            return self::RESULT_IGNORED;
+        }
+
+        $order->forceFill([
+            'status' => OrderStatus::Paid,
+            'paid_at' => now(),
+            'payment_id' => is_string($session['payment_id'] ?? null) ? $session['payment_id'] : null,
+        ])->save();
+        $paid = true;
+
+        return self::RESULT_PROCESSED;
+    }
+
+    private function markExpired(Order $order): string
+    {
+        if ($order->status !== OrderStatus::Pending) {
+            return self::RESULT_IGNORED;
+        }
+
+        $order->forceFill(['status' => OrderStatus::Expired])->save();
+
+        return self::RESULT_PROCESSED;
+    }
+
+    /**
+     * @param  array<string, mixed>  $session
+     */
+    private function sessionMatchesOrder(Order $order, array $session): bool
+    {
+        return ($session['payment_session_id'] ?? null) === $order->payment_session_id
+            && ($session['reference_id'] ?? null) === $order->reference
+            && ($session['session_type'] ?? null) === 'PAY'
+            && ($session['currency'] ?? null) === $order->currency
+            && is_numeric($session['amount'] ?? null)
+            && (int) round((float) $session['amount']) === $order->amount
+            && (float) $session['amount'] === (float) $order->amount;
+    }
+}
