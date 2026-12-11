@@ -63,6 +63,8 @@ class CheckoutTest extends TestCase
             && $request['session_type'] === 'PAY'
             && $request['mode'] === 'PAYMENT_LINK'
             && $request['customer']['email'] === $customer->email
+            && $request['items'][0]['type'] === 'DIGITAL_PRODUCT'
+            && $request['items'][0]['category'] === 'SOFTWARE'
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('xnd_development_test:')));
     }
 
