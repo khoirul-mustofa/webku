@@ -104,6 +104,49 @@ class AuthenticationTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    public function test_forgot_password_is_throttled_per_ip_across_emails(): void
+    {
+        Notification::fake();
+        $user = User::factory()->admin()->create();
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->post('/forgot-password', ['email' => "orang{$i}@example.com"])->assertSessionHasNoErrors();
+        }
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHasErrors(['email' => 'Terlalu banyak permintaan dari jaringan Anda. Coba lagi dalam 1 menit.']);
+        Notification::assertNothingSent();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHasNoErrors();
+        Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_forgot_password_has_an_hourly_cap_per_ip(): void
+    {
+        for ($minute = 0; $minute < 4; $minute++) {
+            for ($i = 1; $i <= 5; $i++) {
+                $this->post('/forgot-password', ['email' => "orang{$minute}{$i}@example.com"])->assertSessionHasNoErrors();
+            }
+            $this->travel(61)->seconds();
+        }
+
+        $this->post('/forgot-password', ['email' => 'lagi@example.com'])->assertSessionHasErrors('email');
+    }
+
+    public function test_reset_password_submissions_are_throttled_per_ip(): void
+    {
+        $payload = ['token' => 'token-palsu', 'email' => 'siapa@example.com', 'password' => 'passwordbaru123', 'password_confirmation' => 'passwordbaru123'];
+
+        for ($i = 1; $i <= 10; $i++) {
+            $this->post('/reset-password', $payload)->assertSessionHasErrors(['email' => trans(Password::INVALID_USER)]);
+        }
+
+        $this->post('/reset-password', $payload)
+            ->assertSessionHasErrors(['email' => 'Terlalu banyak permintaan dari jaringan Anda. Coba lagi dalam 1 menit.']);
+    }
+
     public function test_password_can_be_reset_with_valid_token(): void
     {
         $user = User::factory()->admin()->create();

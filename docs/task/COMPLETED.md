@@ -162,3 +162,19 @@ Acceptance criteria:
 
 Verifikasi:
 - `php artisan test`: 107 test lulus (6 test baru di `tests/Feature/SlugRedirectTest.php`); `vendor/bin/pint`: lulus; `npm run build`: sukses.
+
+## RTD-036: Rate limit lupa password per IP
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-036-password-reset-throttle`
+- Tanggal selesai: 2026-12-11
+- Scope: middleware `App\Http\Middleware\ThrottlePasswordResetRequests` di `fortify.middleware`; `POST /forgot-password` 5×/menit + 20×/jam per IP, `POST /reset-password` 10×/menit per IP; pesan `passwords.ip_throttled`.
+- Non-goals: CAPTCHA, throttle login/2FA (sudah ada; tampilan 429 dicatat sebagai RTD-041).
+
+Acceptance criteria:
+- [x] Satu IP tidak bisa mengirim email reset ke banyak alamat tanpa batas (per menit dan per jam)
+- [x] Percobaan token reset per IP dibatasi
+- [x] Pesan tidak membocorkan email terdaftar; IP lain tidak terdampak
+
+Verifikasi:
+- `php artisan test`: 110 test lulus (3 test baru di `tests/Feature/Auth/AuthenticationTest.php`); `vendor/bin/pint`: lulus.

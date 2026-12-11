@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ThrottlePasswordResetRequests;
 use Laravel\Fortify\Features;
 
 return [
@@ -101,7 +102,7 @@ return [
     |
     */
 
-    'middleware' => ['web', 'noindex'],
+    'middleware' => ['web', 'noindex', ThrottlePasswordResetRequests::class],
 
     /*
     |--------------------------------------------------------------------------
