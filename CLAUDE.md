@@ -37,6 +37,8 @@ Catatan:
 - PHP lokal berasal dari Laravel Herd (`~/.config/herd/bin/php.bat`); jalankan perintah `php`/`composer`/`vendor/bin/*` lewat PowerShell, karena di Git Bash `php` tidak ditemukan.
 - Feature test yang merender layout perlu `$this->withoutVite()` (atau jalankan `npm run build` dulu); periksa halaman dengan `assertInertia(fn ($page) => $page->component('Articles/Show')->has(...))`.
 
+Staging: `https://rakitide.my.id` (cPanel, SSR mati, tidak diindeks); deploy dengan `scripts/deploy-staging.sh`, detail di `docs/10-DEPLOYMENT-DEVOPS.md`.
+
 ## Dokumen Rujukan
 Baca yang relevan sebelum mengubah kode (nama file persis):
 - `docs/00-PROJECT-OVERVIEW.md` … `docs/14-ENVIRONMENT-VARIABLES.md`: overview, PRD, arsitektur (`02`), database (`03`), API (`04`), UI/UX (`05`), security (`06`), SEO (`07`), performa (`08`), alur Xendit (`09`), deployment (`10`), testing (`11`), roadmap (`12`), Definition of Done (`13`), env (`14`).

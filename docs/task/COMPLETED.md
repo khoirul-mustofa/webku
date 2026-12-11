@@ -256,3 +256,22 @@ Verifikasi:
 - `php artisan test`: 141 test lulus (5 baru di `tests/Feature/LicenseTest.php`, 1 di `ProductManagementTest`, assertion lisensi di `XenditWebhookTest`); `vendor/bin/pint`: lulus; `npm run build`: sukses; migration dijalankan di MySQL lokal.
 - Browser dengan SSR: pembeli uji dengan order lunas melihat kartu lisensi di `/akun` dan di detail pesanan (390 px, tanpa overflow, tombol Salin berubah jadi "Tersalin"); `/admin/licenses` (1280 px) menampilkan kunci tersamar; console tanpa error. Data uji dihapus.
 
+## RTD-049: Deploy staging ke hosting cPanel
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
+- Branch: `chore/RTD-049-staging-deploy`
+- Tanggal selesai: 2026-12-11
+- Scope: pasang aplikasi di `rakitide.my.id` sebagai staging (keputusan pemilik produk: staging tidak diindeks, tanpa SSR dulu, email lewat cPanel, database dibuat lewat cPanel API), cron scheduler dan queue, skrip `scripts/deploy-staging.sh`, dokumentasi `docs/10`.
+- Non-goals: SSR (RTD-050), backup/monitoring (RTD-051), kunci Xendit, production.
+
+Acceptance criteria:
+- [x] Halaman publik, `robots.txt` (`Disallow: /`), sitemap, login, dan 404 merespons benar lewat HTTPS
+- [x] Migration berjalan di MySQL server; rahasia (DB, SMTP, `APP_KEY`) hanya di `.env` server, tidak pernah dicetak
+- [x] SMTP terbukti mengirim email (email uji masuk ke kotak `noreply@`)
+- [x] Deploy berikutnya bisa diulang dengan satu skrip
+
+Verifikasi:
+- `curl`: `/`, `/robots.txt`, `/artikel`, `/produk`, `/login`, `/sitemap.xml` 200; halaman tidak ada 404; cookie sesi `secure; httponly`.
+- Browser: beranda ter-render (tanpa SSR), aset 200, console tanpa error.
+- `storage/logs` server kosong setelah pengecekan.
+

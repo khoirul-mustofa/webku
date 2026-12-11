@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Deploy RakitIde ke staging (cPanel/CloudLinux, tanpa Node di server).
+# Pemakaian: scripts/deploy-staging.sh   (butuh alias SSH "rakitide" atau DEPLOY_HOST)
+# Yang dideploy selalu origin/main; aset Vite dibuild di lokal lalu diunggah.
+set -euo pipefail
+
+HOST="${DEPLOY_HOST:-rakitide}"
+APP_DIR="${DEPLOY_APP_DIR:-/home/rakitide/rakitide-app}"
+PHP="${DEPLOY_PHP:-/usr/local/bin/php}"
+
+cd "$(dirname "$0")/.."
+
+git fetch -q origin main
+if [ -n "$(git status --porcelain)" ] || [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+    echo "Checkout main yang bersih dan sama dengan origin/main sebelum deploy." >&2
+    exit 1
+fi
+REVISION="$(git rev-parse --short HEAD)"
+
+echo "==> Build aset ($REVISION)"
+npm run build >/dev/null
+
+echo "==> Maintenance mode + tarik kode"
+ssh -o BatchMode=yes "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan down --retry=15 >/dev/null; git fetch -q origin main; git reset -q --hard origin/main; test \"\$(git rev-parse --short HEAD)\" = '$REVISION'"
+
+# Bila langkah berikutnya gagal, situs tetap di maintenance mode: perbaiki lalu jalankan ulang skrip ini.
+echo "==> Composer"
+ssh -o BatchMode=yes "$HOST" "cd '$APP_DIR' && composer install --no-dev --optimize-autoloader --no-interaction --no-progress -q"
+
+echo "==> Unggah aset"
+tar czf - public/build bootstrap/ssr | ssh -o BatchMode=yes "$HOST" "cd '$APP_DIR' && rm -rf public/build bootstrap/ssr && tar xzf -"
+
+echo "==> Migrate, cache, restart queue"
+ssh -o BatchMode=yes "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan migrate --force --no-interaction; $PHP artisan optimize -q; $PHP artisan queue:restart -q; $PHP artisan up >/dev/null"
+
+echo "==> Selesai: $REVISION live di staging"
