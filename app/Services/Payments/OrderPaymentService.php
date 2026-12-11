@@ -107,6 +107,23 @@ class OrderPaymentService
     }
 
     /**
+     * Order tanpa sesi Xendit (proses terhenti sebelum sesi dibuat) tidak mungkin
+     * dibayar: tandai kedaluwarsa setelah lewat `expires_at`.
+     */
+    public function expireWithoutSession(Order $order): string
+    {
+        return DB::transaction(function () use ($order): string {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($locked->payment_session_id !== null || $locked->expires_at?->isFuture()) {
+                return self::RESULT_IGNORED;
+            }
+
+            return $this->markExpired($locked);
+        });
+    }
+
+    /**
      * Terapkan objek sesi (hasil GET dari Xendit) ke order. Idempotent.
      *
      * @param  array<string, mixed>  $session
