@@ -49,3 +49,21 @@ Artikel tampil publik hanya jika `status = published` dan `published_at <= now()
 Migration `2026_12_11_010648_add_two_factor_columns_to_users_table` (salinan migration Fortify). Rotasi `APP_KEY` membuat secret lama tidak bisa didekripsi, sehingga staf harus mengatur ulang 2FA.
 
 Tabel `password_reset_tokens` dan `sessions` bawaan Laravel kini dipakai oleh Fortify (reset password, session login).
+
+## Perubahan RTD-034 (Implemented)
+
+Tabel baru `audit_logs` (migration `2026_12_11_025054_create_audit_logs_table`). Append-only: aplikasi tidak punya fitur ubah/hapus, dan migration sengaja tanpa `down()` agar rollback tidak menghapus jejak.
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | bigint PK | |
+| `user_id` | FK `users`, nullable, `nullOnDelete` | Pelaku; `null` untuk aksi dari konsol (CLI) |
+| `actor_name` | string, nullable | Snapshot nama pelaku (`Konsol (CLI)` untuk command) |
+| `action` | string 60 | Mis. `article.updated`, `user.role_changed`, `user.two_factor_disabled` |
+| `subject_type`, `subject_id` | string 40 / bigint, nullable, index gabungan | Alias morph map (`article`, `category`, `product`, `user`), bukan nama class |
+| `subject_label` | string, nullable | Snapshot judul/nama subjek, tetap terbaca setelah subjek dihapus |
+| `changes` | json, nullable | `{"kolom": {"from": lama, "to": baru}}`; teks dipotong 120 karakter; atribut hidden (password, secret 2FA) dan timestamp tidak pernah dicatat |
+| `ip_address` | string 45, nullable | IP request |
+| `created_at` | timestamp, index | Tanpa `updated_at` |
+
+Morph map dipaksa (`Relation::enforceMorphMap` di `AppServiceProvider`). Retensi/pruning belum ada (`Planned`).

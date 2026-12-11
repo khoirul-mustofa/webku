@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArticleRequest;
 use App\Models\Article;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Support\Seo;
 use App\Support\UniqueSlug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -72,7 +74,11 @@ class ArticleController extends Controller
         $article->slug = $request->validated('slug') ?: UniqueSlug::make(Article::class, $request->validated('title'), maxLength: 200);
         $article->published_at = $request->publishedAt();
         $article->author_id = $request->user()->id;
-        $article->save();
+
+        DB::transaction(function () use ($article): void {
+            $article->save();
+            AuditLog::record('article.created', $article);
+        });
 
         return to_route('admin.articles.edit', $article)->with('success', 'Artikel berhasil dibuat.');
     }
@@ -89,7 +95,11 @@ class ArticleController extends Controller
         $article->fill($request->safe()->except(['slug', 'published_at']));
         $article->slug = $request->validated('slug') ?: UniqueSlug::make(Article::class, $request->validated('title'), $article->id, 200);
         $article->published_at = $request->publishedAt($article->published_at);
-        $article->save();
+
+        DB::transaction(function () use ($article): void {
+            $article->save();
+            AuditLog::recordChanges('article.updated', $article);
+        });
 
         return to_route('admin.articles.edit', $article)->with('success', 'Perubahan artikel disimpan.');
     }
@@ -98,7 +108,10 @@ class ArticleController extends Controller
     {
         Gate::authorize('delete', $article);
 
-        $article->delete();
+        DB::transaction(function () use ($article): void {
+            AuditLog::record('article.deleted', $article);
+            $article->delete();
+        });
 
         return to_route('admin.articles.index')->with('success', 'Artikel dihapus.');
     }

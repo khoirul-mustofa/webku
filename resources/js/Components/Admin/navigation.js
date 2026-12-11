@@ -18,6 +18,10 @@ export const navigationGroups = [
         label: 'Katalog',
         items: [{ label: 'Produk', href: '/admin/products', icon: 'cube', keywords: 'aplikasi lisensi harga', adminOnly: true }],
     },
+    {
+        label: 'Administrasi',
+        items: [{ label: 'Audit log', href: '/admin/audit-log', icon: 'clipboardList', keywords: 'aktivitas riwayat log jejak', adminOnly: true }],
+    },
 ];
 
 export const accountItems = [

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Support\Seo;
 use App\Support\UniqueSlug;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -47,7 +49,11 @@ class CategoryController extends Controller
     {
         $category = new Category($request->safe()->except('slug'));
         $category->slug = $request->validated('slug') ?: UniqueSlug::make(Category::class, $request->validated('name'), maxLength: 120);
-        $category->save();
+
+        DB::transaction(function () use ($category): void {
+            $category->save();
+            AuditLog::record('category.created', $category);
+        });
 
         return to_route('admin.categories.index')->with('success', 'Kategori berhasil dibuat.');
     }
@@ -63,7 +69,11 @@ class CategoryController extends Controller
     {
         $category->fill($request->safe()->except('slug'));
         $category->slug = $request->validated('slug') ?: UniqueSlug::make(Category::class, $request->validated('name'), $category->id, 120);
-        $category->save();
+
+        DB::transaction(function () use ($category): void {
+            $category->save();
+            AuditLog::recordChanges('category.updated', $category);
+        });
 
         return to_route('admin.categories.index')->with('success', 'Perubahan kategori disimpan.');
     }
@@ -73,7 +83,10 @@ class CategoryController extends Controller
     {
         Gate::authorize('delete', $category);
 
-        $category->delete();
+        DB::transaction(function () use ($category): void {
+            AuditLog::record('category.deleted', $category);
+            $category->delete();
+        });
 
         return to_route('admin.categories.index')->with('success', 'Kategori dihapus.');
     }

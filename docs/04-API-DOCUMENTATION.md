@@ -66,5 +66,6 @@ Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `a
 | DELETE | `/admin/articles/{id}` | `admin.articles.destroy` | admin, editor | Hapus permanen |
 | GET/POST/PUT/DELETE | `/admin/categories…` | `admin.categories.*` | admin, editor | Hapus kategori membuat artikelnya tanpa kategori |
 | GET/POST/PUT/DELETE | `/admin/products…` | `admin.products.*` | admin | Harga integer rupiah 0 sampai 1.000.000.000; mata uang selalu `IDR` |
+| GET | `/admin/audit-log` | `admin.audit-logs.index` | admin (gate `view-audit-log`) | Hanya baca. `?type=article\|category\|product\|user`, `?user=` (id staf); 30 per halaman, terbaru dulu (RTD-034) |
 | GET | `/admin/akun/password` | `admin.account.password` | admin, editor | Form ganti password (submit ke `PUT /user/password`) |
 | GET | `/admin/akun/keamanan` | `admin.account.security` | admin, editor | Pengaturan 2FA; di belakang `password.confirm`. Prop `setup` (QR SVG base64 + kunci) hanya saat menunggu konfirmasi; `recoveryCodes` hanya tepat setelah konfirmasi/buat ulang |

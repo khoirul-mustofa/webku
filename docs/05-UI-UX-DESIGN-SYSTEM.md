@@ -19,6 +19,7 @@ Home, article listing, article detail, category, product listing, product detail
   - `Icon.vue`: ikon outline Heroicons v2 (MIT) inline, tanpa dependency.
   - Dashboard: sapaan sesuai jam `APP_DISPLAY_TIMEZONE`, kartu KPI (2 kolom di mobile), "Terakhir diubah", "Jadwal terbit", "Kategori teratas" (bar proporsional), banner saran 2FA bila belum aktif.
   - Belum ada: dark mode, sidebar yang bisa diciutkan, pencarian lintas entitas di palette (`Planned`).
+- Audit log (RTD-034, `Admin/AuditLogs/Index.vue`, grup sidebar "Administrasi", admin saja): feed aktivitas berbentuk kalimat ("Admin Demo mengubah artikel X") dengan titik warna per jenis (hijau buat, biru ubah, merah hapus, kuning keamanan akun), waktu + IP, rincian kolom berubah di `<details>` (`<del>` nilai lama, `<ins>` nilai baru), filter jenis dan staf, empty state.
 - Komponen baru: `FormField` (label + hint + error dengan `aria-describedby`/`aria-invalid`), `Alert` (`tone`: `success` / `warning` / `error`), `Admin/StatusBadge`, `Admin/AdminPagination`.
 - Kelas CSS bersama di `resources/css/app.css`: `form-input`, `btn-primary`, `btn-secondary`, `btn-danger` (dasar `@utility btn`).
 - State: error validasi per field + ringkasan, processing (tombol disabled), sukses (flash message), empty state pada daftar, konfirmasi sebelum hapus.
