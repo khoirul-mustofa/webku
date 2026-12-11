@@ -187,6 +187,21 @@ class ArticleManagementTest extends TestCase
         $this->assertTrue($article->published_at->equalTo($originalPublishedAt));
     }
 
+    public function test_resubmitting_form_publish_date_keeps_original_seconds(): void
+    {
+        $article = Article::factory()->create(['published_at' => Carbon::parse('2026-11-11 00:56:42', 'UTC')]);
+
+        $this->actingAs(User::factory()->editor()->create())
+            ->put('/admin/articles/'.$article->id, $this->validPayload([
+                'status' => Article::STATUS_PUBLISHED,
+                // Nilai input datetime-local dari form edit (tanpa detik, zona waktu tampilan).
+                'published_at' => '2026-11-11T07:56',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('2026-11-11 00:56:42', $article->refresh()->published_at->format('Y-m-d H:i:s'));
+    }
+
     public function test_unpublishing_removes_article_from_public_site(): void
     {
         $article = Article::factory()->create();

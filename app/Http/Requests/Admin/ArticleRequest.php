@@ -71,7 +71,10 @@ class ArticleRequest extends FormRequest
         $input = $this->validated('published_at');
 
         if ($input) {
-            return Carbon::parse($input, config('app.display_timezone'))->utc();
+            $parsed = Carbon::parse($input, config('app.display_timezone'))->utc();
+
+            // Input form tanpa detik: menit yang sama berarti tidak diubah, jangan potong detiknya.
+            return $current?->copy()->startOfMinute()->equalTo($parsed) ? $current : $parsed;
         }
 
         if ($this->validated('status') === Article::STATUS_PUBLISHED) {
