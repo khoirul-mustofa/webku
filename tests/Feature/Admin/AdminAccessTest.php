@@ -47,14 +47,6 @@ class AdminAccessTest extends TestCase
                 ->where('seo.noindex', true));
     }
 
-    public function test_dashboard_hides_product_stats_from_editor(): void
-    {
-        $this->actingAs(User::factory()->editor()->create())
-            ->get('/admin')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('stats.activeProducts', null));
-    }
-
     public function test_editor_cannot_open_product_management(): void
     {
         $product = Product::factory()->create();

@@ -35,7 +35,7 @@ class ArticleController extends Controller
                 match ($status) {
                     'draft' => $query->where('status', Article::STATUS_DRAFT),
                     'published' => $query->published(),
-                    'scheduled' => $query->where('status', Article::STATUS_PUBLISHED)->where('published_at', '>', now()),
+                    'scheduled' => $query->scheduled(),
                 };
             })
             ->latest('updated_at')
@@ -45,11 +45,11 @@ class ArticleController extends Controller
                 'id' => $article->id,
                 'title' => $article->title,
                 'category' => $article->category?->name,
-                'state' => $this->state($article),
+                'state' => $article->publicationState(),
                 'publishedAt' => $article->published_at?->timezone(config('app.display_timezone'))->translatedFormat('d M Y H:i'),
                 'updatedAt' => $article->updated_at->timezone(config('app.display_timezone'))->translatedFormat('d M Y H:i'),
                 'editUrl' => route('admin.articles.edit', $article),
-                'publicUrl' => $this->state($article) === 'published' ? route('articles.show', $article->slug) : null,
+                'publicUrl' => $article->publicationState() === 'published' ? route('articles.show', $article->slug) : null,
             ]);
 
         return Inertia::render('Admin/Articles/Index', [
@@ -118,8 +118,8 @@ class ArticleController extends Controller
                 'status' => $article->status,
                 // Format input datetime-local, dalam zona waktu tampilan.
                 'published_at' => $article->published_at?->timezone(config('app.display_timezone'))->format('Y-m-d\TH:i'),
-                'state' => $this->state($article),
-                'publicUrl' => $this->state($article) === 'published' ? route('articles.show', $article->slug) : null,
+                'state' => $article->publicationState(),
+                'publicUrl' => $article->publicationState() === 'published' ? route('articles.show', $article->slug) : null,
                 'updateUrl' => route('admin.articles.update', $article),
                 'destroyUrl' => route('admin.articles.destroy', $article),
             ] : null,
@@ -128,15 +128,5 @@ class ArticleController extends Controller
             'displayTimezone' => config('app.display_timezone'),
             'seo' => Seo::make(title: ($article ? 'Ubah artikel' : 'Artikel baru').' | Admin', noindex: true),
         ]);
-    }
-
-    /** Status tampilan: draft, scheduled (terbit di masa depan), atau published. */
-    private function state(Article $article): string
-    {
-        if ($article->status !== Article::STATUS_PUBLISHED || $article->published_at === null) {
-            return 'draft';
-        }
-
-        return $article->published_at->isFuture() ? 'scheduled' : 'published';
     }
 }
