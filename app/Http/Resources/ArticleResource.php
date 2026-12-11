@@ -31,7 +31,7 @@ class ArticleResource extends JsonResource
             'publishedAtHuman' => $this->published_at->translatedFormat('d M Y'),
             'publishedAtLong' => $this->published_at->translatedFormat('d F Y'),
             'readingMinutes' => $this->readingMinutes(),
-            'category' => $this->whenLoaded('category', fn () => $this->category ? new CategoryResource($this->category) : null),
+            'category' => $this->whenLoaded('category', fn () => $this->category ? (new CategoryResource($this->category))->resolve($request) : null),
             'author' => $this->whenLoaded('author', fn () => $this->author?->name),
             // HTML sudah disanitasi di server (Markdown, html_input=escape).
             'bodyHtml' => $this->when($this->withBody, fn () => $this->bodyHtml()),

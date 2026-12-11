@@ -136,6 +136,23 @@ class PublicPagesTest extends TestCase
         $this->get('/kategori/tidak-ada')->assertNotFound();
     }
 
+    public function test_article_category_is_sent_without_resource_wrapper(): void
+    {
+        $category = Category::factory()->create(['name' => 'Laravel', 'slug' => 'laravel']);
+        $article = Article::factory()->for($category)->create();
+
+        $this->get(route('home'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('articles.0.category.name', 'Laravel')
+                ->where('articles.0.category.url', route('categories.show', 'laravel')));
+
+        $this->get(route('articles.index'))
+            ->assertInertia(fn (Assert $page) => $page->where('articles.data.0.category.name', 'Laravel'));
+
+        $this->get(route('articles.show', $article->slug))
+            ->assertInertia(fn (Assert $page) => $page->where('article.category.name', 'Laravel'));
+    }
+
     public function test_product_pages_show_only_active_products(): void
     {
         $active = Product::factory()->create(['name' => 'Rakit Kasir', 'price' => 299000]);
