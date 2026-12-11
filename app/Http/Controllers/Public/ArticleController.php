@@ -9,6 +9,7 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Support\Seo;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -30,9 +31,15 @@ class ArticleController extends Controller
         return $this->renderIndex($articles, $category);
     }
 
-    public function show(string $slug): Response
+    public function show(string $slug): Response|RedirectResponse
     {
-        $article = Article::published()->with(['category', 'author'])->where('slug', $slug)->firstOrFail();
+        $article = Article::published()->with(['category', 'author'])->where('slug', $slug)->first();
+
+        if ($article === null) {
+            $moved = Article::findBySlugRedirect(Article::published(), $slug) ?? abort(404);
+
+            return redirect()->route('articles.show', $moved->slug, 301);
+        }
 
         $related = Article::published()
             ->with('category')

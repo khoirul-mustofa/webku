@@ -75,3 +75,16 @@ Morph map dipaksa (`Relation::enforceMorphMap` di `AppServiceProvider`). Retensi
 | `articles` | `cover_image` (string, nullable) | Path gambar sampul di disk `public` (`uploads/YYYY/MM/<uuid>.jpg\|png\|webp`). Divalidasi terhadap pola path dan keberadaan file. Migration `2026_12_11_033241_add_cover_image_to_articles_table` (tanpa `down()`, lihat catatan audit log). |
 
 File upload belum punya tabel sendiri; jejaknya ada di `audit_logs` (`image.uploaded`). Pembersihan file yatim (diunggah tetapi tidak dipakai) belum ada (`Planned`).
+
+## Perubahan RTD-037 (Implemented)
+
+Tabel baru `slug_redirects` (migration `2026_12_11_034804_create_slug_redirects_table`, tanpa `down()`): slug lama artikel/produk yang dialihkan 301 ke slug terkini.
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | bigint PK | |
+| `redirectable_type`, `redirectable_id` | string 40 / bigint, index gabungan | Alias morph map (`article`, `product`) |
+| `old_slug` | string 200 | Unik per `redirectable_type` |
+| `created_at` | timestamp | Tanpa `updated_at` |
+
+Diisi otomatis oleh trait `App\Models\Concerns\HasSlugRedirects` (event `updated` saat slug berubah). Slug yang kembali dipakai sebagai slug aktif dihapus dari tabel ini, dan baris ikut terhapus saat model dihapus. Kategori belum memakai redirect (`Planned`).

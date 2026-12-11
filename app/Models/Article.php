@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSlugRedirects;
 use App\Support\ImageUploader;
 use App\Support\Markdown;
 use Database\Factories\ArticleFactory;
@@ -15,6 +16,8 @@ class Article extends Model
 {
     /** @use HasFactory<ArticleFactory> */
     use HasFactory;
+
+    use HasSlugRedirects;
 
     public const STATUS_DRAFT = 'draft';
 

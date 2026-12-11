@@ -59,7 +59,7 @@ function destroy() {
                     <input id="title" v-model="form.title" type="text" maxlength="200" required class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
                 </FormField>
 
-                <FormField id="slug" label="Slug (URL)" :error="form.errors.slug" hint="Kosongkan untuk dibuat otomatis dari judul. Mengubah slug artikel terbit akan mengubah URL-nya." v-slot="{ describedby, invalid }">
+                <FormField id="slug" label="Slug (URL)" :error="form.errors.slug" hint="Kosongkan untuk dibuat otomatis dari judul. Bila slug berubah, URL lama otomatis dialihkan ke URL baru." v-slot="{ describedby, invalid }">
                     <input id="slug" v-model="form.slug" type="text" maxlength="220" class="form-input font-mono" :aria-invalid="invalid" :aria-describedby="describedby" />
                 </FormField>
 
