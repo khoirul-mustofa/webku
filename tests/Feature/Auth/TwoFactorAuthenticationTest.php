@@ -86,6 +86,7 @@ class TwoFactorAuthenticationTest extends TestCase
 
     public function test_challenge_is_throttled_after_five_attempts(): void
     {
+        $this->freezeSecond();
         $user = User::factory()->admin()->create();
 
         $this->post('/login', ['email' => $user->email, 'password' => 'password']);
@@ -94,8 +95,10 @@ class TwoFactorAuthenticationTest extends TestCase
             $this->post('/two-factor-challenge', ['code' => '000000']);
         }
 
-        $this->post('/two-factor-challenge', ['code' => $this->currentCode($user)])
-            ->assertTooManyRequests();
+        $this->from('/two-factor-challenge')
+            ->post('/two-factor-challenge', ['code' => $this->currentCode($user)])
+            ->assertRedirect('/two-factor-challenge')
+            ->assertSessionHasErrors(['code' => 'Terlalu banyak percobaan masuk. Coba lagi dalam 60 detik.']);
 
         $this->assertGuest();
     }

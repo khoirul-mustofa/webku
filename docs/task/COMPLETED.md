@@ -178,3 +178,18 @@ Acceptance criteria:
 
 Verifikasi:
 - `php artisan test`: 110 test lulus (3 test baru di `tests/Feature/Auth/AuthenticationTest.php`); `vendor/bin/pint`: lulus.
+
+## RTD-041: Throttle login dan 2FA tampil sebagai pesan di form
+
+- Owner/agent: Claude Code (ditemukan saat RTD-036, 2026-12-11)
+- Branch: `fix/RTD-041-throttle-form-errors`
+- Tanggal selesai: 2026-12-11
+- Scope: `ThrottleRequestsException` pada `login.store` dan `two-factor.login.store` (request non-JSON) dirender sebagai redirect balik dengan error validasi `auth.throttle` (`bootstrap/app.php`). Batas tidak berubah.
+- Non-goals: mengubah angka limit; throttle endpoint JSON (upload) tetap 429.
+
+Acceptance criteria:
+- [x] Login yang terkena limit menampilkan "Terlalu banyak percobaan masuk. Coba lagi dalam N detik." di field email, bukan halaman 429
+- [x] Hal yang sama untuk tantangan 2FA (field `code`/`recovery_code`)
+
+Verifikasi:
+- `php artisan test`: 110 test lulus (2 test throttle diperbarui); `vendor/bin/pint`: lulus.

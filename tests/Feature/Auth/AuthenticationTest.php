@@ -55,14 +55,17 @@ class AuthenticationTest extends TestCase
 
     public function test_login_is_throttled_after_five_failed_attempts(): void
     {
+        $this->freezeSecond();
         $user = User::factory()->admin()->create();
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->post('/login', ['email' => $user->email, 'password' => 'salah-password']);
         }
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertTooManyRequests();
+        $this->from('/login')
+            ->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => 'Terlalu banyak percobaan masuk. Coba lagi dalam 60 detik.']);
 
         $this->assertGuest();
     }

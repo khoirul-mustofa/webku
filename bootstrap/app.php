@@ -7,6 +7,7 @@ use App\Support\Seo;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -34,6 +35,23 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Throttle login/2FA tampil sebagai error di form, bukan halaman 429 mentah.
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            $fields = match ($request->route()?->getName()) {
+                'login.store' => ['email'],
+                'two-factor.login.store' => ['code', 'recovery_code'],
+                default => null,
+            };
+
+            if ($fields === null || $request->expectsJson()) {
+                return null;
+            }
+
+            $message = trans('auth.throttle', ['seconds' => (int) ($e->getHeaders()['Retry-After'] ?? 60)]);
+
+            return back()->withErrors(array_fill_keys($fields, $message));
+        });
+
         // Halaman error publik dirender lewat Inertia (Vue). 5xx tetap memakai
         // halaman debug Laravel saat APP_DEBUG=true.
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
