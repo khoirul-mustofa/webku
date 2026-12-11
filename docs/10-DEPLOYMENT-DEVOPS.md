@@ -36,4 +36,6 @@ scripts/deploy-staging.sh
 
 Skrip membangun aset Vite di lokal, menyalakan maintenance mode, `git reset --hard origin/main` di server, `composer install --no-dev`, mengunggah `public/build` dan `bootstrap/ssr`, lalu `migrate --force`, `optimize`, `queue:restart`, dan `up`. Bila satu langkah gagal, situs tetap di maintenance mode sampai skrip dijalankan ulang dengan sukses.
 
+**PHP untuk web:** situs memakai PHP 8.4 dari CloudLinux ("Select PHP Version"), yang punya `pdo_mysql`. Jangan mengubah PHP domain lewat cPanel **MultiPHP Manager**: menu itu menulis `AddHandler application/x-httpd-ea-php84` ke `public/.htaccess`, dan `ea-php84` di server ini tidak punya driver MySQL sehingga semua halaman error 500 (`could not find driver`, terjadi 2026-12-11, RTD-052). Bila terjadi, jalankan `git checkout -- public/.htaccess` di server; `scripts/deploy-staging.sh` juga memulihkannya karena memakai `git reset --hard`, dan skrip gagal bila `/` atau `/login` tidak 200.
+
 Belum ada di staging: backup database terjadwal, monitoring/uptime check, kunci Xendit test (`XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`), dan akun admin (buat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app:create-staff --email=... --role=admin`).

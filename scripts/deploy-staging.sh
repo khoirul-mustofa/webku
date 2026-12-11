@@ -33,4 +33,14 @@ tar czf - public/build bootstrap/ssr | ssh -o BatchMode=yes "$HOST" "cd '$APP_DI
 echo "==> Migrate, cache, restart queue"
 ssh -o BatchMode=yes "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan migrate --force --no-interaction; $PHP artisan optimize -q; $PHP artisan queue:restart -q; $PHP artisan up >/dev/null"
 
+echo "==> Health check"
+URL="${DEPLOY_URL:-https://rakitide.my.id}"
+for path in / /login; do
+    status="$(curl -s -o /dev/null -w '%{http_code}' "$URL$path")"
+    if [ "$status" != "200" ]; then
+        echo "GAGAL: $URL$path mengembalikan $status. Cek storage/logs di server." >&2
+        exit 1
+    fi
+done
+
 echo "==> Selesai: $REVISION live di staging"
