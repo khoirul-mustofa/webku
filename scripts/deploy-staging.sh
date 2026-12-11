@@ -7,6 +7,8 @@ set -euo pipefail
 HOST="${DEPLOY_HOST:-rakitide}"
 APP_DIR="${DEPLOY_APP_DIR:-/home/rakitide/rakitide-app}"
 PHP="${DEPLOY_PHP:-/usr/local/bin/php}"
+# Putus dengan jelas bila koneksi mati (server shared kadang sangat sibuk), jangan menggantung.
+SSH=(ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
 
 cd "$(dirname "$0")/.."
 
@@ -21,17 +23,18 @@ echo "==> Build aset ($REVISION)"
 npm run build >/dev/null
 
 echo "==> Maintenance mode + tarik kode"
-ssh -o BatchMode=yes "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan down --retry=15 >/dev/null; git fetch -q origin main; git reset -q --hard origin/main; test \"\$(git rev-parse --short HEAD)\" = '$REVISION'"
+"${SSH[@]}" "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan down --retry=15 >/dev/null; git fetch -q origin main; git reset -q --hard origin/main; test \"\$(git rev-parse --short HEAD)\" = '$REVISION'"
 
-# Bila langkah berikutnya gagal, situs tetap di maintenance mode: perbaiki lalu jalankan ulang skrip ini.
+# Bila langkah berikutnya gagal, situs tetap di maintenance mode: perbaiki lalu jalankan ulang skrip ini
+# (atau di server: php artisan migrate --force && php artisan optimize && php artisan up).
 echo "==> Composer"
-ssh -o BatchMode=yes "$HOST" "cd '$APP_DIR' && composer install --no-dev --optimize-autoloader --no-interaction --no-progress -q"
+"${SSH[@]}" "$HOST" "cd '$APP_DIR' && composer install --no-dev --optimize-autoloader --no-interaction --no-progress -q"
 
 echo "==> Unggah aset"
-tar czf - public/build bootstrap/ssr | ssh -o BatchMode=yes "$HOST" "cd '$APP_DIR' && rm -rf public/build bootstrap/ssr && tar xzf -"
+tar czf - public/build bootstrap/ssr | "${SSH[@]}" "$HOST" "cd '$APP_DIR' && rm -rf public/build bootstrap/ssr && tar xzf -"
 
 echo "==> Migrate, cache, restart queue"
-ssh -o BatchMode=yes "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan migrate --force --no-interaction; $PHP artisan optimize -q; $PHP artisan queue:restart -q; $PHP artisan up >/dev/null"
+"${SSH[@]}" "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan migrate --force --no-interaction; $PHP artisan optimize -q; $PHP artisan queue:restart -q; $PHP artisan up >/dev/null"
 
 echo "==> Health check"
 URL="${DEPLOY_URL:-https://rakitide.my.id}"
