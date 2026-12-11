@@ -25,6 +25,10 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 | GET | `/kategori/{slug}` | `categories.show` | Artikel terbit per kategori, paginasi 9 |
 | GET | `/produk` | `products.index` | Produk aktif, paginasi 9 |
 | GET | `/produk/{slug}` | `products.show` | 404 untuk produk non-aktif; slug lama dibalas 301 ke slug terkini (RTD-037); tombol beli nonaktif (checkout `Planned`) |
+| GET | `/syarat-ketentuan` | `pages.terms` | Dokumen hukum dari `resources/markdown/syarat-ketentuan.md` (RTD-058) |
+| GET | `/kebijakan-privasi` | `pages.privacy` | Dokumen hukum dari `resources/markdown/kebijakan-privasi.md` |
+| GET | `/kebijakan-refund` | `pages.refund` | Dokumen hukum dari `resources/markdown/kebijakan-refund.md` |
+| GET | `/kontak` | `pages.contact` | Kontak dari `config/site.php` (`SITE_*`); hanya kanal yang terisi yang tampil |
 | GET | `/sitemap.xml` | `sitemap` | XML sitemap berisi URL publik saja |
 | GET | `/robots.txt` | `robots` | `Disallow: /` di luar production; menyertakan URL sitemap |
 

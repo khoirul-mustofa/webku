@@ -45,6 +45,12 @@ function buy() {
                             {{ checkout.processing ? 'Menyiapkan pembayaran…' : 'Beli sekarang' }}
                         </button>
                         <Link v-else :href="`/produk/${product.slug}/beli`" class="btn-primary mt-6 w-full py-3">Masuk untuk membeli</Link>
+                        <p class="mt-3 text-center text-xs leading-relaxed text-slate-500">
+                            Dengan membeli, Anda menyetujui
+                            <Link href="/syarat-ketentuan" class="underline hover:text-slate-900">Syarat &amp; Ketentuan</Link>
+                            dan
+                            <Link href="/kebijakan-refund" class="underline hover:text-slate-900">Kebijakan Refund</Link>.
+                        </p>
 
                         <ul class="mt-4 space-y-1.5 text-xs text-slate-500">
                             <li>Sekali bayar, lisensi berlaku selamanya.</li>
