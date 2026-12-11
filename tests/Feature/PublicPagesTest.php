@@ -82,7 +82,7 @@ class PublicPagesTest extends TestCase
 
         $this->get(route('articles.show', $article->slug))
             ->assertOk()
-            ->assertSee('<title>Judul Artikel — '.config('app.name').'</title>', false)
+            ->assertSee('<title>Judul Artikel | '.config('app.name').'</title>', false)
             ->assertSee('<meta name="description" content="Deskripsi khusus SEO.">', false)
             ->assertSee('<link rel="canonical" href="'.route('articles.show', $article->slug).'">', false)
             ->assertSee('"@type":"Article"', false)

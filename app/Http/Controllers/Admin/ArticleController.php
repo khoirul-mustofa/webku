@@ -55,7 +55,7 @@ class ArticleController extends Controller
         return Inertia::render('Admin/Articles/Index', [
             'articles' => $articles,
             'filters' => ['q' => $filters['q'] ?? '', 'status' => $filters['status'] ?? ''],
-            'seo' => Seo::make(title: 'Artikel — Admin', noindex: true),
+            'seo' => Seo::make(title: 'Artikel | Admin', noindex: true),
         ]);
     }
 
@@ -126,7 +126,7 @@ class ArticleController extends Controller
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'storeUrl' => route('admin.articles.store'),
             'displayTimezone' => config('app.display_timezone'),
-            'seo' => Seo::make(title: ($article ? 'Ubah artikel' : 'Artikel baru').' — Admin', noindex: true),
+            'seo' => Seo::make(title: ($article ? 'Ubah artikel' : 'Artikel baru').' | Admin', noindex: true),
         ]);
     }
 

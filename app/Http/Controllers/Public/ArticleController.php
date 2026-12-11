@@ -77,7 +77,7 @@ class ArticleController extends Controller
         $page = $articles->currentPage();
 
         if ($page > 1) {
-            $title .= ' — Halaman '.$page;
+            $title .= ' (Halaman '.$page.')';
             $canonical .= '?page='.$page;
         }
 

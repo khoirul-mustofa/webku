@@ -2,7 +2,7 @@
 
 Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/agent, branch, scope, acceptance criteria, serta rencana test.
 
-## RTD-002 — Tetapkan stack dan arsitektur melalui ADR
+## RTD-002: Tetapkan stack dan arsitektur melalui ADR
 
 - Owner/agent: Claude Code (draf), keputusan: pemilik produk
 - Branch: `feat/RTD-007-public-pages` (ADR disertakan karena halaman publik bergantung pada keputusan rendering)
@@ -13,12 +13,12 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [ ] Dokumen deployment final (proses SSR di server) setelah hosting ditetapkan
 - Status: keputusan diterima; dokumentasi diperbarui.
 
-## RTD-031 — Upgrade Inertia.js ke v3
+## RTD-031: Upgrade Inertia.js ke v3
 
 - Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
 - Branch: `feat/RTD-007-public-pages` (perubahan RTD-007 belum di-commit; pisahkan ke `chore/RTD-031-inertia-v3` saat commit bila memungkinkan)
 - Scope: `inertiajs/inertia-laravel` ^2 → ^3, `@inertiajs/vue3` ^2 → ^3, publish `config/inertia.php`, sesuaikan dokumentasi.
-- Non-goals: upgrade Vite 6 → 8, `laravel-vite-plugin` 3, `@vitejs/plugin-vue` 6, plugin opsional `@inertiajs/vite` (SSR otomatis saat `npm run dev`) — butuh task terpisah.
+- Non-goals: upgrade Vite 6 → 8, `laravel-vite-plugin` 3, `@vitejs/plugin-vue` 6, plugin opsional `@inertiajs/vite` (SSR otomatis saat `npm run dev`); butuh task terpisah.
 - Acceptance criteria:
   - [x] Paket v3 terpasang (`inertiajs/inertia-laravel` v3.8.0, `@inertiajs/vue3` 3.11.0)
   - [x] `config/inertia.php` dipublish; `pages.paths` = `resources/js/Pages`
@@ -27,7 +27,7 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [ ] Review pemilik produk
 - Status: menunggu review.
 
-## RTD-032 — Auth staf (Fortify) dan panel admin konten
+## RTD-032: Auth staf (Fortify) dan panel admin konten
 
 - Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
 - Branch: `feat/RTD-032-auth-admin`
@@ -39,7 +39,7 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [x] Slug otomatis + unik; artikel terjadwal memakai zona waktu tampilan; `author_id` tidak bisa diisi dari form
   - [x] Login di-rate-limit; lupa password tidak membocorkan email terdaftar
   - [x] Halaman auth/admin `noindex`
-  - [x] `php artisan test` — 68 test lulus; `vendor/bin/pint` lulus; `npm run build` sukses
+  - [x] `php artisan test`: 68 test lulus; `vendor/bin/pint` lulus; `npm run build` sukses
   - [x] Diuji manual di browser: login, daftar artikel, error validasi, buat/terbitkan, hapus artikel; console tanpa error
   - [ ] Review pemilik produk + persetujuan strategi role (ADR 0002 masih `Proposed`)
 - Status: menunggu review.

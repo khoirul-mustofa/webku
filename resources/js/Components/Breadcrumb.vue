@@ -1,7 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 
-/** items: [{ label, href? }] — item terakhir tanpa href dianggap halaman aktif. */
+/** items: [{ label, href? }]. Item terakhir tanpa href dianggap halaman aktif. */
 defineProps({ items: { type: Array, required: true } });
 </script>
 

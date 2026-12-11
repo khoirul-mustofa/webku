@@ -1,6 +1,6 @@
-# 0002 — Autentikasi dan role staf
+# 0002: Autentikasi dan role staf
 
-- Status: **Proposed** — pemakaian Laravel Fortify sudah disetujui pemilik produk (2026-12-11); strategi role menunggu persetujuan (task RTD-032)
+- Status: **Proposed**. Pemakaian Laravel Fortify sudah disetujui pemilik produk (2026-12-11); strategi role menunggu persetujuan (task RTD-032)
 - Tanggal / owner: 2026-12-11 / Claude Code (diusulkan untuk Khoirul Mustofa)
 
 ## Context

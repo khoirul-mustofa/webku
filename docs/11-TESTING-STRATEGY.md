@@ -1,4 +1,4 @@
-# 11 — Testing Strategy
+# 11: Testing Strategy
 
 ## Lapisan
 Unit, integration, API/contract, end-to-end, security, accessibility, performance/load, dan smoke test.

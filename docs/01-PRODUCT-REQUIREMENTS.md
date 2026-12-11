@@ -1,4 +1,4 @@
-# 01 — Product Requirements
+# 01: Product Requirements
 
 ## Modul
 - Content: artikel/tutorial, kategori, tag, slug, status draft/published, author, cover, SEO metadata.

@@ -20,7 +20,7 @@ defineProps({
                     Tutorial pemrograman yang jelas, dan aplikasi siap pakai untuk bisnis Anda.
                 </h1>
                 <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
-                    {{ $page.props.appName }} menyajikan artikel berbahasa Indonesia seputar Laravel, frontend, dan DevOps — serta aplikasi digital berlisensi yang bisa langsung digunakan.
+                    {{ $page.props.appName }} menyajikan artikel berbahasa Indonesia seputar Laravel, frontend, dan DevOps, serta aplikasi digital berlisensi yang bisa langsung digunakan.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <Link href="/artikel" class="rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">Baca artikel</Link>

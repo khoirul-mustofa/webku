@@ -1,4 +1,4 @@
-# 05 — UI/UX Design System
+# 05: UI/UX Design System
 
 ## Prinsip
 Modern, bersih, konsisten, responsive, accessible, dan berorientasi pada keterbacaan konten serta kejelasan transaksi.
@@ -7,7 +7,7 @@ Modern, bersih, konsisten, responsive, accessible, dan berorientasi pada keterba
 Home, article listing/detail, category/tag, product listing/detail, checkout, payment result, account, order history, license management, admin dashboard, content editor.
 
 ## Halaman yang sudah diimplementasikan (RTD-007)
-Home, article listing, article detail, category, product listing, product detail, 404 — Vue 3 + Tailwind di `resources/js/Pages/` (`Home.vue`, `Articles/Index.vue`, `Articles/Show.vue`, `Products/Index.vue`, `Products/Show.vue`, `Error.vue`) dengan layout `resources/js/Layouts/PublicLayout.vue`. Komponen bersama di `resources/js/Components/`: `ArticleCard`, `ProductCard`, `EmptyState`, `Pagination`, `Breadcrumb`. Tampilan memakai token sementara (`Proposed`) sampai desain FigCraft disetujui (RTD-004). Halaman lain tetap `Planned`.
+Home, article listing, article detail, category, product listing, product detail, 404: Vue 3 + Tailwind di `resources/js/Pages/` (`Home.vue`, `Articles/Index.vue`, `Articles/Show.vue`, `Products/Index.vue`, `Products/Show.vue`, `Error.vue`) dengan layout `resources/js/Layouts/PublicLayout.vue`. Komponen bersama di `resources/js/Components/`: `ArticleCard`, `ProductCard`, `EmptyState`, `Pagination`, `Breadcrumb`. Tampilan memakai token sementara (`Proposed`) sampai desain FigCraft disetujui (RTD-004). Halaman lain tetap `Planned`.
 
 ## Halaman admin & auth (Implemented, RTD-032)
 - Auth (`resources/js/Pages/Auth/`, layout `AuthLayout.vue`): Login, ForgotPassword, ResetPassword, ConfirmPassword, TwoFactorChallenge (kode TOTP atau kode pemulihan, `autocomplete="one-time-code"`).

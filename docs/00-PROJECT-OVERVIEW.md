@@ -1,4 +1,4 @@
-# 00 — Project Overview
+# 00: Project Overview
 
 ## Tujuan
 Rakitide adalah platform digital yang menggabungkan:

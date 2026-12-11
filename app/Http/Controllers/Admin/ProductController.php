@@ -46,7 +46,7 @@ class ProductController extends Controller
         return Inertia::render('Admin/Products/Index', [
             'products' => $products,
             'filters' => ['q' => $filters['q'] ?? '', 'status' => $filters['status'] ?? ''],
-            'seo' => Seo::make(title: 'Produk — Admin', noindex: true),
+            'seo' => Seo::make(title: 'Produk | Admin', noindex: true),
         ]);
     }
 
@@ -114,7 +114,7 @@ class ProductController extends Controller
                 'destroyUrl' => route('admin.products.destroy', $product),
             ] : null,
             'storeUrl' => route('admin.products.store'),
-            'seo' => Seo::make(title: ($product ? 'Ubah produk' : 'Produk baru').' — Admin', noindex: true),
+            'seo' => Seo::make(title: ($product ? 'Ubah produk' : 'Produk baru').' | Admin', noindex: true),
         ]);
     }
 }

@@ -1,4 +1,4 @@
-# 0001 — Stack dan rendering halaman
+# 0001: Stack dan rendering halaman
 
 - Status: **Accepted** (2026-12-11, keputusan pemilik produk: semua halaman/frontend memakai Vue.js rilis terbaru; task RTD-002)
 - Tanggal / owner: 2026-12-10 (usulan awal), direvisi 2026-12-11 / Khoirul Mustofa
@@ -25,7 +25,7 @@ Repository berisi Laravel 12, Vite 6, dan Tailwind CSS v4. Usulan awal ADR ini (
 
 ## Consequences
 - Satu pola frontend (Vue) untuk seluruh aplikasi; komponen dan token dapat dipakai ulang antara publik dan admin.
-- Deploy membutuhkan Node.js di server dan proses SSR yang berjalan terus (`php artisan inertia:start-ssr`, diawasi supervisor/systemd). Jika proses SSR mati, Inertia jatuh ke client-side rendering: metadata tetap ada, tetapi isi halaman tidak ada di HTML awal — perlu health check.
+- Deploy membutuhkan Node.js di server dan proses SSR yang berjalan terus (`php artisan inertia:start-ssr`, diawasi supervisor/systemd). Jika proses SSR mati, Inertia jatuh ke client-side rendering: metadata tetap ada, tetapi isi halaman tidak ada di HTML awal, sehingga perlu health check.
 - `npm run build` membangun bundle client dan SSR (`bootstrap/ssr/`).
 - HTML hasil Markdown (`Str::markdown`, `html_input => escape`) dikirim sebagai prop dan ditampilkan dengan `v-html`; `v-html` hanya boleh untuk HTML yang sudah disanitasi server.
 - Inertia v3 memakai `config/inertia.php` (`pages.paths` = `resources/js/Pages`), mengirim page object awal lewat `<script type="application/json">` (bukan atribut `data-page`), dan tidak lagi membutuhkan Axios.

@@ -1,6 +1,6 @@
 @php
     // Metadata SEO dirender di server dari prop `seo` (lihat App\Support\Seo),
-    // sehingga selalu ada di HTML awal — dengan atau tanpa SSR.
+    // sehingga selalu ada di HTML awal, dengan atau tanpa SSR.
     $seo = $page['props']['seo'] ?? \App\Support\Seo::make();
 @endphp
 <!DOCTYPE html>

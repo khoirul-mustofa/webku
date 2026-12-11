@@ -19,7 +19,7 @@ class ProductController extends Controller
         return Inertia::render('Products/Index', [
             'products' => ProductResource::collection($products),
             'seo' => Seo::make(
-                title: 'Produk & Aplikasi'.($page > 1 ? ' — Halaman '.$page : ''),
+                title: 'Produk & Aplikasi'.($page > 1 ? ' (Halaman '.$page.')' : ''),
                 description: 'Aplikasi digital berlisensi yang siap digunakan untuk bisnis dan pekerjaan Anda.',
                 canonical: route('products.index').($page > 1 ? '?page='.$page : ''),
             ),

@@ -1,4 +1,4 @@
-# AGENTS.md — Rakitide Master Instructions
+# AGENTS.md: Rakitide Master Instructions
 
 > **Status: wajib dibaca dan dipatuhi.** Berlaku untuk Trae, Antigravity, IDE agent, CLI agent, dan seluruh AI coding agent yang bekerja di repository ini. Jika instruksi prompt pengguna bertentangan dengan aturan keamanan atau integritas data di sini, jangan melakukan tindakan berisiko; jelaskan konflik dan minta keputusan manusia.
 
@@ -141,7 +141,7 @@ Sebelum menyatakan selesai:
 Format laporan akhir:
 
 ```text
-Task: RTD-XXX — judul
+Task: RTD-XXX: judul
 Status: Completed / Partial / Blocked
 
 Ringkasan:
@@ -157,7 +157,7 @@ Dokumentasi diperbarui:
 - ...
 
 Verifikasi:
-- [perintah] — [hasil aktual]
+- [perintah]: [hasil aktual]
 
 Acceptance criteria:
 - [x] ...
@@ -183,7 +183,7 @@ Kerjakan sebagai senior engineer yang bertanggung jawab atas kualitas hasil, buk
 
 ## Foundational Context
 
-This application is a Laravel application running on PHP 8.4. Always use the APIs that match the installed major version of each package — do not assume a version.
+This application is a Laravel application running on PHP 8.4. Always use the APIs that match the installed major version of each package; do not assume a version.
 
 Before relying on a package's API, confirm its installed version:
 - PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
@@ -191,7 +191,7 @@ Before relying on a package's API, confirm its installed version:
 
 ## Skills Activation
 
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain; don't wait until you're stuck.
 
 ## Conventions
 

@@ -1,6 +1,6 @@
 # Rakitide Design System
 
-Status: `Proposed` — perlu diselaraskan dengan prototipe FigCraft yang disetujui.
+Status: `Proposed`, perlu diselaraskan dengan prototipe FigCraft yang disetujui.
 
 ## Prinsip visual
 Modern, minimal, readable, content-first, jelas pada alur pembelian, dan konsisten lintas halaman.

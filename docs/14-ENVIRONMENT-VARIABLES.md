@@ -1,4 +1,4 @@
-# 14 — Environment Variables
+# 14: Environment Variables
 
 Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan mencatat nilai secret.
 
@@ -17,4 +17,4 @@ Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan m
 | `XENDIT_SECRET_KEY` | Secret API Xendit | Kondisional | Server-side only |
 | `XENDIT_WEBHOOK_TOKEN` | Verifikasi webhook jika mekanisme yang dipakai memerlukannya | Kondisional | Ikuti dokumentasi resmi dan konfigurasi akun |
 
-Tambahkan variabel lain hanya setelah benar-benar digunakan. Catat nama, fungsi, required/optional, environment scope, dan prosedur rotasi—bukan nilainya.
+Tambahkan variabel lain hanya setelah benar-benar digunakan. Catat nama, fungsi, required/optional, environment scope, dan prosedur rotasi, bukan nilainya.
