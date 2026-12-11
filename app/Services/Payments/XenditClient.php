@@ -45,6 +45,8 @@ class XenditClient
             'items' => [[
                 'reference_id' => 'product-'.$order->product_id,
                 'type' => 'DIGITAL_PRODUCT',
+                // Wajib di API (dokumentasi Xendit menyebutnya opsional, API menolak tanpa field ini).
+                'category' => 'SOFTWARE',
                 'name' => Str::limit($order->product_name, 255, ''),
                 'net_unit_amount' => $order->amount,
                 'quantity' => 1,
@@ -101,12 +103,14 @@ class XenditClient
                 ->timeout(15));
             $response->throw();
         } catch (ConnectionException|RequestException $e) {
-            // Jangan log body request (berisi data pelanggan); cukup status dan kode error Xendit.
+            // Jangan log body request (berisi data pelanggan); cukup status, kode, dan pesan error Xendit.
             Log::warning('Xendit request failed', [
                 'operation' => $operation,
                 'context' => $context,
                 'status' => $e instanceof RequestException ? $e->response->status() : null,
                 'error_code' => $e instanceof RequestException ? $e->response->json('error_code') : null,
+                // Pesan validasi Xendit menyebut nama field, bukan nilainya.
+                'message' => $e instanceof RequestException ? Str::limit((string) $e->response->json('message'), 300) : null,
             ]);
 
             throw new PaymentGatewayException('Gagal menghubungi Xendit.', previous: $e);
