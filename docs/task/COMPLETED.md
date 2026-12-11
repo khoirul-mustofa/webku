@@ -347,3 +347,21 @@ Verifikasi:
 - `php artisan test`: 154 test lulus (2 baru di `tests/Feature/SsrTest.php`); `vendor/bin/pint`: lulus.
 - Staging: `/`, `/artikel`, `/produk`, `/login`, `/register` mengandung `data-server-rendered`; proses Node ~77 MB; setelah `kill`, cron menyalakan ulang dalam 21 detik; log Laravel tanpa error baru.
 - Catatan: saat menambah cron, `crontab -l | ... | crontab -` di server mengosongkan crontab; dipulihkan dari daftar yang tercatat sebelumnya (cron mati sekitar 1 menit). Ubah crontab server lewat file (`crontab file`), lalu cek dengan `crontab -l`.
+
+## RTD-051: Backup dan monitoring staging
+
+- Owner/agent: Claude Code (keputusan pemilik produk, 2026-12-11: backup di server + salin ke PC, monitoring lewat GitHub Actions)
+- Branch: `chore/RTD-051-backup-monitoring`
+- Tanggal selesai: 2026-12-11
+- Scope: command `app:backup` terjadwal 02.00 WIB (dump MySQL gzip + arsip `storage/app/public`, rotasi 14 hari), `scripts/pull-backups.sh`, workflow `.github/workflows/uptime.yml` (tiap 15 menit), prosedur restore di `docs/10`.
+- Non-goals: backup ke cloud, pemantauan umur backup dan error aplikasi, monitoring production.
+
+Acceptance criteria:
+- [x] Backup database + `storage/app/public` terjadwal, di luar document root, izin 700/600
+- [x] Pernah diuji restore: dump staging disalin dengan `pull-backups.sh` lalu di-restore ke database lokal sementara (17 tabel; 6 artikel, 4 produk, 11 order, 1 lisensi, sama dengan staging), lalu dihapus
+- [x] Uptime check: workflow dijalankan manual dan lulus (`/`, `/login`, `/sitemap.xml` 200, beranda ter-render SSR)
+
+Verifikasi:
+- `php artisan test`: 156 test lulus (2 baru di `tests/Feature/BackupDatabaseTest.php`).
+- Lokal (MySQL): backup sukses; backup lama dihapus dan file lain tidak tersentuh; restore identik.
+- Staging: `app:backup` menghasilkan `db-*.sql.gz` (19 KB) dan `uploads-*.tar.gz` di `/home/rakitide/backups`; `schedule:list` menampilkan `0 19 * * *` UTC (02.00 WIB).
