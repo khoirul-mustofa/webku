@@ -41,6 +41,19 @@ const nav = computed(() => [
                         <li v-if="page.props.auth.user?.isStaff">
                             <Link href="/admin" class="rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">Admin</Link>
                         </li>
+                        <li v-else-if="page.props.auth.user">
+                            <Link
+                                href="/akun"
+                                :aria-current="page.url.startsWith('/akun') ? 'page' : undefined"
+                                class="rounded-md px-3 py-2 text-sm font-medium transition-colors"
+                                :class="page.url.startsWith('/akun') ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
+                            >
+                                Akun
+                            </Link>
+                        </li>
+                        <li v-else>
+                            <Link href="/login" class="ml-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-50">Masuk</Link>
+                        </li>
                     </ul>
                 </nav>
             </div>

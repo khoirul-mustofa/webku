@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\ThrottlePasswordResetRequests;
+use App\Http\Middleware\ThrottleGuestAuthRequests;
 use Laravel\Fortify\Features;
 
 return [
@@ -74,7 +74,9 @@ return [
     |
     */
 
-    'home' => '/admin',
+    // Tujuan default setelah registrasi/verifikasi email (pelanggan). Login memakai
+    // App\\Http\\Responses\\LoginResponse: staf ke /admin, pelanggan ke /akun.
+    'home' => '/akun',
 
     /*
     |--------------------------------------------------------------------------
@@ -102,7 +104,7 @@ return [
     |
     */
 
-    'middleware' => ['web', 'noindex', ThrottlePasswordResetRequests::class],
+    'middleware' => ['web', 'noindex', ThrottleGuestAuthRequests::class],
 
     /*
     |--------------------------------------------------------------------------
@@ -162,8 +164,11 @@ return [
     */
 
     'features' => [
-        // Registrasi publik, verifikasi email, dan passkeys belum diaktifkan (lihat ADR 0002).
+        // Registrasi + verifikasi email untuk pelanggan (RTD-042, ADR 0004). Passkeys belum diaktifkan.
+        Features::registration(),
         Features::resetPasswords(),
+        Features::emailVerification(),
+        Features::updateProfileInformation(),
         Features::updatePasswords(),
         // 2FA TOTP (RTD-033): wajib dikonfirmasi dengan kode, dan setiap perubahan
         // pengaturan 2FA meminta konfirmasi password.

@@ -33,6 +33,8 @@ class UpdateUserPassword implements UpdatesUserPasswords
             'password' => Hash::make($input['password']),
         ])->save();
 
-        AuditLog::record('user.password_changed', $user);
+        if ($user->isStaff()) {
+            AuditLog::record('user.password_changed', $user);
+        }
     }
 }

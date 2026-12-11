@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\HomeController;
@@ -18,6 +19,15 @@ Route::get('/produk/{slug}', [ProductController::class, 'show'])->name('products
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+
+// Akun pelanggan (RTD-042). Profil tetap bisa dibuka sebelum verifikasi agar email yang salah bisa diperbaiki.
+Route::prefix('akun')
+    ->name('account.')
+    ->middleware(['auth', 'noindex'])
+    ->group(function () {
+        Route::get('/', [AccountController::class, 'dashboard'])->middleware('verified')->name('dashboard');
+        Route::get('/profil', [AccountController::class, 'profile'])->name('profile');
+    });
 
 // Panel admin: hanya staf (admin/editor). Otorisasi per resource lewat Policy.
 Route::prefix('admin')

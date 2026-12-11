@@ -33,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Tamu yang membuka halaman admin diarahkan ke halaman login Fortify.
         $middleware->redirectGuestsTo(fn () => route('login'));
+        // User yang sudah login dan membuka halaman tamu (login, daftar) diarahkan ke halaman awalnya.
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()->homeUrl());
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Throttle login/2FA tampil sebagai error di form, bukan halaman 429 mentah.

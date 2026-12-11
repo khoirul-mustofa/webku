@@ -9,13 +9,14 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Batas permintaan per IP untuk lupa password dan atur ulang password.
+ * Batas permintaan per IP untuk registrasi, lupa password, dan atur ulang password.
  *
- * Fortify hanya membatasi per email (lewat password broker), sehingga satu IP bisa
- * mengirim email reset ke banyak alamat. Respons berupa error validasi biasa agar
- * tampil di form; batas ini per IP sehingga tidak membocorkan email mana yang terdaftar.
+ * Fortify hanya membatasi reset per email (lewat password broker), sehingga satu IP bisa
+ * mengirim email reset ke banyak alamat; registrasi tidak dibatasi sama sekali. Respons
+ * berupa error validasi biasa agar tampil di form; batas ini per IP sehingga tidak
+ * membocorkan email mana yang terdaftar.
  */
-class ThrottlePasswordResetRequests
+class ThrottleGuestAuthRequests
 {
     /**
      * Batas per nama route: daftar [maksimal percobaan, jendela dalam detik].
@@ -25,6 +26,7 @@ class ThrottlePasswordResetRequests
     public const LIMITS = [
         'password.email' => [[5, 60], [20, 3600]],
         'password.update' => [[10, 60]],
+        'register.store' => [[5, 60], [20, 3600]],
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -38,7 +40,7 @@ class ThrottlePasswordResetRequests
 
         $keys = [];
         foreach ($limits as [$maxAttempts, $decaySeconds]) {
-            $key = "password-reset:{$routeName}:{$decaySeconds}:".$request->ip();
+            $key = "guest-auth:{$routeName}:{$decaySeconds}:".$request->ip();
 
             if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
                 throw ValidationException::withMessages([

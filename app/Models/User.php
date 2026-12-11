@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -62,6 +62,12 @@ class User extends Authenticatable
     public function isStaff(): bool
     {
         return $this->role !== null;
+    }
+
+    /** Halaman awal setelah login: panel admin untuk staf, halaman akun untuk pelanggan. */
+    public function homeUrl(): string
+    {
+        return $this->isStaff() ? route('admin.dashboard') : route('account.dashboard');
     }
 
     /** Admin wajib memakai 2FA (RTD-033). Di production tidak bisa dimatikan lewat config. */

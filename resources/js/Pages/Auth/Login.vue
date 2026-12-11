@@ -14,7 +14,7 @@ function submit() {
 </script>
 
 <template>
-    <AuthLayout title="Masuk ke panel admin">
+    <AuthLayout title="Masuk">
         <Alert v-if="status" class="mb-4">{{ status }}</Alert>
 
         <form class="space-y-4" novalidate @submit.prevent="submit">
@@ -57,5 +57,10 @@ function submit() {
                 {{ form.processing ? 'Memproses…' : 'Masuk' }}
             </button>
         </form>
+
+        <p class="mt-6 text-center text-sm text-slate-600">
+            Belum punya akun?
+            <Link href="/register" class="font-medium text-brand-700 hover:text-brand-900">Daftar</Link>
+        </p>
     </AuthLayout>
 </template>

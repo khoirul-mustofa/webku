@@ -79,12 +79,6 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_public_registration_is_disabled(): void
-    {
-        $this->get('/register')->assertNotFound();
-        $this->post('/register', [])->assertNotFound();
-    }
-
     public function test_reset_link_is_sent_to_registered_email(): void
     {
         Notification::fake();
