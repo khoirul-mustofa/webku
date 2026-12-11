@@ -86,6 +86,120 @@
     .content-body blockquote {
         @apply border-l-4 border-brand-100 pl-4 italic text-slate-600;
     }
+
+    .content-body h4 {
+        @apply mt-6 text-lg font-semibold text-slate-900;
+    }
+
+    .content-body hr {
+        @apply my-10 border-slate-200;
+    }
+
+    .content-body img {
+        @apply h-auto max-w-full rounded-lg;
+    }
+
+    .content-body table {
+        @apply block w-full overflow-x-auto border-collapse text-left text-[0.95em] sm:table;
+    }
+
+    .content-body th,
+    .content-body td {
+        @apply border border-slate-200 px-3 py-2 align-top;
+    }
+
+    .content-body th {
+        @apply bg-slate-50 font-semibold text-slate-900;
+    }
+
+    /* Daftar centang: GFM server (`li > input`) dan editor Tiptap (`ul[data-type=taskList]`). */
+    .content-body li:has(> input[type='checkbox']),
+    .content-body ul[data-type='taskList'] {
+        @apply list-none;
+    }
+
+    .content-body ul:has(> li > input[type='checkbox']),
+    .content-body ul[data-type='taskList'] {
+        @apply pl-1;
+    }
+
+    .content-body li > input[type='checkbox'] {
+        @apply mr-2 size-4 align-[-0.15em] accent-brand-600;
+    }
+
+    .content-body ul[data-type='taskList'] li {
+        @apply flex items-start gap-2;
+    }
+
+    .content-body ul[data-type='taskList'] li > label {
+        @apply mt-[0.3em] shrink-0;
+    }
+
+    .content-body ul[data-type='taskList'] li > label input {
+        @apply size-4 accent-brand-600;
+    }
+
+    .content-body ul[data-type='taskList'] li > div {
+        @apply min-w-0 flex-1;
+    }
+}
+
+/* Editor visual admin (Tiptap). Isinya memakai .content-body agar sama dengan tampilan publik. */
+@layer components {
+    .markdown-editor .tiptap p.is-editor-empty:first-child::before {
+        @apply pointer-events-none float-left h-0 text-slate-400;
+        content: attr(data-placeholder);
+    }
+
+    .markdown-editor .tiptap img.ProseMirror-selectednode,
+    .markdown-editor .tiptap hr.ProseMirror-selectednode {
+        @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    .markdown-editor .tiptap .selectedCell {
+        @apply bg-brand-50;
+    }
+
+    .markdown-editor .tiptap a {
+        @apply cursor-text;
+    }
+
+    /* Pewarnaan sintaks lowlight (kelas highlight.js) di atas latar blok kode gelap. */
+    .markdown-editor .hljs-comment,
+    .markdown-editor .hljs-quote {
+        @apply italic text-slate-400;
+    }
+
+    .markdown-editor .hljs-keyword,
+    .markdown-editor .hljs-selector-tag,
+    .markdown-editor .hljs-built_in,
+    .markdown-editor .hljs-meta {
+        @apply text-violet-300;
+    }
+
+    .markdown-editor .hljs-string,
+    .markdown-editor .hljs-attr,
+    .markdown-editor .hljs-addition {
+        @apply text-emerald-300;
+    }
+
+    .markdown-editor .hljs-number,
+    .markdown-editor .hljs-literal,
+    .markdown-editor .hljs-variable,
+    .markdown-editor .hljs-template-variable {
+        @apply text-amber-300;
+    }
+
+    .markdown-editor .hljs-title,
+    .markdown-editor .hljs-name,
+    .markdown-editor .hljs-section,
+    .markdown-editor .hljs-type {
+        @apply text-sky-300;
+    }
+
+    .markdown-editor .hljs-deletion {
+        @apply text-rose-300;
+    }
 }
 
 /* Dasar tombol; didefinisikan sebagai @utility agar bisa di-@apply (Tailwind v4). */

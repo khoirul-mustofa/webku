@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Markdown;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -65,10 +66,7 @@ class Article extends Model
     /** Body disimpan sebagai Markdown; HTML mentah di-escape untuk mencegah XSS. */
     public function bodyHtml(): string
     {
-        return Str::markdown($this->body, [
-            'html_input' => 'escape',
-            'allow_unsafe_links' => false,
-        ]);
+        return Markdown::toHtml($this->body);
     }
 
     public function seoTitle(): string

@@ -23,7 +23,8 @@ Home, article listing, article detail, category, product listing, product detail
 - Komponen baru: `FormField` (label + hint + error dengan `aria-describedby`/`aria-invalid`), `Alert` (`tone`: `success` / `warning` / `error`), `Admin/StatusBadge`, `Admin/AdminPagination`.
 - Kelas CSS bersama di `resources/css/app.css`: `form-input`, `btn-primary`, `btn-secondary`, `btn-danger` (dasar `@utility btn`).
 - State: error validasi per field + ringkasan, processing (tombol disabled), sukses (flash message), empty state pada daftar, konfirmasi sebelum hapus.
-- Belum ada: pratinjau Markdown, upload gambar/cover, editor WYSIWYG (`Planned`).
+- Editor visual (RTD-039, ADR 0003): `Components/Admin/MarkdownEditor.vue` (Tiptap v3, MIT) dipakai untuk isi artikel dan deskripsi produk. v-model berisi Markdown. Toolbar ber-ikon dengan `aria-pressed`, panel tautan/gambar inline (Enter pasang, Esc batal), baris aksi tabel dan pilihan bahasa kode muncul sesuai posisi kursor, penghitung kata, tombol "Mode Markdown" (textarea mentah). Ctrl+K di dalam editor membuka tautan, bukan command palette. Toolbar sticky dan turun baris di layar sempit. Isi editor memakai kelas `.content-body` yang sama dengan halaman publik (ditambah gaya tabel, gambar, `hr`, `h4`, daftar centang).
+- Belum ada: upload gambar/cover (RTD-035), pewarnaan sintaks di halaman publik (`Planned`).
 
 ## Teknologi frontend
 Semua halaman (publik, akun, checkout, admin) dibangun dengan Vue.js 3 rilis terbaru lewat Inertia.js v2 (ADR 0001). Gunakan `<script setup>`, satu root element per komponen, `<Link>` Inertia untuk navigasi internal, dan komponen bersama sebelum membuat yang baru. Halaman Blade baru tidak dibuat.
