@@ -7,6 +7,7 @@ use App\Events\OrderPaid;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Licenses\LicenseIssuer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\Log;
  * Status hanya berubah berdasarkan objek sesi yang diambil langsung dari API Xendit
  * (bukan dari isi webhook atau redirect browser), dicocokkan reference, amount,
  * currency, dan tipe sesinya, lalu diterapkan dalam transaksi dengan row lock
- * sehingga webhook ganda, retry, dan event tidak berurutan aman.
+ * sehingga webhook ganda, retry, dan event tidak berurutan aman. Lisensi diterbitkan
+ * dalam transaksi yang sama saat order menjadi lunas (RTD-044).
  */
 class OrderPaymentService
 {
@@ -26,7 +28,10 @@ class OrderPaymentService
 
     public const RESULT_MISMATCH = 'mismatch';
 
-    public function __construct(private XenditClient $xendit) {}
+    public function __construct(
+        private XenditClient $xendit,
+        private LicenseIssuer $licenses,
+    ) {}
 
     /**
      * Buat order + sesi pembayaran, atau pakai ulang order tertunda yang masih bisa dibayar.
@@ -157,6 +162,8 @@ class OrderPaymentService
             'paid_at' => now(),
             'payment_id' => is_string($session['payment_id'] ?? null) ? $session['payment_id'] : null,
         ])->save();
+        // Satu transaksi dengan status lunas: tidak ada order lunas tanpa lisensi.
+        $this->licenses->issueFor($order);
         $paid = true;
 
         return self::RESULT_PROCESSED;

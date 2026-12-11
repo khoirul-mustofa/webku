@@ -28,7 +28,7 @@ Setiap migration harus direview, diuji pada database development/staging, dan me
 |---|---|---|
 | `categories` | `name`, `slug`, `description` | `slug` unique |
 | `articles` | `category_id` (nullable, FK `categories`, null on delete), `author_id` (nullable, FK `users`, null on delete), `title`, `slug`, `excerpt`, `body` (Markdown), `meta_title`, `meta_description`, `status` (`draft`/`published`), `published_at` | `slug` unique; index (`status`, `published_at`) |
-| `products` | `name`, `slug`, `tagline`, `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `currency` (char 3, default `IDR`), `version`, `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
+| `products` | `name`, `slug`, `tagline`, `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `currency` (char 3, default `IDR`), `version`, `activation_limit` (RTD-044), `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
 
 Artikel tampil publik hanya jika `status = published` dan `published_at <= now()`. Produk tampil hanya jika `status = active`. Tag, media, dan pricing/versi terpisah masih `Planned`.
 
@@ -111,3 +111,25 @@ Tabel `orders` (migration `2026_12_11_043057_create_orders_table`, tanpa `down()
 Kolom status/pembayaran tidak mass-assignable; hanya `App\Services\Payments\OrderPaymentService` yang mengubahnya.
 
 Tabel `payment_webhook_events` (migration `2026_12_11_043059_create_payment_webhook_events_table`, tanpa `down()`, append-only): `id`, `provider`, `event`, `payment_session_id` (index), `order_id` (FK nullable, `nullOnDelete`), `payload` (json), `result` (`processed`/`ignored`/`mismatch`/`error`), `note`, `created_at` (index). Webhook dengan token salah tidak disimpan. Retensi belum ada (`Planned`).
+
+## Perubahan RTD-044 (Implemented)
+
+- `products.activation_limit` (unsigned smallint, nullable, migration `2026_12_11_080614_add_activation_limit_to_products_table`): batas aktivasi per lisensi; null berarti tanpa batas (ADR 0004).
+
+Tabel `licenses` (migration `2026_12_11_080614_create_licenses_table`, tanpa `down()`):
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | bigint PK | |
+| `key` | string 40, unique | Format `XXXXX-XXXXX-XXXXX-XXXXX-XXXXX` (25 karakter acak dari alfabet tanpa `0/O/1/I/L`, sekitar 124 bit) |
+| `user_id` | FK `users`, `restrictOnDelete` | Pemilik lisensi |
+| `order_id` | FK `orders`, unique, `restrictOnDelete` | Satu order lunas menghasilkan tepat satu lisensi |
+| `product_id` | FK `products`, nullable, `nullOnDelete` | |
+| `product_name`, `product_version` | string 150 / 30 nullable | Snapshot dari order |
+| `activation_limit` | unsigned smallint nullable | Snapshot dari produk saat terbit; perubahan produk tidak mengubah lisensi yang sudah terjual |
+| `updates_until` | timestamp | `paid_at` + 12 bulan (`License::UPDATE_PERIOD_MONTHS`) |
+| `status` | string 20 | `active`, `revoked` (`App\Enums\LicenseStatus`) |
+| `revoked_at` | timestamp nullable | Diisi saat refund (RTD-045, `Planned`) |
+| `created_at`, `updated_at` | timestamp | Index `(user_id, status)` |
+
+Tidak ada kolom mass-assignable; lisensi hanya dibuat oleh `App\Services\Licenses\LicenseIssuer`, di dalam transaksi yang sama dengan perubahan order menjadi `paid`. Tabel aktivasi perangkat belum ada (`Planned`, RTD-047).

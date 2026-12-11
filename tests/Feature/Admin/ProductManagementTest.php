@@ -104,6 +104,26 @@ class ProductManagementTest extends TestCase
         $this->get(route('products.show', $product->slug))->assertNotFound();
     }
 
+    public function test_activation_limit_is_optional_and_must_be_positive(): void
+    {
+        $product = Product::factory()->create();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $this->validPayload(['slug' => $product->slug, 'activation_limit' => 3]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(3, $product->fresh()->activation_limit);
+
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $this->validPayload(['slug' => $product->slug, 'activation_limit' => '']))
+            ->assertSessionHasNoErrors();
+        $this->assertNull($product->fresh()->activation_limit);
+
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $this->validPayload(['slug' => $product->slug, 'activation_limit' => 0]))
+            ->assertSessionHasErrors('activation_limit');
+    }
+
     public function test_admin_can_delete_product(): void
     {
         $product = Product::factory()->create();

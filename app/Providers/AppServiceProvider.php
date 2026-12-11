@@ -41,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
         // Data order memuat email pelanggan dan nominal, jadi hanya admin.
         Gate::define('view-orders', fn (User $user): bool => $user->isAdmin());
 
+        Gate::define('view-licenses', fn (User $user): bool => $user->isAdmin());
+
         Gate::define('view-audit-log', fn (User $user): bool => $user->isAdmin());
 
         // Alias pendek untuk kolom polymorphic (mis. `audit_logs.subject_type`), bukan nama class.

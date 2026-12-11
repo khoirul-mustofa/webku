@@ -19,6 +19,7 @@ export const navigationGroups = [
         items: [
             { label: 'Produk', href: '/admin/products', icon: 'cube', keywords: 'aplikasi lisensi harga', adminOnly: true },
             { label: 'Pesanan', href: '/admin/orders', icon: 'shoppingBag', keywords: 'order pembayaran xendit transaksi', adminOnly: true },
+            { label: 'Lisensi', href: '/admin/licenses', icon: 'key', keywords: 'license kunci aktivasi', adminOnly: true },
         ],
     },
     {

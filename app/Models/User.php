@@ -70,6 +70,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Order::class);
     }
 
+    public function licenses(): HasMany
+    {
+        return $this->hasMany(License::class);
+    }
+
     /** Halaman awal setelah login: panel admin untuk staf, halaman akun untuk pelanggan. */
     public function homeUrl(): string
     {

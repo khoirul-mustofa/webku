@@ -94,7 +94,8 @@ class ProductController extends Controller
     }
 
     /**
-     * Hapus permanen. Setelah modul order ada, produk yang pernah dibeli harus diarsipkan, bukan dihapus.
+     * Hapus permanen. Order dan lisensi yang sudah ada tetap tersimpan karena menyalin data produk
+     * (product_id menjadi null). Untuk produk yang pernah dibeli, lebih baik ubah status ke draft.
      */
     public function destroy(Product $product): RedirectResponse
     {
@@ -119,6 +120,7 @@ class ProductController extends Controller
                 'description' => $product->description,
                 'price' => $product->price,
                 'version' => $product->version,
+                'activation_limit' => $product->activation_limit,
                 'meta_title' => $product->meta_title,
                 'meta_description' => $product->meta_description,
                 'status' => $product->status,

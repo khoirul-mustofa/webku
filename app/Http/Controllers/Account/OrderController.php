@@ -34,8 +34,11 @@ class OrderController extends Controller
             }
         }
 
+        $order->load('license');
+
         return Inertia::render('Account/Orders/Show', [
             'order' => self::present($order),
+            'license' => $order->license ? AccountController::presentLicense($order->license) : null,
             'checkFailed' => $checkFailed,
             'seo' => Seo::make(title: 'Pesanan '.$order->reference, noindex: true),
         ]);
