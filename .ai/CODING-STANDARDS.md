@@ -10,3 +10,4 @@
 - Buat operasi penting atomik dan aman terhadap retry.
 - Tambahkan test pada perilaku baru dan bug yang diperbaiki.
 - Jangan melakukan refactor unrelated dalam task fitur.
+- Frontend: semua halaman memakai Vue.js 3 rilis terbaru + Inertia (`Inertia::render`), Composition API `<script setup>`, komponen di `resources/js/Pages|Layouts|Components`. Jangan membuat halaman Blade baru. `v-html` hanya untuk HTML yang sudah disanitasi/di-escape server.

@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ArticleFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
+
+class Article extends Model
+{
+    /** @use HasFactory<ArticleFactory> */
+    use HasFactory;
+
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_PUBLISHED = 'published';
+
+    protected $fillable = [
+        'category_id', 'author_id', 'title', 'slug', 'excerpt', 'body',
+        'meta_title', 'meta_description', 'status', 'published_at',
+    ];
+
+    protected function casts(): array
+    {
+        return ['published_at' => 'datetime'];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /** Hanya artikel berstatus published yang waktu terbitnya sudah lewat. */
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', self::STATUS_PUBLISHED)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
+    /** Body disimpan sebagai Markdown; HTML mentah di-escape untuk mencegah XSS. */
+    public function bodyHtml(): string
+    {
+        return Str::markdown($this->body, [
+            'html_input' => 'escape',
+            'allow_unsafe_links' => false,
+        ]);
+    }
+
+    public function seoTitle(): string
+    {
+        return $this->meta_title ?: $this->title;
+    }
+
+    public function seoDescription(): string
+    {
+        return $this->meta_description ?: Str::limit($this->excerpt ?: html_entity_decode(strip_tags($this->bodyHtml())), 155);
+    }
+
+    public function readingMinutes(): int
+    {
+        return max(1, (int) ceil(str_word_count(strip_tags($this->body)) / 200));
+    }
+}

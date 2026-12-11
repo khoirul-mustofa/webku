@@ -6,7 +6,108 @@
 @source "../**/*.js";
 @source "../**/*.vue";
 
+/*
+ * Token sementara (status: Proposed) sampai design system FigCraft disetujui (RTD-004).
+ * Lihat design/design-system.md.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-brand-50: oklch(0.97 0.02 265);
+    --color-brand-100: oklch(0.93 0.04 265);
+    --color-brand-600: oklch(0.51 0.21 265);
+    --color-brand-700: oklch(0.45 0.2 265);
+    --color-brand-900: oklch(0.3 0.12 265);
+}
+
+@layer base {
+    html {
+        @apply scroll-smooth antialiased;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+}
+
+/* Gaya isi artikel/produk yang dirender dari Markdown. */
+@layer components {
+    .content-body {
+        @apply text-base leading-relaxed text-slate-700 sm:text-lg;
+    }
+
+    .content-body > * + * {
+        @apply mt-5;
+    }
+
+    .content-body h2 {
+        @apply mt-10 text-2xl font-bold tracking-tight text-slate-900;
+    }
+
+    .content-body h3 {
+        @apply mt-8 text-xl font-semibold text-slate-900;
+    }
+
+    .content-body a {
+        @apply font-medium text-brand-700 underline underline-offset-2 hover:text-brand-900;
+    }
+
+    .content-body ul {
+        @apply list-disc pl-6;
+    }
+
+    .content-body ol {
+        @apply list-decimal pl-6;
+    }
+
+    .content-body li + li {
+        @apply mt-1.5;
+    }
+
+    .content-body code {
+        @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-800;
+    }
+
+    .content-body pre {
+        @apply overflow-x-auto rounded-lg bg-slate-900 p-4 text-sm text-slate-100;
+    }
+
+    .content-body pre code {
+        @apply bg-transparent p-0 text-inherit;
+    }
+
+    .content-body blockquote {
+        @apply border-l-4 border-brand-100 pl-4 italic text-slate-600;
+    }
+}
+
+/* Dasar tombol; didefinisikan sebagai @utility agar bisa di-@apply (Tailwind v4). */
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+/* Kontrol form dan tombol bersama (admin & auth). */
+@layer components {
+    .form-input {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-brand-600 focus:outline-2 focus:outline-offset-0 focus:outline-brand-600/30 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 aria-invalid:border-red-500;
+    }
+
+    .btn-primary {
+        @apply btn bg-brand-600 text-white hover:bg-brand-700;
+    }
+
+    .btn-secondary {
+        @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+    }
+
+    .btn-danger {
+        @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
+    }
 }

@@ -1,0 +1,126 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class ProductManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->withoutVite();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validPayload(array $overrides = []): array
+    {
+        return [
+            'name' => 'Aplikasi Kasir',
+            'slug' => '',
+            'tagline' => 'Kasir untuk UMKM',
+            'description' => 'Deskripsi **produk**.',
+            'price' => 149000,
+            'version' => '1.0.0',
+            'meta_title' => '',
+            'meta_description' => '',
+            'status' => Product::STATUS_ACTIVE,
+            ...$overrides,
+        ];
+    }
+
+    public function test_index_lists_products_with_formatted_price(): void
+    {
+        $product = Product::factory()->create(['name' => 'Aplikasi Kasir', 'price' => 149000]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/products')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Admin/Products/Index')
+                ->where('products.data.0.name', 'Aplikasi Kasir')
+                ->where('products.data.0.price', $product->formattedPrice()));
+    }
+
+    public function test_admin_can_create_product_in_idr(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post('/admin/products', $this->validPayload(['currency' => 'USD']))
+            ->assertSessionHasNoErrors();
+
+        $product = Product::sole();
+        $this->assertSame('aplikasi-kasir', $product->slug);
+        $this->assertSame(149000, $product->price);
+        $this->assertSame('IDR', $product->currency);
+        $this->get(route('products.show', $product->slug))->assertOk();
+    }
+
+    /**
+     * @return array<string, array{0: mixed, 1: string}>
+     */
+    public static function invalidPrices(): array
+    {
+        return [
+            'kosong' => ['', 'Harga wajib diisi.'],
+            'desimal' => ['149000.50', 'Harga harus berupa bilangan bulat.'],
+            'negatif' => [-1, 'Harga minimal 0.'],
+            'terlalu besar' => [1000000001, 'Harga maksimal 1000000000.'],
+        ];
+    }
+
+    #[DataProvider('invalidPrices')]
+    public function test_store_rejects_invalid_price(mixed $price, string $message): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post('/admin/products', $this->validPayload(['price' => $price]))
+            ->assertSessionHasErrors(['price' => $message]);
+
+        $this->assertDatabaseCount('products', 0);
+    }
+
+    public function test_admin_can_update_and_deactivate_product(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->put('/admin/products/'.$product->id, $this->validPayload([
+                'slug' => $product->slug,
+                'price' => 99000,
+                'status' => Product::STATUS_DRAFT,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(99000, $product->fresh()->price);
+        $this->get(route('products.show', $product->slug))->assertNotFound();
+    }
+
+    public function test_admin_can_delete_product(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->delete('/admin/products/'.$product->id)
+            ->assertRedirect('/admin/products');
+
+        $this->assertModelMissing($product);
+    }
+
+    public function test_editor_cannot_create_product(): void
+    {
+        $this->actingAs(User::factory()->editor()->create())
+            ->post('/admin/products', $this->validPayload())
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('products', 0);
+    }
+}

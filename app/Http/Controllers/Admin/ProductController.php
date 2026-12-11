@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProductRequest;
+use App\Models\Product;
+use App\Support\Seo;
+use App\Support\UniqueSlug;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ProductController extends Controller
+{
+    private const PER_PAGE = 15;
+
+    public function index(Request $request): Response
+    {
+        Gate::authorize('viewAny', Product::class);
+
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in([Product::STATUS_DRAFT, Product::STATUS_ACTIVE])],
+        ]);
+
+        $products = Product::query()
+            ->when($filters['q'] ?? null, fn ($query, string $q) => $query->where('name', 'like', '%'.$q.'%'))
+            ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
+            ->latest('updated_at')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString()
+            ->through(fn (Product $product): array => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'price' => $product->formattedPrice(),
+                'version' => $product->version,
+                'status' => $product->status,
+                'editUrl' => route('admin.products.edit', $product),
+                'publicUrl' => $product->status === Product::STATUS_ACTIVE ? route('products.show', $product->slug) : null,
+            ]);
+
+        return Inertia::render('Admin/Products/Index', [
+            'products' => $products,
+            'filters' => ['q' => $filters['q'] ?? '', 'status' => $filters['status'] ?? ''],
+            'seo' => Seo::make(title: 'Produk | Admin', noindex: true),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        Gate::authorize('create', Product::class);
+
+        return $this->form(null);
+    }
+
+    public function store(ProductRequest $request): RedirectResponse
+    {
+        $product = new Product($request->safe()->except('slug'));
+        $product->slug = $request->validated('slug') ?: UniqueSlug::make(Product::class, $request->validated('name'), maxLength: 170);
+        $product->currency = 'IDR';
+        $product->save();
+
+        return to_route('admin.products.edit', $product)->with('success', 'Produk berhasil dibuat.');
+    }
+
+    public function edit(Product $product): Response
+    {
+        Gate::authorize('update', $product);
+
+        return $this->form($product);
+    }
+
+    public function update(ProductRequest $request, Product $product): RedirectResponse
+    {
+        $product->fill($request->safe()->except('slug'));
+        $product->slug = $request->validated('slug') ?: UniqueSlug::make(Product::class, $request->validated('name'), $product->id, 170);
+        $product->save();
+
+        return to_route('admin.products.edit', $product)->with('success', 'Perubahan produk disimpan.');
+    }
+
+    /**
+     * Hapus permanen. Setelah modul order ada, produk yang pernah dibeli harus diarsipkan, bukan dihapus.
+     */
+    public function destroy(Product $product): RedirectResponse
+    {
+        Gate::authorize('delete', $product);
+
+        $product->delete();
+
+        return to_route('admin.products.index')->with('success', 'Produk dihapus.');
+    }
+
+    private function form(?Product $product): Response
+    {
+        return Inertia::render('Admin/Products/Form', [
+            'product' => $product ? [
+                'id' => $product->id,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'tagline' => $product->tagline,
+                'description' => $product->description,
+                'price' => $product->price,
+                'version' => $product->version,
+                'meta_title' => $product->meta_title,
+                'meta_description' => $product->meta_description,
+                'status' => $product->status,
+                'publicUrl' => $product->status === Product::STATUS_ACTIVE ? route('products.show', $product->slug) : null,
+                'updateUrl' => route('admin.products.update', $product),
+                'destroyUrl' => route('admin.products.destroy', $product),
+            ] : null,
+            'storeUrl' => route('admin.products.store'),
+            'seo' => Seo::make(title: ($product ? 'Ubah produk' : 'Produk baru').' | Admin', noindex: true),
+        ]);
+    }
+}

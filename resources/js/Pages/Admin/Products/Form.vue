@@ -1,0 +1,120 @@
+<script setup>
+import { Link, router, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import StatusBadge from '@/Components/Admin/StatusBadge.vue';
+import FormField from '@/Components/FormField.vue';
+import AdminLayout from '@/Layouts/AdminLayout.vue';
+
+const props = defineProps({
+    product: { type: Object, default: null },
+    storeUrl: { type: String, required: true },
+});
+
+const form = useForm({
+    name: props.product?.name ?? '',
+    slug: props.product?.slug ?? '',
+    tagline: props.product?.tagline ?? '',
+    description: props.product?.description ?? '',
+    price: props.product?.price ?? '',
+    version: props.product?.version ?? '',
+    meta_title: props.product?.meta_title ?? '',
+    meta_description: props.product?.meta_description ?? '',
+    status: props.product?.status ?? 'draft',
+});
+
+const pricePreview = computed(() => {
+    const value = Number(form.price);
+    return form.price !== '' && Number.isInteger(value) && value >= 0
+        ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
+        : null;
+});
+
+function submit() {
+    if (props.product) {
+        form.put(props.product.updateUrl, { preserveScroll: true });
+    } else {
+        form.post(props.storeUrl, { preserveScroll: true });
+    }
+}
+
+function destroy() {
+    if (window.confirm(`Hapus produk "${props.product.name}"? Tindakan ini tidak dapat dibatalkan.`)) {
+        router.delete(props.product.destroyUrl);
+    }
+}
+</script>
+
+<template>
+    <AdminLayout :title="product ? 'Ubah produk' : 'Produk baru'">
+        <template #actions>
+            <div class="flex items-center gap-3">
+                <StatusBadge v-if="product" :status="product.status" />
+                <a v-if="product?.publicUrl" :href="product.publicUrl" target="_blank" rel="noopener" class="btn-secondary">Lihat di situs</a>
+            </div>
+        </template>
+
+        <form class="grid gap-6 lg:grid-cols-3" novalidate @submit.prevent="submit">
+            <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
+                <FormField id="name" label="Nama produk" :error="form.errors.name" required v-slot="{ describedby, invalid }">
+                    <input id="name" v-model="form.name" type="text" maxlength="150" required class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                </FormField>
+
+                <FormField id="slug" label="Slug (URL)" :error="form.errors.slug" hint="Kosongkan untuk dibuat otomatis dari nama." v-slot="{ describedby, invalid }">
+                    <input id="slug" v-model="form.slug" type="text" maxlength="170" class="form-input font-mono" :aria-invalid="invalid" :aria-describedby="describedby" />
+                </FormField>
+
+                <FormField id="tagline" label="Tagline" :error="form.errors.tagline" v-slot="{ describedby, invalid }">
+                    <input id="tagline" v-model="form.tagline" type="text" maxlength="200" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                </FormField>
+
+                <FormField id="description" label="Deskripsi (Markdown)" :error="form.errors.description" hint="HTML mentah tidak dirender." required v-slot="{ describedby, invalid }">
+                    <textarea id="description" v-model="form.description" rows="16" required class="form-input font-mono text-[13px] leading-relaxed" :aria-invalid="invalid" :aria-describedby="describedby" />
+                </FormField>
+            </div>
+
+            <div class="space-y-6">
+                <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+                    <fieldset>
+                        <legend class="text-sm font-medium text-slate-800">Status</legend>
+                        <div class="mt-2 space-y-2 text-sm">
+                            <label class="flex items-center gap-2">
+                                <input v-model="form.status" type="radio" value="draft" class="size-4 text-brand-600" />
+                                Draft (tidak tampil di katalog)
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input v-model="form.status" type="radio" value="active" class="size-4 text-brand-600" />
+                                Aktif
+                            </label>
+                        </div>
+                        <p v-if="form.errors.status" class="mt-1.5 text-sm text-red-600">{{ form.errors.status }}</p>
+                    </fieldset>
+
+                    <FormField id="price" label="Harga (rupiah)" :error="form.errors.price" :hint="pricePreview ?? 'Bilangan bulat tanpa titik, mis. 149000.'" required v-slot="{ describedby, invalid }">
+                        <input id="price" v-model="form.price" type="number" inputmode="numeric" min="0" step="1" required class="form-input tabular-nums" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
+
+                    <FormField id="version" label="Versi" :error="form.errors.version" v-slot="{ describedby, invalid }">
+                        <input id="version" v-model="form.version" type="text" maxlength="30" placeholder="1.0.0" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
+                </div>
+
+                <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+                    <p class="text-sm font-medium text-slate-800">SEO</p>
+                    <FormField id="meta_title" label="Meta title" :error="form.errors.meta_title" :hint="`${form.meta_title.length}/70 · kosongkan untuk memakai nama`" v-slot="{ describedby, invalid }">
+                        <input id="meta_title" v-model="form.meta_title" type="text" maxlength="70" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
+                    <FormField id="meta_description" label="Meta description" :error="form.errors.meta_description" :hint="`${form.meta_description.length}/160 · kosongkan untuk memakai tagline`" v-slot="{ describedby, invalid }">
+                        <textarea id="meta_description" v-model="form.meta_description" rows="3" maxlength="160" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="submit" class="btn-primary" :disabled="form.processing">{{ form.processing ? 'Menyimpan…' : 'Simpan' }}</button>
+                    <Link href="/admin/products" class="btn-secondary">Kembali</Link>
+                    <button v-if="product" type="button" class="btn-danger ml-auto" @click="destroy">Hapus</button>
+                </div>
+                <p v-if="form.hasErrors" role="alert" class="text-sm text-red-600">Periksa kembali isian yang ditandai.</p>
+            </div>
+        </form>
+    </AdminLayout>
+</template>

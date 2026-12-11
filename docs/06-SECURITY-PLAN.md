@@ -1,4 +1,4 @@
-# 06 — Security Plan
+# 06: Security Plan
 
 ## Prioritas
 1. Authentication, password/session security, MFA admin bila tersedia.

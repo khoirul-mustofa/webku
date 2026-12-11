@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\ProductResource;
+use App\Models\Product;
+use App\Support\Seo;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ProductController extends Controller
+{
+    public function index(): Response
+    {
+        $products = Product::active()->latest()->paginate(9);
+        $page = $products->currentPage();
+
+        return Inertia::render('Products/Index', [
+            'products' => ProductResource::collection($products),
+            'seo' => Seo::make(
+                title: 'Produk & Aplikasi'.($page > 1 ? ' (Halaman '.$page.')' : ''),
+                description: 'Aplikasi digital berlisensi yang siap digunakan untuk bisnis dan pekerjaan Anda.',
+                canonical: route('products.index').($page > 1 ? '?page='.$page : ''),
+            ),
+        ]);
+    }
+
+    public function show(string $slug): Response
+    {
+        $product = Product::active()->where('slug', $slug)->firstOrFail();
+        $url = route('products.show', $product->slug);
+
+        return Inertia::render('Products/Show', [
+            'product' => (new ProductResource($product))->withDescription()->resolve(),
+            'seo' => Seo::make(
+                title: $product->seoTitle(),
+                description: $product->seoDescription(),
+                canonical: $url,
+                type: 'product',
+                jsonLd: [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'SoftwareApplication',
+                    'name' => $product->name,
+                    'description' => $product->seoDescription(),
+                    'applicationCategory' => 'BusinessApplication',
+                    'softwareVersion' => $product->version,
+                    'url' => $url,
+                    'offers' => [
+                        '@type' => 'Offer',
+                        'price' => (string) $product->price,
+                        'priceCurrency' => $product->currency,
+                    ],
+                ],
+            ),
+        ]);
+    }
+}

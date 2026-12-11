@@ -1,16 +1,25 @@
 {
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "figcraft-app": {
-        "type": "local",
-        "command": [
-          "C:/Users/khoir/AppData/Local/Programs/ArtCraft/FigCraft/figcraft-cli.exe",
-          "mcp",
-          "--attach",
-          "7979"
-        ]
-      }
+    "$schema": "https://opencode.ai/config.json",
+    "mcp": {
+        "servers": {
+            "figcraft-app": {
+                "type": "local",
+                "command": [
+                    "C:/Users/khoir/AppData/Local/Programs/ArtCraft/FigCraft/figcraft-cli.exe",
+                    "mcp",
+                    "--attach",
+                    "7979"
+                ]
+            }
+        },
+        "laravel-boost": {
+            "type": "local",
+            "enabled": true,
+            "command": [
+                "php",
+                "artisan",
+                "boost:mcp"
+            ]
+        }
     }
-  }
 }
