@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy RakitIde ke staging (cPanel/CloudLinux, tanpa Node di server).
+# Deploy RakitIde ke staging (cPanel/CloudLinux). Node di server hanya untuk menjalankan SSR.
 # Pemakaian: scripts/deploy-staging.sh   (butuh alias SSH "rakitide" atau DEPLOY_HOST)
 # Yang dideploy selalu origin/main; aset Vite dibuild di lokal lalu diunggah.
 set -euo pipefail
@@ -33,8 +33,8 @@ echo "==> Composer"
 echo "==> Unggah aset"
 tar czf - public/build bootstrap/ssr | "${SSH[@]}" "$HOST" "cd '$APP_DIR' && rm -rf public/build bootstrap/ssr && tar xzf -"
 
-echo "==> Migrate, cache, restart queue"
-"${SSH[@]}" "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan migrate --force --no-interaction; $PHP artisan optimize -q; $PHP artisan queue:restart -q; $PHP artisan up >/dev/null"
+echo "==> Migrate, cache, restart queue + SSR"
+"${SSH[@]}" "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan migrate --force --no-interaction; $PHP artisan optimize -q; $PHP artisan queue:restart -q; scripts/ssr-supervise.sh restart || echo 'PERINGATAN: SSR gagal start, cek storage/logs/ssr.log'; $PHP artisan up >/dev/null"
 
 echo "==> Health check"
 URL="${DEPLOY_URL:-https://rakitide.my.id}"
@@ -45,5 +45,9 @@ for path in / /login; do
         exit 1
     fi
 done
+
+if ! curl -s "$URL/" | grep -q 'data-server-rendered'; then
+    echo "PERINGATAN: beranda tidak ter-render SSR (situs tetap jalan tanpa SSR). Cek storage/logs/ssr.log." >&2
+fi
 
 echo "==> Selesai: $REVISION live di staging"

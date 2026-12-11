@@ -9,10 +9,12 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +32,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Carbon::setLocale(config('app.locale'));
+
+        if (is_string($socket = config('inertia.ssr.socket')) && $socket !== '') {
+            Inertia::configureSsrRequestUsing(
+                fn (PendingRequest $request): PendingRequest => $request->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socket]]),
+            );
+        }
 
         // Deteksi N+1 query sejak development; tidak aktif di production.
         Model::preventLazyLoading(! $this->app->isProduction());

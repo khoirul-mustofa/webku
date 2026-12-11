@@ -20,4 +20,8 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    ssr: {
+        // Bundel SSR mandiri: server cukup punya Node, tanpa node_modules (RTD-050).
+        noExternal: true,
+    },
 });

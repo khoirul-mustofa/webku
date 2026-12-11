@@ -29,6 +29,10 @@ return [
 
         'url' => env('INERTIA_SSR_URL', 'http://127.0.0.1:13714'),
 
+        // Unix socket server SSR (hosting bersama, RTD-050). Bila diisi, request SSR lewat
+        // socket ini dan host/port di `url` diabaikan. Harus sama dengan env Node `INERTIA_SSR_SOCKET`.
+        'socket' => env('INERTIA_SSR_SOCKET'),
+
         'hot_url' => env('INERTIA_SSR_HOT_URL'),
 
         'timeout' => env('INERTIA_SSR_TIMEOUT'),
