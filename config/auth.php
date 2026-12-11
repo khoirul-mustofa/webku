@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Wajib 2FA untuk Admin (RTD-033)
+    |--------------------------------------------------------------------------
+    |
+    | Bila true, user ber-role admin tanpa 2FA terkonfirmasi diarahkan ke
+    | halaman keamanan akun sebelum bisa memakai panel admin. Hanya boleh
+    | dimatikan di lingkungan lokal; abaikan nilai false di production.
+    |
+    */
+
+    'require_admin_two_factor' => env('AUTH_REQUIRE_ADMIN_2FA', true),
+
 ];

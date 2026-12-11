@@ -116,6 +116,7 @@ return [
 
     'limiters' => [
         'login' => 'login',
+        'two-factor' => 'two-factor',
     ],
 
     /*
@@ -160,9 +161,15 @@ return [
     */
 
     'features' => [
-        // Registrasi publik, verifikasi email, 2FA, dan passkeys belum diaktifkan (lihat ADR 0002).
+        // Registrasi publik, verifikasi email, dan passkeys belum diaktifkan (lihat ADR 0002).
         Features::resetPasswords(),
         Features::updatePasswords(),
+        // 2FA TOTP (RTD-033): wajib dikonfirmasi dengan kode, dan setiap perubahan
+        // pengaturan 2FA meminta konfirmasi password.
+        Features::twoFactorAuthentication([
+            'confirm' => true,
+            'confirmPassword' => true,
+        ]),
     ],
 
 ];

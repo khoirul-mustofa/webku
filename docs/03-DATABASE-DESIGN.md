@@ -38,4 +38,14 @@ Artikel tampil publik hanya jika `status = published` dan `published_at <= now()
 |---|---|---|
 | `users` | `role` (string 20, nullable, index) | `admin` / `editor` (`App\Enums\UserRole`); `null` = bukan staf. Tidak mass-assignable. Migration `2026_12_11_004433_add_role_to_users_table`. |
 
+## Perubahan RTD-033 (Implemented)
+
+| Tabel | Kolom | Keterangan |
+|---|---|---|
+| `users` | `two_factor_secret` (text, nullable) | Secret TOTP, terenkripsi dengan `APP_KEY` (encrypter Fortify). Di-hidden dari serialisasi. |
+| `users` | `two_factor_recovery_codes` (text, nullable) | JSON 8 kode pemulihan, terenkripsi. Kode yang dipakai langsung diganti. Di-hidden. |
+| `users` | `two_factor_confirmed_at` (timestamp, nullable) | 2FA dianggap aktif hanya bila secret ada **dan** kolom ini terisi. |
+
+Migration `2026_12_11_010648_add_two_factor_columns_to_users_table` (salinan migration Fortify). Rotasi `APP_KEY` membuat secret lama tidak bisa didekripsi, sehingga staf harus mengatur ulang 2FA.
+
 Tabel `password_reset_tokens` dan `sessions` bawaan Laravel kini dipakai oleh Fortify (reset password, session login).

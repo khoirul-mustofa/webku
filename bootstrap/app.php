@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminHasTwoFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\NoIndex;
 use App\Support\Seo;
@@ -21,7 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
 
-        $middleware->alias(['noindex' => NoIndex::class]);
+        $middleware->alias([
+            'noindex' => NoIndex::class,
+            'admin.2fa' => EnsureAdminHasTwoFactor::class,
+        ]);
 
         // Tamu yang membuka halaman admin diarahkan ke halaman login Fortify.
         $middleware->redirectGuestsTo(fn () => route('login'));

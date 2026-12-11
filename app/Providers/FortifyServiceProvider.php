@@ -54,6 +54,14 @@ class FortifyServiceProvider extends ServiceProvider
             'seo' => Seo::make(title: 'Konfirmasi password', noindex: true),
         ]));
 
+        Fortify::twoFactorChallengeView(fn (): Response => Inertia::render('Auth/TwoFactorChallenge', [
+            'seo' => Seo::make(title: 'Verifikasi dua faktor', noindex: true),
+        ]));
+
+        RateLimiter::for('two-factor', function (Request $request): Limit {
+            return Limit::perMinute(5)->by((string) $request->session()->get('login.id'));
+        });
+
         RateLimiter::for('login', function (Request $request): Limit {
             return Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request));
         });

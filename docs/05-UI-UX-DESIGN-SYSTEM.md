@@ -10,9 +10,9 @@ Home, article listing/detail, category/tag, product listing/detail, checkout, pa
 Home, article listing, article detail, category, product listing, product detail, 404 — Vue 3 + Tailwind di `resources/js/Pages/` (`Home.vue`, `Articles/Index.vue`, `Articles/Show.vue`, `Products/Index.vue`, `Products/Show.vue`, `Error.vue`) dengan layout `resources/js/Layouts/PublicLayout.vue`. Komponen bersama di `resources/js/Components/`: `ArticleCard`, `ProductCard`, `EmptyState`, `Pagination`, `Breadcrumb`. Tampilan memakai token sementara (`Proposed`) sampai desain FigCraft disetujui (RTD-004). Halaman lain tetap `Planned`.
 
 ## Halaman admin & auth (Implemented, RTD-032)
-- Auth (`resources/js/Pages/Auth/`, layout `AuthLayout.vue`): Login, ForgotPassword, ResetPassword, ConfirmPassword.
-- Admin (`resources/js/Pages/Admin/`, layout `AdminLayout.vue`, sidebar di desktop dan nav horizontal di mobile): Dashboard, Articles (Index/Form), Categories (Index/Form), Products (Index/Form, admin saja), Account/Password.
-- Komponen baru: `FormField` (label + hint + error dengan `aria-describedby`/`aria-invalid`), `Alert`, `Admin/StatusBadge`, `Admin/AdminPagination`.
+- Auth (`resources/js/Pages/Auth/`, layout `AuthLayout.vue`): Login, ForgotPassword, ResetPassword, ConfirmPassword, TwoFactorChallenge (kode TOTP atau kode pemulihan, `autocomplete="one-time-code"`).
+- Admin (`resources/js/Pages/Admin/`, layout `AdminLayout.vue`, sidebar di desktop dan nav horizontal di mobile): Dashboard, Articles (Index/Form), Categories (Index/Form), Products (Index/Form, admin saja), Account/Password, Account/Security (aktivasi 2FA: QR + kunci setup, konfirmasi kode, kode pemulihan, buat ulang/nonaktifkan).
+- Komponen baru: `FormField` (label + hint + error dengan `aria-describedby`/`aria-invalid`), `Alert` (`tone`: `success` / `warning` / `error`), `Admin/StatusBadge`, `Admin/AdminPagination`.
 - Kelas CSS bersama di `resources/css/app.css`: `form-input`, `btn-primary`, `btn-secondary`, `btn-danger` (dasar `@utility btn`).
 - State: error validasi per field + ringkasan, processing (tombol disabled), sukses (flash message), empty state pada daftar, konfirmasi sebelum hapus.
 - Belum ada: pratinjau Markdown, upload gambar/cover, editor WYSIWYG (`Planned`).
