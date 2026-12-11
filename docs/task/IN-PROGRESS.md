@@ -26,3 +26,20 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [x] SSR merender HTML (`data-server-rendered`), hydration dan navigasi SPA berjalan tanpa error console
   - [ ] Review pemilik produk
 - Status: menunggu review.
+
+## RTD-032 — Auth staf (Fortify) dan panel admin konten
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-032-auth-admin`
+- Scope: login/logout/lupa & ganti password (Fortify, halaman Vue), role `admin`/`editor`, gate + Policy, command `app:create-staff`, panel `/admin` (dashboard, CRUD artikel, kategori, produk), noindex, terjemahan validasi Bahasa Indonesia, ADR 0002.
+- Non-goals: registrasi/akun pelanggan, verifikasi email, 2FA/passkeys, audit log, upload gambar, pratinjau Markdown, order/payment/license.
+- Acceptance criteria:
+  - [x] Tamu diarahkan ke login; user non-staf 403; editor tidak bisa mengelola produk (test matriks Policy)
+  - [x] CRUD artikel/kategori/produk dengan validasi server dan pesan Bahasa Indonesia
+  - [x] Slug otomatis + unik; artikel terjadwal memakai zona waktu tampilan; `author_id` tidak bisa diisi dari form
+  - [x] Login di-rate-limit; lupa password tidak membocorkan email terdaftar
+  - [x] Halaman auth/admin `noindex`
+  - [x] `php artisan test` — 68 test lulus; `vendor/bin/pint` lulus; `npm run build` sukses
+  - [x] Diuji manual di browser: login, daftar artikel, error validasi, buat/terbitkan, hapus artikel; console tanpa error
+  - [ ] Review pemilik produk + persetujuan strategi role (ADR 0002 masih `Proposed`)
+- Status: menunggu review.

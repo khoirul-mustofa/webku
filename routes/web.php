@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ProductController;
@@ -17,3 +18,15 @@ Route::get('/produk/{slug}', [ProductController::class, 'show'])->name('products
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+
+// Panel admin: hanya staf (admin/editor). Otorisasi per resource lewat Policy.
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'can:access-admin', 'noindex'])
+    ->group(function () {
+        Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::resource('articles', Admin\ArticleController::class)->except('show');
+        Route::resource('categories', Admin\CategoryController::class)->except('show');
+        Route::resource('products', Admin\ProductController::class)->except('show');
+        Route::get('/akun/password', [Admin\AccountController::class, 'password'])->name('account.password');
+    });

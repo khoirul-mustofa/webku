@@ -10,6 +10,7 @@ Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan m
 | `APP_URL` | Base URL aplikasi | Ya | Jangan gunakan URL localhost di production |
 | `DATABASE_URL` | Koneksi database | Ya | Simpan aman |
 | `REDIS_URL` | Cache/queue jika dipakai | Kondisional | Jangan dokumentasikan credential |
+| `APP_DISPLAY_TIMEZONE` | Zona waktu input/tampilan tanggal di UI admin (data tetap UTC) | Opsional | Default `Asia/Jakarta` |
 | `INERTIA_SSR_ENABLED` | Mengaktifkan server-side rendering Inertia (`config/inertia.php`) | Opsional | Default `true`; wajib `true` di production demi SEO |
 | `INERTIA_SSR_URL` | URL server SSR Inertia | Opsional | Default `http://127.0.0.1:13714` |
 | `XENDIT_SECRET_KEY` | Secret API Xendit | Kondisional | Server-side only |

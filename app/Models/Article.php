@@ -62,7 +62,7 @@ class Article extends Model
 
     public function seoDescription(): string
     {
-        return $this->meta_description ?: Str::limit($this->excerpt ?: strip_tags($this->bodyHtml()), 155);
+        return $this->meta_description ?: Str::limit($this->excerpt ?: html_entity_decode(strip_tags($this->bodyHtml())), 155);
     }
 
     public function readingMinutes(): int

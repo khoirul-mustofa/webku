@@ -53,6 +53,6 @@ class Product extends Model
 
     public function seoDescription(): string
     {
-        return $this->meta_description ?: Str::limit($this->tagline ?: strip_tags($this->descriptionHtml()), 155);
+        return $this->meta_description ?: Str::limit($this->tagline ?: html_entity_decode(strip_tags($this->descriptionHtml())), 155);
     }
 }

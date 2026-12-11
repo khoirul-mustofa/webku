@@ -31,3 +31,11 @@ Setiap migration harus direview, diuji pada database development/staging, dan me
 | `products` | `name`, `slug`, `tagline`, `description` (Markdown), `price` (unsigned bigint, unit terkecil — IDR rupiah), `currency` (char 3, default `IDR`), `version`, `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
 
 Artikel tampil publik hanya jika `status = published` dan `published_at <= now()`. Produk tampil hanya jika `status = active`. Tag, media, dan pricing/versi terpisah masih `Planned`.
+
+## Perubahan RTD-032 (Implemented)
+
+| Tabel | Kolom | Keterangan |
+|---|---|---|
+| `users` | `role` (string 20, nullable, index) | `admin` / `editor` (`App\Enums\UserRole`); `null` = bukan staf. Tidak mass-assignable. Migration `2026_12_11_004433_add_role_to_users_table`. |
+
+Tabel `password_reset_tokens` dan `sessions` bawaan Laravel kini dipakai oleh Fortify (reset password, session login).

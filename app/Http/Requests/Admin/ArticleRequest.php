@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\Models\Article;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+
+class ArticleRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $article = $this->route('article');
+
+        return $article instanceof Article
+            ? $this->user()->can('update', $article)
+            : $this->user()->can('create', Article::class);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => ['nullable', 'string', 'max:220', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('articles', 'slug')->ignore($this->route('article'))],
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'body' => ['required', 'string', 'max:100000'],
+            'meta_title' => ['nullable', 'string', 'max:70'],
+            'meta_description' => ['nullable', 'string', 'max:160'],
+            'status' => ['required', Rule::in([Article::STATUS_DRAFT, Article::STATUS_PUBLISHED])],
+            'published_at' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'title' => 'judul',
+            'slug' => 'slug',
+            'category_id' => 'kategori',
+            'excerpt' => 'ringkasan',
+            'body' => 'isi artikel',
+            'meta_title' => 'meta title',
+            'meta_description' => 'meta description',
+            'status' => 'status',
+            'published_at' => 'waktu terbit',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['slug.regex' => 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.'];
+    }
+
+    /**
+     * Waktu terbit dalam UTC. Input dibaca dalam zona waktu tampilan (default WIB).
+     * Artikel yang diterbitkan tanpa waktu terbit memakai waktu sekarang.
+     */
+    public function publishedAt(?Carbon $current = null): ?Carbon
+    {
+        $input = $this->validated('published_at');
+
+        if ($input) {
+            return Carbon::parse($input, config('app.display_timezone'))->utc();
+        }
+
+        if ($this->validated('status') === Article::STATUS_PUBLISHED) {
+            return $current ?? now();
+        }
+
+        return null;
+    }
+}

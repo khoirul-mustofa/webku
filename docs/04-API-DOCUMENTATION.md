@@ -27,3 +27,34 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 | GET | `/produk/{slug}` | `products.show` | 404 untuk produk non-aktif; tombol beli nonaktif (checkout `Planned`) |
 | GET | `/sitemap.xml` | `sitemap` | XML sitemap berisi URL publik saja |
 | GET | `/robots.txt` | `robots` | `Disallow: /` di luar production; menyertakan URL sitemap |
+
+## Auth (Implemented, RTD-032 — Laravel Fortify)
+Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halaman Vue via Inertia.
+
+| Method | Path | Name | Keterangan |
+|---|---|---|---|
+| GET | `/login` | `login` | Halaman masuk (`Auth/Login`) |
+| POST | `/login` | `login.store` | `email`, `password`, `remember`; rate limit 5×/menit per email+IP; sukses → `/admin` |
+| POST | `/logout` | `logout` | Keluar → `/` |
+| GET | `/forgot-password` | `password.request` | Form lupa password |
+| POST | `/forgot-password` | `password.email` | Kirim tautan reset; respons sama untuk email terdaftar/tidak |
+| GET | `/reset-password/{token}` | `password.reset` | Form password baru (`?email=`) |
+| POST | `/reset-password` | `password.update` | `token`, `email`, `password`, `password_confirmation` → `/login` |
+| PUT | `/user/password` | `user-password.update` | Ganti password (login); `current_password`, `password`, `password_confirmation` |
+| GET/POST | `/user/confirm-password` | `password.confirm` | Konfirmasi password (disiapkan untuk aksi sensitif; belum dipakai) |
+
+Registrasi publik (`/register`) tidak aktif (404).
+
+## Panel admin (Implemented, RTD-032)
+Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `admin`/`editor`) + `noindex`. Tamu diarahkan ke `/login`; user tanpa role → 403. Otorisasi per aksi lewat Policy.
+
+| Method | Path | Name | Role | Keterangan |
+|---|---|---|---|---|
+| GET | `/admin` | `admin.dashboard` | admin, editor | Ringkasan jumlah konten (statistik produk hanya untuk admin) |
+| GET | `/admin/articles` | `admin.articles.index` | admin, editor | `?q=` (judul), `?status=draft\|published\|scheduled`; 15 per halaman |
+| GET/POST | `/admin/articles/create`, `/admin/articles` | `admin.articles.create/store` | admin, editor | Validasi `App\Http\Requests\Admin\ArticleRequest`; slug otomatis bila kosong; `author_id` = user login |
+| GET/PUT | `/admin/articles/{id}/edit`, `/admin/articles/{id}` | `admin.articles.edit/update` | admin, editor | `published_at` dibaca dalam `APP_DISPLAY_TIMEZONE`; terbit tanpa tanggal = sekarang |
+| DELETE | `/admin/articles/{id}` | `admin.articles.destroy` | admin, editor | Hapus permanen |
+| GET/POST/PUT/DELETE | `/admin/categories…` | `admin.categories.*` | admin, editor | Hapus kategori membuat artikelnya tanpa kategori |
+| GET/POST/PUT/DELETE | `/admin/products…` | `admin.products.*` | admin | Harga integer rupiah 0–1.000.000.000; mata uang selalu `IDR` |
+| GET | `/admin/akun/password` | `admin.account.password` | admin, editor | Form ganti password (submit ke `PUT /user/password`) |

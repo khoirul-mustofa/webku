@@ -39,6 +39,19 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'appName' => config('app.name'),
             'currentYear' => now()->year,
+            // Hanya field yang dibutuhkan UI; jangan kirim model User utuh ke browser.
+            'auth' => fn (): array => [
+                'user' => $request->user() ? [
+                    'name' => $request->user()->name,
+                    'email' => $request->user()->email,
+                    'role' => $request->user()->role?->value,
+                    'isStaff' => $request->user()->isStaff(),
+                    'isAdmin' => $request->user()->isAdmin(),
+                ] : null,
+            ],
+            'flash' => fn (): array => [
+                'success' => $request->session()->get('success'),
+            ],
         ];
     }
 }
