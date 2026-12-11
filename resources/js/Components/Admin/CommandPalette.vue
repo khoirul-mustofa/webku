@@ -105,12 +105,19 @@ watch(open, async (isOpen) => {
     }
 });
 
-onMounted(() => window.addEventListener('keydown', onGlobalKeydown));
+// Teleport baru dipasang setelah mount: SSR Inertia tidak menyisipkan konten teleport ke <body>,
+// sehingga render di server memicu hydration mismatch.
+const mounted = ref(false);
+
+onMounted(() => {
+    mounted.value = true;
+    window.addEventListener('keydown', onGlobalKeydown);
+});
 onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown));
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport v-if="mounted" to="body">
         <div v-if="open" class="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
             <div class="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" aria-hidden="true" @click="close" />
 
