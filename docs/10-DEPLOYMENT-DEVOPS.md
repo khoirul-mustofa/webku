@@ -25,7 +25,7 @@ Situs uji `https://rakitide.my.id` di shared hosting cPanel + CloudLinux (LiteSp
 | SSR | Aktif (RTD-050). `node bootstrap/ssr/ssr.js` mendengarkan di Unix socket `storage/framework/ssr.sock` (izin 600), bukan port TCP, karena port `127.0.0.1` di hosting bersama bisa diakses akun lain. `.env`: `INERTIA_SSR_ENABLED=true`, `INERTIA_SSR_SOCKET=/home/rakitide/rakitide-app/storage/framework/ssr.sock`, `INERTIA_SSR_URL=http://localhost`. Proses dijaga `scripts/ssr-supervise.sh` (cron tiap menit, start ulang bila `/health` gagal; log `storage/logs/ssr.log`). Bundel SSR mandiri (`ssr.noExternal`), jadi server tidak butuh `node_modules`. Panel admin tidak di-SSR |
 | Database | MySQL `rakitide_app` / user `rakitide_app` (dibuat lewat cPanel UAPI, password acak hanya di `.env` server) |
 | Email | SMTP hosting, akun `noreply@rakitide.my.id`, `MAIL_HOST=rakitide.my.id` port 465 (`smtps`). Resolver server belum mengenal `mail.rakitide.my.id` saat setup; sertifikat berlaku untuk `rakitide.my.id` |
-| Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit), `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen), dan `scripts/ssr-supervise.sh` |
+| Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit dan `app:backup` setiap 02.00 WIB), `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen), dan `scripts/ssr-supervise.sh` |
 | Upload | `php artisan storage:link` sudah dijalankan |
 | Ubah crontab | Tulis ke file lalu `crontab file` dan cek `crontab -l`. Pipe `crontab -l \| ... \| crontab -` pernah mengosongkan crontab di server ini |
 
@@ -39,4 +39,19 @@ Skrip membangun aset Vite di lokal, menyalakan maintenance mode, `git reset --ha
 
 **PHP untuk web:** situs memakai PHP 8.4 dari CloudLinux ("Select PHP Version"), yang punya `pdo_mysql`. Jangan mengubah PHP domain lewat cPanel **MultiPHP Manager**: menu itu menulis `AddHandler application/x-httpd-ea-php84` ke `public/.htaccess`, dan `ea-php84` di server ini tidak punya driver MySQL sehingga semua halaman error 500 (`could not find driver`, terjadi 2026-12-11, RTD-052). Bila terjadi, jalankan `git checkout -- public/.htaccess` di server; `scripts/deploy-staging.sh` juga memulihkannya karena memakai `git reset --hard`, dan skrip gagal bila `/` atau `/login` tidak 200.
 
-Akun admin dibuat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app:create-staff --email=... --role=admin`. Belum ada di staging: backup database terjadwal dan monitoring/uptime check (RTD-051).
+Akun admin dibuat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app:create-staff --email=... --role=admin`.
+
+### Backup (RTD-051)
+
+- `php artisan app:backup` (terjadwal setiap 02.00 WIB) menulis `db-<waktu UTC>.sql.gz` (mysqldump `--single-transaction`, diverifikasi `gzip -t`) dan `uploads-<waktu>.tar.gz` (`storage/app/public`) ke `BACKUP_PATH` (staging: `/home/rakitide/backups`, di luar document root, folder 700, file 600). Backup lebih tua dari `BACKUP_KEEP_DAYS` (14) dihapus. Password database lewat file opsi sementara, tidak lewat argumen proses. Kegagalan tercatat di log Laravel (`Backup failed`).
+- Salinan di luar server: jalankan `scripts/pull-backups.sh` dari komputer developer (default ke `~/RakitIde-backups`, hanya file baru, dicek `gzip -t`). Disarankan minimal seminggu sekali; backup berisi data pelanggan, jadi simpan di folder pribadi.
+- Restore (sudah diuji ke database sementara, hasil identik):
+  1. `php artisan down`
+  2. `gunzip -c db-....sql.gz | mysql <database>` (kredensial dari `.env`, lewat `--defaults-extra-file` berizin 600)
+  3. `tar xzf uploads-....tar.gz -C storage/app`
+  4. `php artisan migrate --force && php artisan optimize && php artisan up`
+
+### Monitoring (RTD-051)
+
+- `.github/workflows/uptime.yml`: GitHub Actions setiap 15 menit mengecek `/`, `/login`, `/sitemap.xml` (harus 200, dengan retry) dan SSR beranda (`data-server-rendered`). Bila gagal, GitHub mengirim email ke akun yang terakhir mengubah jadwal `cron` workflow. Bisa dijalankan manual dari tab Actions (`workflow_dispatch`). Jadwal GitHub bisa terlambat beberapa menit, dan workflow terjadwal di repo publik nonaktif otomatis setelah 60 hari tanpa aktivitas repo (aktifkan lagi dari tab Actions).
+- Belum dipantau: umur backup terakhir (cek `ls -lt ~/backups` saat menyalin backup) dan error aplikasi (lihat `storage/logs`).
