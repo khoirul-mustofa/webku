@@ -328,3 +328,22 @@ Acceptance criteria:
 Verifikasi:
 - `php artisan test`: 152 test lulus (5 baru di `tests/Feature/OrderRefundTest.php`); `vendor/bin/pint`: lulus; `npm run build`: sukses; migration dijalankan di MySQL lokal.
 - Browser (SSR, data uji sementara lalu dihapus): detail order 1280 px, refund dengan dialog konfirmasi, status Dikembalikan dan lisensi Dicabut di 390 px, entri audit log tertaut ke order; console tanpa error. Judul halaman diganti "Detail pesanan" karena reference panjang meluap di 390 px.
+
+## RTD-050: SSR di hosting staging
+
+- Owner/agent: Claude Code (disetujui pemilik produk, 2026-12-11)
+- Branch: `chore/RTD-050-ssr-hosting`
+- Tanggal selesai: 2026-12-11
+- Scope: bundel SSR mandiri (`ssr.noExternal`), server SSR di Unix socket berizin 600 (`INERTIA_SSR_SOCKET`), Laravel memakai socket lewat `CURLOPT_UNIX_SOCKET_PATH`, penjaga proses `scripts/ssr-supervise.sh` (cron tiap menit + restart saat deploy), panel admin tanpa SSR, peringatan SSR di deploy.
+- Non-goals: hosting production (RTD-002), monitoring eksternal (RTD-051).
+
+Acceptance criteria:
+- [x] Halaman publik terkirim sebagai HTML ter-render (`data-server-rendered`) di staging
+- [x] Proses SSR stabil di hosting: bertahan setelah SSH ditutup; mati lalu hidup lagi otomatis dalam 1 menit lewat cron
+- [x] Health check: `GET /health` lewat socket dipakai penjaga; deploy memperingatkan bila beranda tidak ter-render SSR
+- [x] Akun lain di server tidak bisa memanggil server SSR (socket `srw-------`, bukan port TCP)
+
+Verifikasi:
+- `php artisan test`: 154 test lulus (2 baru di `tests/Feature/SsrTest.php`); `vendor/bin/pint`: lulus.
+- Staging: `/`, `/artikel`, `/produk`, `/login`, `/register` mengandung `data-server-rendered`; proses Node ~77 MB; setelah `kill`, cron menyalakan ulang dalam 21 detik; log Laravel tanpa error baru.
+- Catatan: saat menambah cron, `crontab -l | ... | crontab -` di server mengosongkan crontab; dipulihkan dari daftar yang tercatat sebelumnya (cron mati sekitar 1 menit). Ubah crontab server lewat file (`crontab file`), lalu cek dengan `crontab -l`.
