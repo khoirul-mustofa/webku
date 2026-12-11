@@ -37,7 +37,10 @@ class XenditClient
             'description' => Str::limit('Lisensi '.$order->product_name, 1000),
             'expires_at' => $order->expires_at?->toIso8601ZuluString(),
             'customer' => [
-                'reference_id' => 'user-'.$customer->id,
+                // Unik per order: Xendit membuat customer baru dari objek ini dan menolak
+                // reference_id yang sudah pernah dipakai (409 DUPLICATE_ERROR), jadi
+                // `user-<id>` membuat checkout kedua pembeli yang sama selalu gagal (RTD-056).
+                'reference_id' => 'customer-'.$order->reference,
                 'type' => 'INDIVIDUAL',
                 'email' => $customer->email,
                 'individual_detail' => ['given_names' => Str::limit($customer->name, 50, '')],
