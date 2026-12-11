@@ -18,7 +18,8 @@ Home, article listing, article detail, category, product listing, product detail
   - Navigasi didefinisikan sekali di `Components/Admin/navigation.js` (dipakai sidebar dan palette).
   - `Icon.vue`: ikon outline Heroicons v2 (MIT) inline, tanpa dependency.
   - Dashboard: sapaan sesuai jam `APP_DISPLAY_TIMEZONE`, kartu KPI (2 kolom di mobile), "Terakhir diubah", "Jadwal terbit", "Kategori teratas" (bar proporsional), banner saran 2FA bila belum aktif.
-  - Belum ada: dark mode, sidebar yang bisa diciutkan, pencarian lintas entitas di palette (`Planned`).
+  - Sidebar desktop bisa diciutkan menjadi rail ikon 4.5rem (RTD-040): tombol di header sidebar / bawah rail, pintasan `Ctrl+\`. Di mode rail label tetap ada sebagai `sr-only` dan tampil sebagai tooltip (`.rail-tip`) saat hover/fokus; grup dipisah garis; menu akun muncul di samping. Preferensi disimpan di cookie `admin_sidebar` (path `/admin`, tidak dienkripsi) dan dibagikan sebagai prop `adminSidebarCollapsed`, sehingga SSR merender keadaan yang sama. Area konten melebar hingga `max-w-7xl`. Drawer mobile selalu lebar penuh.
+  - Belum ada: dark mode, pencarian lintas entitas di palette (`Planned`).
 - Audit log (RTD-034, `Admin/AuditLogs/Index.vue`, grup sidebar "Administrasi", admin saja): feed aktivitas berbentuk kalimat ("Admin Demo mengubah artikel X") dengan titik warna per jenis (hijau buat, biru ubah, merah hapus, kuning keamanan akun), waktu + IP, rincian kolom berubah di `<details>` (`<del>` nilai lama, `<ins>` nilai baru), filter jenis dan staf, empty state.
 - Komponen baru: `FormField` (label + hint + error dengan `aria-describedby`/`aria-invalid`), `Alert` (`tone`: `success` / `warning` / `error`), `Admin/StatusBadge`, `Admin/AdminPagination`.
 - Kelas CSS bersama di `resources/css/app.css`: `form-input`, `btn-primary`, `btn-secondary`, `btn-danger` (dasar `@utility btn`).

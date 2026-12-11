@@ -7,6 +7,8 @@ use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public const SIDEBAR_COOKIE = 'admin_sidebar';
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -49,6 +51,8 @@ class HandleInertiaRequests extends Middleware
                     'isAdmin' => $request->user()->isAdmin(),
                 ] : null,
             ],
+            // Preferensi UI admin dari cookie (tidak dienkripsi, ditulis oleh JS); hanya memengaruhi tampilan.
+            'adminSidebarCollapsed' => fn (): bool => $request->cookie(self::SIDEBAR_COOKIE) === 'collapsed',
             'flash' => fn (): array => [
                 'success' => $request->session()->get('success'),
             ],

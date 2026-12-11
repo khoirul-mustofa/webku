@@ -128,3 +128,20 @@ Verifikasi:
 Risiko / tindak lanjut:
 - File yang diunggah tetapi tidak jadi dipakai tetap tersimpan (`Planned`: pembersihan berkala).
 - Server production wajib `storage:link`, ekstensi `gd` + `exif`, dan batas upload ≥ 5 MB.
+
+## RTD-040: Sidebar admin yang bisa diciutkan
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-040-collapsible-sidebar`
+- Tanggal selesai: 2026-12-11
+- Scope: mode rail ikon untuk sidebar desktop (tombol + `Ctrl+\`), tooltip, menu akun di samping, preferensi di cookie yang dibaca server (prop `adminSidebarCollapsed`), area konten `max-w-7xl`.
+- Non-goals: dark mode, sidebar yang bisa diubah lebarnya, preferensi per akun di database.
+
+Acceptance criteria:
+- [x] Sidebar bisa diciutkan dan dibentangkan lagi; area tengah lebih lega
+- [x] Pilihan bertahan setelah pindah halaman dan reload, tanpa kedip (SSR)
+- [x] Navigasi tetap aksesibel di mode rail (label sr-only, tooltip saat fokus)
+
+Verifikasi:
+- `php artisan test`: 101 test lulus (1 test cookie tidak terenkripsi); `vendor/bin/pint`: lulus; `npm run build`: sukses.
+- Browser dengan SSR (1440px dan 390px): ciutkan, tooltip, reload tetap 72 px, menu akun di samping rail, `Ctrl+\` membentangkan, drawer mobile tidak terpengaruh; console tanpa error.

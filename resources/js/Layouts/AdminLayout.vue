@@ -13,6 +13,17 @@ defineProps({
 
 const page = usePage();
 const paletteOpen = ref(false);
+
+// Sidebar desktop bisa diciutkan menjadi rail ikon. Disimpan di cookie (dibaca server) agar
+// SSR langsung merender keadaan yang sama, tanpa kedip dan tanpa hydration mismatch.
+const SIDEBAR_COOKIE = 'admin_sidebar';
+const collapsed = ref(Boolean(page.props.adminSidebarCollapsed));
+
+function toggleSidebar() {
+    collapsed.value = !collapsed.value;
+    document.cookie = `${SIDEBAR_COOKIE}=${collapsed.value ? 'collapsed' : 'expanded'}; path=/admin; max-age=31536000; SameSite=Lax`;
+}
+
 const drawerOpen = ref(false);
 const drawerPanel = ref(null);
 const menuButton = ref(null);
@@ -34,6 +45,11 @@ watch(drawerOpen, async (isOpen) => {
 function onKeydown(event) {
     if (event.key === 'Escape' && drawerOpen.value) {
         drawerOpen.value = false;
+    }
+
+    if ((event.ctrlKey || event.metaKey) && event.key === '\\') {
+        event.preventDefault();
+        toggleSidebar();
     }
 }
 
@@ -61,8 +77,8 @@ onBeforeUnmount(() => {
         </a>
 
         <!-- Sidebar desktop -->
-        <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
-            <AdminSidebar @search="openPalette" />
+        <aside class="fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 motion-reduce:transition-none lg:block" :class="collapsed ? 'w-18' : 'w-64'">
+            <AdminSidebar :collapsed="collapsed" collapsible @search="openPalette" @toggle="toggleSidebar" />
         </aside>
 
         <!-- Bar atas mobile -->
@@ -101,8 +117,8 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <div class="lg:pl-64">
-            <main id="konten" class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+        <div class="transition-[padding] duration-200 motion-reduce:transition-none" :class="collapsed ? 'lg:pl-18' : 'lg:pl-64'">
+            <main id="konten" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div class="min-w-0">
                         <slot name="heading">

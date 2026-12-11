@@ -74,4 +74,19 @@ class DashboardTest extends TestCase
                 ->has('upcomingArticles', 0)
                 ->has('topCategories', 0));
     }
+
+    public function test_sidebar_preference_cookie_is_shared_unencrypted(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertInertia(fn (Assert $page) => $page->where('adminSidebarCollapsed', false));
+
+        // Cookie ditulis JS tanpa enkripsi; server harus tetap membacanya.
+        $this->actingAs($admin)
+            ->withUnencryptedCookie('admin_sidebar', 'collapsed')
+            ->get('/admin')
+            ->assertInertia(fn (Assert $page) => $page->where('adminSidebarCollapsed', true));
+    }
 }

@@ -221,6 +221,11 @@
         @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
     }
 
+    /* Tooltip untuk sidebar admin mode rail; induknya memakai `group/tip relative`. */
+    .rail-tip {
+        @apply pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100;
+    }
+
     .btn-danger {
         @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
     }

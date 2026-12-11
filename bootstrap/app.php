@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Cookie preferensi sidebar ditulis JS, jadi tidak boleh dienkripsi.
+        $middleware->encryptCookies(except: [HandleInertiaRequests::SIDEBAR_COOKIE]);
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
         ]);
