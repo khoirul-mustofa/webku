@@ -1,4 +1,4 @@
-# 04 — API Documentation
+# 04: API Documentation
 
 Dokumen endpoint harus mencerminkan route/controller/schema yang benar-benar ada. Jangan mengisi endpoint hipotetis sebagai API aktif.
 
@@ -15,7 +15,7 @@ Untuk setiap endpoint dokumentasikan:
 Content, account, catalog, orders, payments, licenses, admin. Daftar endpoint aktual ditambahkan setelah route tersedia.
 
 ## Web routes publik (Implemented, RTD-007)
-Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan), tanpa autentikasi. Request biasa mengembalikan HTML; request dengan header `X-Inertia` mengembalikan JSON page object (komponen + props) untuk navigasi SPA — ini bukan API publik. `sitemap.xml` dan `robots.txt` bukan halaman Inertia. Belum ada endpoint JSON API.
+Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan), tanpa autentikasi. Request biasa mengembalikan HTML; request dengan header `X-Inertia` mengembalikan JSON page object (komponen + props) untuk navigasi SPA. Ini bukan API publik. `sitemap.xml` dan `robots.txt` bukan halaman Inertia. Belum ada endpoint JSON API.
 
 | Method | Path | Name | Keterangan |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 | GET | `/sitemap.xml` | `sitemap` | XML sitemap berisi URL publik saja |
 | GET | `/robots.txt` | `robots` | `Disallow: /` di luar production; menyertakan URL sitemap |
 
-## Auth (Implemented, RTD-032 — Laravel Fortify)
+## Auth (Implemented, RTD-032: Laravel Fortify)
 Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halaman Vue via Inertia.
 
 | Method | Path | Name | Keterangan |
@@ -41,12 +41,21 @@ Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halam
 | GET | `/reset-password/{token}` | `password.reset` | Form password baru (`?email=`) |
 | POST | `/reset-password` | `password.update` | `token`, `email`, `password`, `password_confirmation` → `/login` |
 | PUT | `/user/password` | `user-password.update` | Ganti password (login); `current_password`, `password`, `password_confirmation` |
-| GET/POST | `/user/confirm-password` | `password.confirm` | Konfirmasi password (disiapkan untuk aksi sensitif; belum dipakai) |
+| GET/POST | `/user/confirm-password` | `password.confirm` | Konfirmasi password; berlaku `AUTH_PASSWORD_TIMEOUT` detik (default 3 jam). Dipakai halaman keamanan dan semua route 2FA |
+| GET | `/two-factor-challenge` | `two-factor.login` | Form kode 2FA setelah password benar (`Auth/TwoFactorChallenge`, tamu saja) |
+| POST | `/two-factor-challenge` | `two-factor.login.store` | `code` (TOTP 6 digit) atau `recovery_code`; rate limit 5×/menit per sesi login; sukses → `/admin` |
+| POST | `/user/two-factor-authentication` | `two-factor.enable` | Buat secret (status menunggu konfirmasi). Butuh konfirmasi password |
+| POST | `/user/confirmed-two-factor-authentication` | `two-factor.confirm` | `code` → 2FA aktif. Error di error bag `confirmTwoFactorAuthentication` |
+| DELETE | `/user/two-factor-authentication` | `two-factor.disable` | Nonaktifkan / batalkan setup (UI menyembunyikan tombol nonaktif untuk admin) |
+| POST | `/user/two-factor-recovery-codes` | `two-factor.regenerate-recovery-codes` | Buat ulang kode pemulihan |
+| GET | `/user/two-factor-qr-code`, `/user/two-factor-secret-key`, `/user/two-factor-recovery-codes` | `two-factor.*` | Endpoint JSON bawaan Fortify; tidak dipakai UI (data dikirim sebagai prop halaman keamanan) |
+
+Login staf yang 2FA-nya aktif diarahkan ke `/two-factor-challenge`; user baru dianggap login setelah kode benar.
 
 Registrasi publik (`/register`) tidak aktif (404).
 
 ## Panel admin (Implemented, RTD-032)
-Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `admin`/`editor`) + `noindex`. Tamu diarahkan ke `/login`; user tanpa role → 403. Otorisasi per aksi lewat Policy.
+Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `admin`/`editor`) + `noindex`. Tamu diarahkan ke `/login`; user tanpa role → 403. Otorisasi per aksi lewat Policy. Middleware `admin.2fa` (`EnsureAdminHasTwoFactor`): admin tanpa 2FA aktif diarahkan ke `/admin/akun/keamanan` untuk semua route admin kecuali halaman keamanan dan ganti password (RTD-033).
 
 | Method | Path | Name | Role | Keterangan |
 |---|---|---|---|---|
@@ -56,5 +65,6 @@ Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `a
 | GET/PUT | `/admin/articles/{id}/edit`, `/admin/articles/{id}` | `admin.articles.edit/update` | admin, editor | `published_at` dibaca dalam `APP_DISPLAY_TIMEZONE`; terbit tanpa tanggal = sekarang |
 | DELETE | `/admin/articles/{id}` | `admin.articles.destroy` | admin, editor | Hapus permanen |
 | GET/POST/PUT/DELETE | `/admin/categories…` | `admin.categories.*` | admin, editor | Hapus kategori membuat artikelnya tanpa kategori |
-| GET/POST/PUT/DELETE | `/admin/products…` | `admin.products.*` | admin | Harga integer rupiah 0–1.000.000.000; mata uang selalu `IDR` |
+| GET/POST/PUT/DELETE | `/admin/products…` | `admin.products.*` | admin | Harga integer rupiah 0 sampai 1.000.000.000; mata uang selalu `IDR` |
 | GET | `/admin/akun/password` | `admin.account.password` | admin, editor | Form ganti password (submit ke `PUT /user/password`) |
+| GET | `/admin/akun/keamanan` | `admin.account.security` | admin, editor | Pengaturan 2FA; di belakang `password.confirm`. Prop `setup` (QR SVG base64 + kunci) hanya saat menunggu konfirmasi; `recoveryCodes` hanya tepat setelah konfirmasi/buat ulang |

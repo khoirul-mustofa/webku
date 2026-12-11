@@ -1,4 +1,4 @@
-# 10 — Deployment & DevOps
+# 10: Deployment & DevOps
 
 - Gunakan environment terpisah: local/development, staging, production.
 - Lindungi secret melalui secret manager atau environment injection.

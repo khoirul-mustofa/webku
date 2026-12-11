@@ -1,4 +1,4 @@
-# 02 — Technical Architecture
+# 02: Technical Architecture
 
 ## Prinsip
 - Ikuti stack yang sudah ada di repository. Jika repository masih kosong, buat ADR sebelum mengunci pilihan teknologi.

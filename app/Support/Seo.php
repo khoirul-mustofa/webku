@@ -23,7 +23,7 @@ final class Seo
         $site = config('app.name');
 
         return [
-            'title' => $title ? $title.' — '.$site : $site.' — Artikel, Tutorial & Aplikasi Digital',
+            'title' => $title ? $title.' | '.$site : $site.': Artikel, Tutorial & Aplikasi Digital',
             'ogTitle' => $title ?: $site,
             'description' => $description ?: 'Artikel dan tutorial pemrograman berbahasa Indonesia, serta aplikasi digital siap pakai dari '.$site.'.',
             'canonical' => $canonical ?: url()->current(),

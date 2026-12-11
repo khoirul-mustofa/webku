@@ -2,7 +2,7 @@
 
 Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/agent, branch, scope, acceptance criteria, serta rencana test.
 
-## RTD-002 — Tetapkan stack dan arsitektur melalui ADR
+## RTD-002: Tetapkan stack dan arsitektur melalui ADR
 
 - Owner/agent: Claude Code (draf), keputusan: pemilik produk
 - Branch: `feat/RTD-007-public-pages` (ADR disertakan karena halaman publik bergantung pada keputusan rendering)
@@ -13,12 +13,12 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [ ] Dokumen deployment final (proses SSR di server) setelah hosting ditetapkan
 - Status: keputusan diterima; dokumentasi diperbarui.
 
-## RTD-031 — Upgrade Inertia.js ke v3
+## RTD-031: Upgrade Inertia.js ke v3
 
 - Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
 - Branch: `feat/RTD-007-public-pages` (perubahan RTD-007 belum di-commit; pisahkan ke `chore/RTD-031-inertia-v3` saat commit bila memungkinkan)
 - Scope: `inertiajs/inertia-laravel` ^2 → ^3, `@inertiajs/vue3` ^2 → ^3, publish `config/inertia.php`, sesuaikan dokumentasi.
-- Non-goals: upgrade Vite 6 → 8, `laravel-vite-plugin` 3, `@vitejs/plugin-vue` 6, plugin opsional `@inertiajs/vite` (SSR otomatis saat `npm run dev`) — butuh task terpisah.
+- Non-goals: upgrade Vite 6 → 8, `laravel-vite-plugin` 3, `@vitejs/plugin-vue` 6, plugin opsional `@inertiajs/vite` (SSR otomatis saat `npm run dev`); butuh task terpisah.
 - Acceptance criteria:
   - [x] Paket v3 terpasang (`inertiajs/inertia-laravel` v3.8.0, `@inertiajs/vue3` 3.11.0)
   - [x] `config/inertia.php` dipublish; `pages.paths` = `resources/js/Pages`
@@ -27,7 +27,7 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [ ] Review pemilik produk
 - Status: menunggu review.
 
-## RTD-032 — Auth staf (Fortify) dan panel admin konten
+## RTD-032: Auth staf (Fortify) dan panel admin konten
 
 - Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
 - Branch: `feat/RTD-032-auth-admin`
@@ -39,7 +39,25 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [x] Slug otomatis + unik; artikel terjadwal memakai zona waktu tampilan; `author_id` tidak bisa diisi dari form
   - [x] Login di-rate-limit; lupa password tidak membocorkan email terdaftar
   - [x] Halaman auth/admin `noindex`
-  - [x] `php artisan test` — 68 test lulus; `vendor/bin/pint` lulus; `npm run build` sukses
+  - [x] `php artisan test`: 68 test lulus; `vendor/bin/pint` lulus; `npm run build` sukses
   - [x] Diuji manual di browser: login, daftar artikel, error validasi, buat/terbitkan, hapus artikel; console tanpa error
   - [ ] Review pemilik produk + persetujuan strategi role (ADR 0002 masih `Proposed`)
+- Status: menunggu review.
+
+## RTD-033: 2FA (TOTP) untuk akun staf
+
+- Owner/agent: Claude Code (lanjutan RTD-032, 2026-12-11)
+- Branch: `feat/RTD-033-staff-2fa` (dibuat dari `feat/RTD-032-auth-admin` karena bergantung pada auth staf yang belum di-merge)
+- Scope: fitur 2FA Fortify (konfirmasi kode + konfirmasi password), kolom 2FA di `users`, halaman `Auth/TwoFactorChallenge` dan `Admin/Account/Security`, middleware `admin.2fa` yang mewajibkan 2FA untuk admin, rate limit challenge, terjemahan pesan 2FA, dokumentasi.
+- Non-goals: passkeys/WebAuthn, 2FA wajib untuk editor, prosedur pemulihan akun admin oleh admin lain (UI), audit log (RTD-034).
+- Acceptance criteria:
+  - [x] Login staf ber-2FA butuh kode TOTP atau kode pemulihan; kode salah ditolak dengan pesan Bahasa Indonesia
+  - [x] Kode pemulihan sekali pakai; bisa dibuat ulang
+  - [x] Admin tanpa 2FA tidak bisa memakai panel admin selain halaman keamanan/password; editor tidak dipaksa
+  - [x] `AUTH_REQUIRE_ADMIN_2FA=false` diabaikan di production
+  - [x] Pengaturan 2FA butuh konfirmasi password; secret/QR/kode pemulihan tidak dikirim di luar langkah yang membutuhkannya
+  - [x] Challenge di-rate-limit 5×/menit
+  - [x] `php artisan test`: 80 test lulus; `vendor/bin/pint` lulus; `npm run build` sukses
+  - [x] Diuji manual di browser: redirect wajib 2FA → konfirmasi password → aktifkan → kode salah ditolak → kode benar → kode pemulihan tampil → logout → login → challenge dengan kode pemulihan → `/admin`; console tanpa error
+  - [ ] Review pemilik produk
 - Status: menunggu review.

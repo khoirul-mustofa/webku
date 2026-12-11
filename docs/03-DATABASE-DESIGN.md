@@ -1,4 +1,4 @@
-# 03 — Database Design
+# 03: Database Design
 
 ## Domain/entity konseptual
 - users, roles, permissions, role_user/user_roles (sesuaikan strategi auth).
@@ -28,7 +28,7 @@ Setiap migration harus direview, diuji pada database development/staging, dan me
 |---|---|---|
 | `categories` | `name`, `slug`, `description` | `slug` unique |
 | `articles` | `category_id` (nullable, FK `categories`, null on delete), `author_id` (nullable, FK `users`, null on delete), `title`, `slug`, `excerpt`, `body` (Markdown), `meta_title`, `meta_description`, `status` (`draft`/`published`), `published_at` | `slug` unique; index (`status`, `published_at`) |
-| `products` | `name`, `slug`, `tagline`, `description` (Markdown), `price` (unsigned bigint, unit terkecil — IDR rupiah), `currency` (char 3, default `IDR`), `version`, `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
+| `products` | `name`, `slug`, `tagline`, `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `currency` (char 3, default `IDR`), `version`, `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
 
 Artikel tampil publik hanya jika `status = published` dan `published_at <= now()`. Produk tampil hanya jika `status = active`. Tag, media, dan pricing/versi terpisah masih `Planned`.
 
@@ -37,5 +37,15 @@ Artikel tampil publik hanya jika `status = published` dan `published_at <= now()
 | Tabel | Kolom | Keterangan |
 |---|---|---|
 | `users` | `role` (string 20, nullable, index) | `admin` / `editor` (`App\Enums\UserRole`); `null` = bukan staf. Tidak mass-assignable. Migration `2026_12_11_004433_add_role_to_users_table`. |
+
+## Perubahan RTD-033 (Implemented)
+
+| Tabel | Kolom | Keterangan |
+|---|---|---|
+| `users` | `two_factor_secret` (text, nullable) | Secret TOTP, terenkripsi dengan `APP_KEY` (encrypter Fortify). Di-hidden dari serialisasi. |
+| `users` | `two_factor_recovery_codes` (text, nullable) | JSON 8 kode pemulihan, terenkripsi. Kode yang dipakai langsung diganti. Di-hidden. |
+| `users` | `two_factor_confirmed_at` (timestamp, nullable) | 2FA dianggap aktif hanya bila secret ada **dan** kolom ini terisi. |
+
+Migration `2026_12_11_010648_add_two_factor_columns_to_users_table` (salinan migration Fortify). Rotasi `APP_KEY` membuat secret lama tidak bisa didekripsi, sehingga staf harus mengatur ulang 2FA.
 
 Tabel `password_reset_tokens` dan `sessions` bawaan Laravel kini dipakai oleh Fortify (reset password, session login).

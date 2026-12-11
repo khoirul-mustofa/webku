@@ -57,6 +57,7 @@ const nav = computed(() =>
                 <p class="truncate text-slate-500">{{ user?.email }}</p>
                 <div class="mt-3 flex flex-col items-start gap-1.5">
                     <Link href="/" class="text-slate-600 hover:text-slate-900">Lihat situs</Link>
+                    <Link href="/admin/akun/keamanan" class="text-slate-600 hover:text-slate-900">Keamanan (2FA)</Link>
                     <Link href="/admin/akun/password" class="text-slate-600 hover:text-slate-900">Ganti password</Link>
                     <Link href="/logout" method="post" as="button" class="text-slate-600 hover:text-slate-900">Keluar</Link>
                 </div>
@@ -77,6 +78,7 @@ const nav = computed(() =>
                 </div>
 
                 <div class="mt-12 flex gap-4 border-t border-slate-200 pt-4 text-sm lg:hidden">
+                    <Link href="/admin/akun/keamanan" class="text-slate-600">Keamanan (2FA)</Link>
                     <Link href="/admin/akun/password" class="text-slate-600">Ganti password</Link>
                     <Link href="/logout" method="post" as="button" class="text-slate-600">Keluar</Link>
                 </div>

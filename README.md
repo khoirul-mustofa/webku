@@ -1,4 +1,4 @@
-# Rakitide — Documentation & AI Agent Handbook
+# Rakitide: Documentation & AI Agent Handbook
 
 Dokumentasi resmi untuk pengembangan Rakitide: platform artikel/tutorial, penjualan aplikasi dan lisensi, serta pembayaran melalui Xendit.
 
@@ -16,9 +16,9 @@ Dokumentasi menjelaskan **keadaan sistem yang benar-benar ada**, bukan rencana y
 
 ## Struktur
 
-- `AGENTS.md` — instruksi utama dan pintu masuk seluruh agent.
-- `.ai/` — aturan operasional dan skill kerja AI.
-- `docs/` — spesifikasi produk, arsitektur, keamanan, API, operasi, dan roadmap.
-- `docs/task/` — backlog dan status pekerjaan.
-- `docs/adr/` — catatan keputusan arsitektur.
-- `design/` — sistem desain dan hasil ekspor FigCraft.
+- `AGENTS.md`: instruksi utama dan pintu masuk seluruh agent.
+- `.ai/`: aturan operasional dan skill kerja AI.
+- `docs/`: spesifikasi produk, arsitektur, keamanan, API, operasi, dan roadmap.
+- `docs/task/`: backlog dan status pekerjaan.
+- `docs/adr/`: catatan keputusan arsitektur.
+- `design/`: sistem desain dan hasil ekspor FigCraft.

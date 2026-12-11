@@ -55,9 +55,9 @@ function applyFilters() {
                             <Link :href="article.editUrl" class="font-medium text-slate-900 hover:text-brand-700">{{ article.title }}</Link>
                             <p class="text-xs text-slate-500">Diubah {{ article.updatedAt }}</p>
                         </td>
-                        <td class="px-4 py-3 text-slate-600">{{ article.category ?? '—' }}</td>
+                        <td class="px-4 py-3 text-slate-600">{{ article.category ?? '-' }}</td>
                         <td class="px-4 py-3"><StatusBadge :status="article.state" /></td>
-                        <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ article.publishedAt ?? '—' }}</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ article.publishedAt ?? '-' }}</td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
                             <a v-if="article.publicUrl" :href="article.publicUrl" target="_blank" rel="noopener" class="mr-3 text-slate-500 hover:text-slate-900">Lihat</a>
                             <Link :href="article.editUrl" class="font-medium text-brand-700 hover:text-brand-900">Ubah</Link>

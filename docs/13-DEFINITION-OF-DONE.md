@@ -1,4 +1,4 @@
-# 13 — Definition of Done
+# 13: Definition of Done
 
 Sebuah task dapat dinyatakan selesai jika:
 - Scope dan acceptance criteria telah diverifikasi.

@@ -22,11 +22,14 @@ Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 // Panel admin: hanya staf (admin/editor). Otorisasi per resource lewat Policy.
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'can:access-admin', 'noindex'])
+    ->middleware(['auth', 'can:access-admin', 'noindex', 'admin.2fa'])
     ->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::resource('articles', Admin\ArticleController::class)->except('show');
         Route::resource('categories', Admin\CategoryController::class)->except('show');
         Route::resource('products', Admin\ProductController::class)->except('show');
         Route::get('/akun/password', [Admin\AccountController::class, 'password'])->name('account.password');
+        Route::get('/akun/keamanan', [Admin\AccountController::class, 'security'])
+            ->middleware('password.confirm')
+            ->name('account.security');
     });

@@ -32,7 +32,7 @@ class CategoryController extends Controller
 
         return Inertia::render('Admin/Categories/Index', [
             'categories' => $categories,
-            'seo' => Seo::make(title: 'Kategori — Admin', noindex: true),
+            'seo' => Seo::make(title: 'Kategori | Admin', noindex: true),
         ]);
     }
 
@@ -91,7 +91,7 @@ class CategoryController extends Controller
                 'destroyUrl' => route('admin.categories.destroy', $category),
             ] : null,
             'storeUrl' => route('admin.categories.store'),
-            'seo' => Seo::make(title: ($category ? 'Ubah kategori' : 'Kategori baru').' — Admin', noindex: true),
+            'seo' => Seo::make(title: ($category ? 'Ubah kategori' : 'Kategori baru').' | Admin', noindex: true),
         ]);
     }
 }

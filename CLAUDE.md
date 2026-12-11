@@ -3,14 +3,14 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Konteks Proyek
-- **Nama:** RakitIde — platform artikel/tutorial, katalog & penjualan aplikasi/lisensi digital, pembayaran via **Xendit**.
+- **Nama:** RakitIde, platform artikel/tutorial, katalog & penjualan aplikasi/lisensi digital, pembayaran via **Xendit**.
 - **Bekerja bersama:** junior developer dan agent lain (Trae, Antigravity, OpenCode). Dokumentasi ditulis dalam Bahasa Indonesia; istilah teknis boleh bahasa Inggris.
-- **Keadaan repo saat ini:** halaman publik (home, artikel, kategori, produk, sitemap, robots, 404) sudah ada — halaman Vue di `resources/js/Pages/` (layout `resources/js/Layouts/`, komponen `resources/js/Components/`), controller Inertia di `app/Http/Controllers/Public/`, model `Article`/`Category`/`Product`. Auth staf (Laravel Fortify, ADR 0002) dan panel admin `/admin` (CRUD artikel, kategori, produk) sudah ada — controller di `app/Http/Controllers/Admin/`, halaman di `resources/js/Pages/Admin/` dan `Pages/Auth/`, otorisasi lewat Policy + gate `access-admin`, role di `users.role` (`App\Enums\UserRole`: `admin`, `editor`). Belum ada akun pelanggan, order, payment, atau license. Keputusan stack di `docs/adr/0001-stack-dan-rendering-halaman-publik.md` (status `Accepted`, RTD-002).
-- **Stack terpasang:** PHP ^8.2, Laravel 12, PHPUnit 11, Laravel Pint, Vite 6, Tailwind CSS v4 (via `@tailwindcss/vite`, tanpa `tailwind.config.js`), **Vue.js 3 rilis terbaru** (`vue@3.5.47`), Inertia.js v3 (`inertiajs/inertia-laravel` ^3 + `@inertiajs/vue3` ^3) dengan SSR (`resources/js/ssr.js`). Konfigurasi di `config/inertia.php` — path halaman diset ke `resources/js/Pages` (default v3 adalah `js/pages` huruf kecil; jangan dikembalikan).
-- **Frontend:** **semua halaman dan frontend memakai Vue** (Composition API, `<script setup>`) lewat `Inertia::render()` — jangan membuat halaman Blade baru. Blade hanya untuk root template `resources/views/app.blade.php` (metadata SEO dari prop `seo`, lihat `App\Support\Seo`) dan respons non-HTML seperti `sitemap.xml`. `v-html` hanya untuk HTML Markdown yang sudah di-escape server.
+- **Keadaan repo saat ini:** halaman publik (home, artikel, kategori, produk, sitemap, robots, 404) sudah ada: halaman Vue di `resources/js/Pages/` (layout `resources/js/Layouts/`, komponen `resources/js/Components/`), controller Inertia di `app/Http/Controllers/Public/`, model `Article`/`Category`/`Product`. Auth staf (Laravel Fortify, ADR 0002) dan panel admin `/admin` (CRUD artikel, kategori, produk) sudah ada: controller di `app/Http/Controllers/Admin/`, halaman di `resources/js/Pages/Admin/` dan `Pages/Auth/`, otorisasi lewat Policy + gate `access-admin`, role di `users.role` (`App\Enums\UserRole`: `admin`, `editor`). 2FA TOTP Fortify wajib untuk admin (middleware `admin.2fa`, halaman `/admin/akun/keamanan`; `AUTH_REQUIRE_ADMIN_2FA=false` hanya berlaku di non-production). Belum ada akun pelanggan, order, payment, atau license. Keputusan stack di `docs/adr/0001-stack-dan-rendering-halaman-publik.md` (status `Accepted`, RTD-002).
+- **Stack terpasang:** PHP ^8.2, Laravel 12, PHPUnit 11, Laravel Pint, Vite 6, Tailwind CSS v4 (via `@tailwindcss/vite`, tanpa `tailwind.config.js`), **Vue.js 3 rilis terbaru** (`vue@3.5.47`), Inertia.js v3 (`inertiajs/inertia-laravel` ^3 + `@inertiajs/vue3` ^3) dengan SSR (`resources/js/ssr.js`). Konfigurasi di `config/inertia.php`: path halaman diset ke `resources/js/Pages` (default v3 adalah `js/pages` huruf kecil; jangan dikembalikan).
+- **Frontend:** **semua halaman dan frontend memakai Vue** (Composition API, `<script setup>`) lewat `Inertia::render()`; jangan membuat halaman Blade baru. Blade hanya untuk root template `resources/views/app.blade.php` (metadata SEO dari prop `seo`, lihat `App\Support\Seo`) dan respons non-HTML seperti `sitemap.xml`. `v-html` hanya untuk HTML Markdown yang sudah di-escape server.
 - **Database:** lokal memakai MySQL (`.env`, database `webku`); `.env.example` default `sqlite`. Test memakai SQLite in-memory (diset di `phpunit.xml`). Session, cache, dan queue memakai driver `database`.
-- **Konten:** body artikel dan deskripsi produk disimpan sebagai Markdown dan dirender dengan `Str::markdown` (`html_input => escape`) — jangan render HTML mentah dari database. Harga disimpan integer (rupiah). `Model::preventLazyLoading()` aktif di luar production.
-- **Data contoh lokal:** `php artisan db:seed` (local/testing) menjalankan `DemoStaffSeeder` + `DemoContentSeeder`. Akun demo: `admin@rakitide.test` / `editor@rakitide.test`, password `password` — hanya lokal; seeder menolak jalan di environment lain.
+- **Konten:** body artikel dan deskripsi produk disimpan sebagai Markdown dan dirender dengan `Str::markdown` (`html_input => escape`); jangan render HTML mentah dari database. Harga disimpan integer (rupiah). `Model::preventLazyLoading()` aktif di luar production.
+- **Data contoh lokal:** `php artisan db:seed` (local/testing) menjalankan `DemoStaffSeeder` + `DemoContentSeeder`. Akun demo: `admin@rakitide.test` / `editor@rakitide.test`, password `password`, hanya lokal; seeder menolak jalan di environment lain. Admin demo belum punya 2FA: atur lewat aplikasi autentikator, atau set `AUTH_REQUIRE_ADMIN_2FA=false` di `.env` lokal.
 - **Akun staf di server:** `php artisan app:create-staff --email=... --role=admin|editor` (password ditanyakan interaktif). Registrasi publik tidak aktif.
 - **Tanggal:** disimpan UTC; input/tampilan admin memakai `config('app.display_timezone')` (default `Asia/Jakarta`).
 - **Bahasa:** pesan validasi/auth Bahasa Indonesia di `lang/id/` dan `lang/id.json`; tambahkan terjemahan saat memakai aturan validasi baru.
@@ -34,22 +34,22 @@ vendor/bin/pint             # format kode PHP
 vendor/bin/pint --test      # cek format tanpa mengubah
 ```
 Catatan:
-- PHP lokal berasal dari Laravel Herd (`~/.config/herd/bin/php.bat`); jalankan perintah `php`/`composer`/`vendor/bin/*` lewat PowerShell — di Git Bash `php` tidak ditemukan.
+- PHP lokal berasal dari Laravel Herd (`~/.config/herd/bin/php.bat`); jalankan perintah `php`/`composer`/`vendor/bin/*` lewat PowerShell, karena di Git Bash `php` tidak ditemukan.
 - Feature test yang merender layout perlu `$this->withoutVite()` (atau jalankan `npm run build` dulu); periksa halaman dengan `assertInertia(fn ($page) => $page->component('Articles/Show')->has(...))`.
 
 ## Dokumen Rujukan
 Baca yang relevan sebelum mengubah kode (nama file persis):
-- `docs/00-PROJECT-OVERVIEW.md` … `docs/14-ENVIRONMENT-VARIABLES.md` — overview, PRD, arsitektur (`02`), database (`03`), API (`04`), UI/UX (`05`), security (`06`), SEO (`07`), performa (`08`), alur Xendit (`09`), deployment (`10`), testing (`11`), roadmap (`12`), Definition of Done (`13`), env (`14`).
-- `docs/adr/` — Architecture Decision Records (`0001-short-title.md`, status Proposed/Accepted/Superseded/Rejected).
-- `docs/task/` — `BACKLOG.md`, `IN-PROGRESS.md`, `COMPLETED.md`, `BUGS.md` (alur di `docs/task/README.md`).
-- `.ai/` — `RULES.md`, `WORKFLOW.md`, `CODING-STANDARDS.md`, `SECURITY-RULES.md`, `SEO-RULES.md`, `TESTING-RULES.md`, `GIT-RULES.md`, `DESIGN-RULES.md`, `FIGCRAFT-WORKFLOW.md`, serta checklist di `.ai/skills/`.
+- `docs/00-PROJECT-OVERVIEW.md` … `docs/14-ENVIRONMENT-VARIABLES.md`: overview, PRD, arsitektur (`02`), database (`03`), API (`04`), UI/UX (`05`), security (`06`), SEO (`07`), performa (`08`), alur Xendit (`09`), deployment (`10`), testing (`11`), roadmap (`12`), Definition of Done (`13`), env (`14`).
+- `docs/adr/`: Architecture Decision Records (`0001-short-title.md`, status Proposed/Accepted/Superseded/Rejected).
+- `docs/task/`: `BACKLOG.md`, `IN-PROGRESS.md`, `COMPLETED.md`, `BUGS.md` (alur di `docs/task/README.md`).
+- `.ai/`: `RULES.md`, `WORKFLOW.md`, `CODING-STANDARDS.md`, `SECURITY-RULES.md`, `SEO-RULES.md`, `TESTING-RULES.md`, `GIT-RULES.md`, `DESIGN-RULES.md`, `FIGCRAFT-WORKFLOW.md`, serta checklist di `.ai/skills/`.
 - `design/design-system.md` (token & komponen) dan `design/figcraft-exports/` (ekspor FigCraft; catat metadata ekspor di `design/README.md`). MCP `figcraft-app` dikonfigurasi di `opencode.json`.
 
 ## Alur Kerja Task
 1. Jangan bekerja di `main`. Buat branch dari `main` bertaut ID task: `feat/RTD-xxx-slug`, `fix/…`, `docs/…`, `refactor/…`, `chore/…`.
 2. Ambil/buat ID task unik `RTD-xxx` (jangan daur ulang ID). Catat di `BACKLOG.md`, pindahkan ke `IN-PROGRESS.md` beserta branch, scope, non-goals, dan acceptance criteria. Bug dicatat di `BUGS.md`.
 3. Keputusan berdampak jangka panjang (stack, auth, queue, cache, hosting, dependency besar) → buat ADR berstatus `Proposed`; jangan diperlakukan final sebelum disetujui.
-4. Implementasi kecil dan terukur; jalankan Pint dan test yang relevan. Laporkan perintah dan hasil aktual — jangan klaim lulus bila tidak dijalankan.
+4. Implementasi kecil dan terukur; jalankan Pint dan test yang relevan. Laporkan perintah dan hasil aktual; jangan klaim lulus bila tidak dijalankan.
 5. Pindahkan ke `COMPLETED.md` hanya jika Definition of Done (`docs/13`) terpenuhi.
 6. Commit dengan Conventional Commits v1.0.0, idealnya ber-scope: `feat(content): add article search`. Jangan commit/push/merge kecuali diminta.
 
@@ -64,7 +64,7 @@ Dokumen menjelaskan yang **benar-benar sudah ada**; tandai lainnya `Planned` / `
 
 ## Arsitektur Target (dari `docs/02` & `docs/09`)
 - Domain dipisah: content, identity, catalog, order, payment, license, administration. Controller tipis; validasi (Form Request), business logic (service/domain), dan persistence terpisah.
-- Backend adalah sumber kebenaran untuk harga, order, status pembayaran, dan lisensi — tidak pernah dari browser.
+- Backend adalah sumber kebenaran untuk harga, order, status pembayaran, dan lisensi, tidak pernah dari browser.
 - **Xendit:** backend menghitung nominal dari database dan membuat order ber-reference unik → payment request dibuat server-side → webhook masuk ke endpoint khusus, diverifikasi sesuai mekanisme resmi, dicocokkan reference/amount/currency/status, diproses **idempotent** dalam transaksi DB → order `paid` dan lisensi terbit hanya setelah verifikasi. Redirect sukses bukan bukti bayar. Wajib diuji: webhook invalid, duplikat, retry, out-of-order/terlambat, mismatch nominal/mata uang, replay.
 - **SEO:** konten artikel/produk harus berupa HTML yang dapat di-crawl (jangan client-only rendering), dengan title, meta description, canonical, Open Graph, structured data yang sesuai, sitemap; checkout/admin/private di-noindex. Perubahan URL wajib mempertimbangkan redirect.
 - **Performa:** cegah N+1, pagination dan batas ukuran list, pekerjaan berat ke queue, caching berbasis metrik dengan invalidasi jelas.
@@ -79,7 +79,7 @@ Dokumen menjelaskan yang **benar-benar sudah ada**; tandai lainnya `Planned` / `
 
 ## Foundational Context
 
-This application is a Laravel application running on PHP 8.4. Always use the APIs that match the installed major version of each package — do not assume a version.
+This application is a Laravel application running on PHP 8.4. Always use the APIs that match the installed major version of each package; do not assume a version.
 
 Before relying on a package's API, confirm its installed version:
 - PHP packages: run `composer show --direct` to list direct dependencies with versions, or `composer show <vendor/package>` for a single package.
@@ -87,7 +87,7 @@ Before relying on a package's API, confirm its installed version:
 
 ## Skills Activation
 
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain; don't wait until you're stuck.
 
 ## Conventions
 

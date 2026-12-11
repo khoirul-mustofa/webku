@@ -1,4 +1,4 @@
-# 09 — Xendit Payment Flow
+# 09: Xendit Payment Flow
 
 ## Prinsip keamanan
 Backend membuat order dan menghitung nominal dari data katalog/database. Frontend tidak boleh menentukan harga final atau mengubah status pembayaran.
