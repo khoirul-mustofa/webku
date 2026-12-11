@@ -34,7 +34,7 @@ Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halam
 | Method | Path | Name | Keterangan |
 |---|---|---|---|
 | GET | `/login` | `login` | Halaman masuk (`Auth/Login`) |
-| POST | `/login` | `login.store` | `email`, `password`, `remember`; rate limit 5×/menit per email+IP; sukses → `/admin` |
+| POST | `/login` | `login.store` | `email`, `password`, `remember`; rate limit 5×/menit per email+IP (terlampaui: error validasi `email`, RTD-041); sukses → `/admin` |
 | POST | `/logout` | `logout` | Keluar → `/` |
 | GET | `/forgot-password` | `password.request` | Form lupa password |
 | POST | `/forgot-password` | `password.email` | Kirim tautan reset; respons sama untuk email terdaftar/tidak; per IP maks 5×/menit dan 20×/jam (error validasi `email`, RTD-036) |
@@ -43,7 +43,7 @@ Semua route memakai middleware `web` + `noindex`. Halaman dirender sebagai halam
 | PUT | `/user/password` | `user-password.update` | Ganti password (login); `current_password`, `password`, `password_confirmation` |
 | GET/POST | `/user/confirm-password` | `password.confirm` | Konfirmasi password; berlaku `AUTH_PASSWORD_TIMEOUT` detik (default 3 jam). Dipakai halaman keamanan dan semua route 2FA |
 | GET | `/two-factor-challenge` | `two-factor.login` | Form kode 2FA setelah password benar (`Auth/TwoFactorChallenge`, tamu saja) |
-| POST | `/two-factor-challenge` | `two-factor.login.store` | `code` (TOTP 6 digit) atau `recovery_code`; rate limit 5×/menit per sesi login; sukses → `/admin` |
+| POST | `/two-factor-challenge` | `two-factor.login.store` | `code` (TOTP 6 digit) atau `recovery_code`; rate limit 5×/menit per sesi login (terlampaui: error validasi `code`, RTD-041); sukses → `/admin` |
 | POST | `/user/two-factor-authentication` | `two-factor.enable` | Buat secret (status menunggu konfirmasi). Butuh konfirmasi password |
 | POST | `/user/confirmed-two-factor-authentication` | `two-factor.confirm` | `code` → 2FA aktif. Error di error bag `confirmTwoFactorAuthentication` |
 | DELETE | `/user/two-factor-authentication` | `two-factor.disable` | Nonaktifkan / batalkan setup (UI menyembunyikan tombol nonaktif untuk admin) |
