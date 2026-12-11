@@ -12,6 +12,13 @@ Home, article listing, article detail, category, product listing, product detail
 ## Halaman admin & auth (Implemented, RTD-032)
 - Auth (`resources/js/Pages/Auth/`, layout `AuthLayout.vue`): Login, ForgotPassword, ResetPassword, ConfirmPassword, TwoFactorChallenge (kode TOTP atau kode pemulihan, `autocomplete="one-time-code"`).
 - Admin (`resources/js/Pages/Admin/`, layout `AdminLayout.vue`, sidebar di desktop dan nav horizontal di mobile): Dashboard, Articles (Index/Form), Categories (Index/Form), Products (Index/Form, admin saja), Account/Password, Account/Security (aktivasi 2FA: QR + kunci setup, konfirmasi kode, kode pemulihan, buat ulang/nonaktifkan).
+- Tampilan admin (RTD-038, mengikuti pola dashboard SaaS modern: sidebar tetap + command palette, KPI dengan pembanding, daftar kerja, empty state yang mengarahkan):
+  - Layout `AdminLayout.vue`: sidebar gelap `slate-950` lebar 16rem di desktop (grup Utama / Konten / Katalog, ikon, penanda aktif, menu akun di bawah), bar atas + drawer di mobile (Esc dan klik latar menutup, fokus dikembalikan ke tombol menu). Slot `heading` dan `actions`, prop `description`.
+  - `Admin/CommandPalette.vue`: `Ctrl K` / `⌘K` atau tombol Cari; lompat ke halaman, aksi cepat (tulis artikel, kategori/produk baru), akun, dan "Cari artikel" (ke `/admin/articles?q=`). Pola combobox + listbox, navigasi panah/Enter/Esc.
+  - Navigasi didefinisikan sekali di `Components/Admin/navigation.js` (dipakai sidebar dan palette).
+  - `Icon.vue`: ikon outline Heroicons v2 (MIT) inline, tanpa dependency.
+  - Dashboard: sapaan sesuai jam `APP_DISPLAY_TIMEZONE`, kartu KPI (2 kolom di mobile), "Terakhir diubah", "Jadwal terbit", "Kategori teratas" (bar proporsional), banner saran 2FA bila belum aktif.
+  - Belum ada: dark mode, sidebar yang bisa diciutkan, pencarian lintas entitas di palette (`Planned`).
 - Komponen baru: `FormField` (label + hint + error dengan `aria-describedby`/`aria-invalid`), `Alert` (`tone`: `success` / `warning` / `error`), `Admin/StatusBadge`, `Admin/AdminPagination`.
 - Kelas CSS bersama di `resources/css/app.css`: `form-input`, `btn-primary`, `btn-secondary`, `btn-danger` (dasar `@utility btn`).
 - State: error validasi per field + ringkasan, processing (tombol disabled), sukses (flash message), empty state pada daftar, konfirmasi sebelum hapus.

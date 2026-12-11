@@ -28,6 +28,22 @@ class Article extends Model
         return ['published_at' => 'datetime'];
     }
 
+    /** Status tampilan: `draft`, `scheduled` (terbit di masa depan), atau `published`. */
+    public function publicationState(): string
+    {
+        if ($this->status !== self::STATUS_PUBLISHED || $this->published_at === null) {
+            return 'draft';
+        }
+
+        return $this->published_at->isFuture() ? 'scheduled' : 'published';
+    }
+
+    /** Artikel berstatus terbit dengan tanggal terbit di masa depan. */
+    public function scopeScheduled(Builder $query): void
+    {
+        $query->where('status', self::STATUS_PUBLISHED)->where('published_at', '>', now());
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

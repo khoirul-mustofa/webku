@@ -1,74 +1,118 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import Alert from '@/Components/Alert.vue';
+import Icon from '@/Components/Icon.vue';
+import AdminSidebar from '@/Components/Admin/AdminSidebar.vue';
+import CommandPalette from '@/Components/Admin/CommandPalette.vue';
 
-defineProps({ title: { type: String, required: true } });
+defineProps({
+    title: { type: String, required: true },
+    description: { type: String, default: null },
+});
 
 const page = usePage();
-const user = computed(() => page.props.auth.user);
+const paletteOpen = ref(false);
+const drawerOpen = ref(false);
+const drawerPanel = ref(null);
+const menuButton = ref(null);
 
-const nav = computed(() =>
-    [
-        { label: 'Dashboard', href: '/admin', active: page.url === '/admin' },
-        { label: 'Artikel', href: '/admin/articles', active: page.url.startsWith('/admin/articles') },
-        { label: 'Kategori', href: '/admin/categories', active: page.url.startsWith('/admin/categories') },
-        // Menu produk hanya untuk admin; server tetap menolak editor lewat Policy.
-        user.value?.isAdmin ? { label: 'Produk', href: '/admin/products', active: page.url.startsWith('/admin/products') } : null,
-    ].filter(Boolean),
-);
+function openPalette() {
+    drawerOpen.value = false;
+    paletteOpen.value = true;
+}
+
+watch(drawerOpen, async (isOpen) => {
+    if (isOpen) {
+        await nextTick();
+        drawerPanel.value?.querySelector('a, button')?.focus();
+    } else {
+        menuButton.value?.focus();
+    }
+});
+
+function onKeydown(event) {
+    if (event.key === 'Escape' && drawerOpen.value) {
+        drawerOpen.value = false;
+    }
+}
+
+// Tutup drawer mobile setiap pindah halaman.
+let removeNavigateListener = null;
+onMounted(() => {
+    removeNavigateListener = router.on('navigate', () => {
+        drawerOpen.value = false;
+    });
+    window.addEventListener('keydown', onKeydown);
+});
+onBeforeUnmount(() => {
+    removeNavigateListener?.();
+    window.removeEventListener('keydown', onKeydown);
+});
 </script>
 
 <template>
-    <div class="min-h-screen bg-slate-50 lg:flex">
+    <div class="min-h-screen bg-slate-50">
         <a
             href="#konten"
-            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow"
+            class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:shadow"
         >
             Langsung ke konten
         </a>
 
-        <aside class="border-b border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:flex-col lg:border-r lg:border-b-0">
-            <div class="flex h-14 items-center justify-between gap-4 px-4 lg:h-16">
-                <Link href="/admin" class="flex items-center gap-2 font-bold tracking-tight">
-                    <span aria-hidden="true" class="grid size-7 place-items-center rounded-lg bg-brand-600 text-xs text-white">R</span>
-                    Admin
-                </Link>
-                <Link href="/" class="text-sm text-slate-500 hover:text-slate-900 lg:hidden">Lihat situs</Link>
-            </div>
-
-            <nav aria-label="Navigasi admin" class="overflow-x-auto px-2 pb-2 lg:flex-1 lg:pb-0">
-                <ul class="flex gap-1 lg:flex-col">
-                    <li v-for="item in nav" :key="item.href">
-                        <Link
-                            :href="item.href"
-                            :aria-current="item.active ? 'page' : undefined"
-                            class="block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium"
-                            :class="item.active ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
-                        >
-                            {{ item.label }}
-                        </Link>
-                    </li>
-                </ul>
-            </nav>
-
-            <div class="hidden border-t border-slate-200 p-4 text-sm lg:block">
-                <p class="truncate font-medium text-slate-900">{{ user?.name }}</p>
-                <p class="truncate text-slate-500">{{ user?.email }}</p>
-                <div class="mt-3 flex flex-col items-start gap-1.5">
-                    <Link href="/" class="text-slate-600 hover:text-slate-900">Lihat situs</Link>
-                    <Link href="/admin/akun/keamanan" class="text-slate-600 hover:text-slate-900">Keamanan (2FA)</Link>
-                    <Link href="/admin/akun/password" class="text-slate-600 hover:text-slate-900">Ganti password</Link>
-                    <Link href="/logout" method="post" as="button" class="text-slate-600 hover:text-slate-900">Keluar</Link>
-                </div>
-            </div>
+        <!-- Sidebar desktop -->
+        <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
+            <AdminSidebar @search="openPalette" />
         </aside>
 
-        <div class="flex-1">
-            <main id="konten" class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <h1 class="text-2xl font-bold tracking-tight">{{ title }}</h1>
-                    <slot name="actions" />
+        <!-- Bar atas mobile -->
+        <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-slate-200 bg-white/90 px-3 backdrop-blur lg:hidden">
+            <button
+                ref="menuButton"
+                type="button"
+                class="grid size-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
+                :aria-expanded="drawerOpen"
+                aria-controls="drawer-admin"
+                @click="drawerOpen = true"
+            >
+                <Icon name="menu" class="size-6" />
+                <span class="sr-only">Buka menu</span>
+            </button>
+            <span class="flex-1 truncate font-semibold tracking-tight">{{ title }}</span>
+            <button type="button" class="grid size-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100" @click="openPalette">
+                <Icon name="search" class="size-5" />
+                <span class="sr-only">Cari</span>
+            </button>
+        </header>
+
+        <!-- Drawer mobile -->
+        <div v-if="drawerOpen" id="drawer-admin" class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu admin">
+            <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" aria-hidden="true" @click="drawerOpen = false" />
+            <div ref="drawerPanel" class="relative h-full w-72 max-w-[85vw] shadow-2xl">
+                <AdminSidebar @search="openPalette" />
+                <button
+                    type="button"
+                    class="absolute right-3 top-3.5 grid size-9 place-items-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
+                    @click="drawerOpen = false"
+                >
+                    <Icon name="close" class="size-5" />
+                    <span class="sr-only">Tutup menu</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="lg:pl-64">
+            <main id="konten" class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div class="min-w-0">
+                        <slot name="heading">
+                            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ title }}</h1>
+                            <p v-if="description" class="mt-1 text-sm text-slate-500">{{ description }}</p>
+                        </slot>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <slot name="actions" />
+                    </div>
                 </div>
 
                 <Alert v-if="page.props.flash.success" class="mt-6">{{ page.props.flash.success }}</Alert>
@@ -76,13 +120,9 @@ const nav = computed(() =>
                 <div class="mt-6">
                     <slot />
                 </div>
-
-                <div class="mt-12 flex gap-4 border-t border-slate-200 pt-4 text-sm lg:hidden">
-                    <Link href="/admin/akun/keamanan" class="text-slate-600">Keamanan (2FA)</Link>
-                    <Link href="/admin/akun/password" class="text-slate-600">Ganti password</Link>
-                    <Link href="/logout" method="post" as="button" class="text-slate-600">Keluar</Link>
-                </div>
             </main>
         </div>
+
+        <CommandPalette v-model:open="paletteOpen" />
     </div>
 </template>

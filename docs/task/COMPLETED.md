@@ -39,3 +39,25 @@ Acceptance criteria:
 Verifikasi:
 - `vendor/bin/pint --test`: PASS.
 - `php artisan test`: PASS, 2 test (2 assertions).
+
+## RTD-038: Desain ulang tampilan dashboard admin
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-038-admin-dashboard-redesign`
+- Tanggal selesai: 2026-12-11
+- Scope: layout admin baru (sidebar ber-ikon dan berkelompok, drawer mobile, menu akun), command palette `Ctrl K`, dashboard dengan KPI + pembanding, artikel terakhir diubah, jadwal terbit, kategori teratas, saran 2FA. Logika status artikel dipindah ke `Article::publicationState()` dan scope `scheduled()`.
+- Non-goals: dark mode, sidebar collapsible, grafik tren, pencarian lintas entitas, perubahan halaman publik.
+- Referensi: pola dashboard SaaS (Linear, Vercel, Stripe, Supabase) dari ulasan AdminLTE, saasui.design, dan panduan sidebar/command palette.
+
+Acceptance criteria:
+- [x] Navigasi sidebar ber-ikon dengan penanda halaman aktif; menu produk hanya untuk admin
+- [x] Command palette bisa dibuka dengan keyboard dan mencari artikel
+- [x] Dashboard menampilkan angka dengan konteks, daftar kerja, dan empty state
+- [x] Mobile: bar atas + drawer, kartu KPI 2 kolom, tanpa overflow horizontal
+
+Verifikasi:
+- `php artisan test`: 82 test lulus (3 test dashboard baru); `vendor/bin/pint`: lulus; `npm run build`: sukses.
+- Browser (1440px dan 390px): dashboard, command palette (cari "laravel" → daftar artikel terfilter), drawer mobile, menu akun, halaman Artikel; console tanpa error/warning.
+
+Risiko / tindak lanjut:
+- Token warna masih `Proposed` (RTD-004); sidebar gelap perlu diselaraskan saat desain FigCraft disetujui.

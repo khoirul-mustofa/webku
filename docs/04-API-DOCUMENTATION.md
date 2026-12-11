@@ -59,7 +59,7 @@ Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `a
 
 | Method | Path | Name | Role | Keterangan |
 |---|---|---|---|---|
-| GET | `/admin` | `admin.dashboard` | admin, editor | Ringkasan jumlah konten (statistik produk hanya untuk admin) |
+| GET | `/admin` | `admin.dashboard` | admin, editor | Ringkasan: angka artikel (terbit, +30 hari, draft, terjadwal), kategori, produk aktif/draft (admin saja, `null` untuk editor); 5 artikel terakhir diubah, 5 jadwal terbit terdekat, 5 kategori dengan artikel terbit terbanyak; `twoFactorEnabled` untuk saran 2FA (RTD-038) |
 | GET | `/admin/articles` | `admin.articles.index` | admin, editor | `?q=` (judul), `?status=draft\|published\|scheduled`; 15 per halaman |
 | GET/POST | `/admin/articles/create`, `/admin/articles` | `admin.articles.create/store` | admin, editor | Validasi `App\Http\Requests\Admin\ArticleRequest`; slug otomatis bila kosong; `author_id` = user login |
 | GET/PUT | `/admin/articles/{id}/edit`, `/admin/articles/{id}` | `admin.articles.edit/update` | admin, editor | `published_at` dibaca dalam `APP_DISPLAY_TIMEZONE`; terbit tanpa tanggal = sekarang |
