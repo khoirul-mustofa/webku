@@ -18,6 +18,7 @@ const form = useForm({
     description: props.product?.description ?? '',
     price: props.product?.price ?? '',
     version: props.product?.version ?? '',
+    activation_limit: props.product?.activation_limit ?? '',
     meta_title: props.product?.meta_title ?? '',
     meta_description: props.product?.meta_description ?? '',
     status: props.product?.status ?? 'draft',
@@ -96,6 +97,10 @@ function destroy() {
 
                     <FormField id="version" label="Versi" :error="form.errors.version" v-slot="{ describedby, invalid }">
                         <input id="version" v-model="form.version" type="text" maxlength="30" placeholder="1.0.0" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
+
+                    <FormField id="activation_limit" label="Batas aktivasi" :error="form.errors.activation_limit" hint="Jumlah perangkat/domain per lisensi. Kosongkan bila tanpa batas. Hanya berlaku untuk lisensi yang terbit setelah diubah." v-slot="{ describedby, invalid }">
+                        <input id="activation_limit" v-model="form.activation_limit" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Tanpa batas" class="form-input tabular-nums" :aria-invalid="invalid" :aria-describedby="describedby" />
                     </FormField>
                 </div>
 

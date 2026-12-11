@@ -40,12 +40,20 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 
 `/akun` kini menyertakan prop `orders` (20 order terbaru pembeli).
 
+## Lisensi (Implemented, RTD-044)
+
+| Method | Path | Name | Akses | Keterangan |
+|---|---|---|---|---|
+| GET | `/admin/licenses` | `admin.licenses.index` | admin (gate `view-licenses`) | Daftar lisensi, filter `q` (email, reference order, atau kunci lengkap yang persis) dan `status`; 20 per halaman; kunci ditampilkan tersamar (5 karakter terakhir); baca saja |
+
+Tidak ada endpoint baru untuk pelanggan: `/akun` menyertakan prop `licenses` (50 lisensi terbaru milik pembeli) dan `/akun/pesanan/{reference}` menyertakan prop `license` (null bila order belum lunas). Kunci lisensi berstatus `revoked` dikirim sebagai `null`. Form produk admin menerima `activation_limit` (opsional, bilangan bulat 1 sampai 1000). API aktivasi untuk aplikasi belum ada (`Planned`, RTD-047).
+
 ## Akun pelanggan (Implemented, RTD-042)
 Middleware `auth` + `noindex`. Pelanggan = user tanpa role.
 
 | Method | Path | Name | Keterangan |
 |---|---|---|---|
-| GET | `/akun` | `account.dashboard` | Ringkasan akun (`Account/Dashboard`); butuh email terverifikasi (`verified`), bila belum → `/email/verify`. Lisensi dan pesanan masih empty state (`Planned`, RTD-043/044) |
+| GET | `/akun` | `account.dashboard` | Ringkasan akun (`Account/Dashboard`); butuh email terverifikasi (`verified`), bila belum → `/email/verify`. Menampilkan lisensi (RTD-044) dan riwayat pesanan (RTD-043) |
 | GET | `/akun/profil` | `account.profile` | Ubah nama/email dan password (`Account/Profile`); bisa dibuka sebelum verifikasi agar email yang salah bisa diperbaiki |
 
 ## Auth (Implemented, RTD-032: Laravel Fortify)

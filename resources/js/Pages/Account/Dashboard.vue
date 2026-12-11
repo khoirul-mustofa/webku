@@ -2,9 +2,13 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import AccountLayout from '@/Layouts/AccountLayout.vue';
 import EmptyState from '@/Components/EmptyState.vue';
+import LicenseCard from '@/Components/LicenseCard.vue';
 import OrderStatusBadge from '@/Components/OrderStatusBadge.vue';
 
-defineProps({ orders: { type: Array, required: true } });
+defineProps({
+    licenses: { type: Array, required: true },
+    orders: { type: Array, required: true },
+});
 
 const page = usePage();
 </script>
@@ -14,7 +18,10 @@ const page = usePage();
         <div class="space-y-8">
             <section aria-labelledby="lisensi-title">
                 <h2 id="lisensi-title" class="text-lg font-semibold tracking-tight">Lisensi saya</h2>
-                <div class="mt-3">
+                <div v-if="licenses.length" class="mt-3 grid gap-4 lg:grid-cols-2">
+                    <LicenseCard v-for="license in licenses" :key="license.id" :license="license" />
+                </div>
+                <div v-else class="mt-3">
                     <EmptyState title="Belum ada lisensi" message="Lisensi aplikasi yang Anda beli akan muncul di sini, lengkap dengan kunci dan masa update.">
                         <Link href="/produk" class="btn-primary mt-5 inline-flex">Lihat produk</Link>
                     </EmptyState>

@@ -24,12 +24,12 @@ class Product extends Model
 
     protected $fillable = [
         'name', 'slug', 'tagline', 'description', 'price', 'currency',
-        'version', 'meta_title', 'meta_description', 'status',
+        'version', 'activation_limit', 'meta_title', 'meta_description', 'status',
     ];
 
     protected function casts(): array
     {
-        return ['price' => 'integer'];
+        return ['price' => 'integer', 'activation_limit' => 'integer'];
     }
 
     public function scopeActive(Builder $query): void

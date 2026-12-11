@@ -237,3 +237,22 @@ Verifikasi:
 - `php artisan test`: 135 test lulus (16 baru di `CheckoutTest` dan `XenditWebhookTest`, API Xendit di-fake); `vendor/bin/pint`: lulus; `npm run build`: sukses.
 - Browser dengan SSR: "Masuk untuk membeli" → login → kembali ke produk → "Beli sekarang" tanpa secret key menampilkan pesan rapi, order `failed` tampil di akun dan di `/admin/orders`; console tanpa error. Data uji dihapus.
 - **Belum diuji ke Xendit sungguhan:** `.env` lokal baru berisi public key; butuh `XENDIT_SECRET_KEY` dan `XENDIT_WEBHOOK_TOKEN`.
+
+## RTD-044: Penerbitan dan halaman lisensi
+
+- Owner/agent: Claude Code (lanjutan RTD-043, 2026-12-11; ADR 0004)
+- Branch: `feat/RTD-044-license-issuance`
+- Tanggal selesai: 2026-12-11
+- Scope: kolom `products.activation_limit` dan field di form produk, tabel `licenses`, `LicenseIssuer` yang dipanggil dalam transaksi pelunasan order, lisensi di `/akun` dan halaman pesanan (salin kunci), daftar lisensi admin `/admin/licenses` dengan kunci tersamar.
+- Non-goals: API aktivasi perangkat (RTD-047), pencabutan lisensi lewat refund (RTD-045), perpanjangan masa update, email notifikasi lisensi.
+
+Acceptance criteria:
+- [x] Lisensi terbit hanya untuk order yang terverifikasi lunas, tepat satu per order (webhook ganda aman)
+- [x] Masa update 1 tahun sejak pembayaran; batas aktivasi disalin dari produk saat terbit
+- [x] Pembeli hanya melihat lisensinya sendiri; kunci lisensi yang dicabut tidak ditampilkan
+- [x] Daftar lisensi admin khusus role admin, kunci tersamar, bisa dicari dengan kunci lengkap
+
+Verifikasi:
+- `php artisan test`: 141 test lulus (5 baru di `tests/Feature/LicenseTest.php`, 1 di `ProductManagementTest`, assertion lisensi di `XenditWebhookTest`); `vendor/bin/pint`: lulus; `npm run build`: sukses; migration dijalankan di MySQL lokal.
+- Browser dengan SSR: pembeli uji dengan order lunas melihat kartu lisensi di `/akun` dan di detail pesanan (390 px, tanpa overflow, tombol Salin berubah jadi "Tersalin"); `/admin/licenses` (1280 px) menampilkan kunci tersamar; console tanpa error. Data uji dihapus.
+

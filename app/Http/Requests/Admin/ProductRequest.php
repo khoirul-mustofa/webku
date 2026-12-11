@@ -30,6 +30,8 @@ class ProductRequest extends FormRequest
             // Rupiah utuh (integer), bukan float. Batas atas mencegah salah ketik nominal.
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'version' => ['nullable', 'string', 'max:30'],
+            // Kosong berarti tanpa batas aktivasi (ADR 0004).
+            'activation_limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
             'status' => ['required', Rule::in([Product::STATUS_DRAFT, Product::STATUS_ACTIVE])],
@@ -48,6 +50,7 @@ class ProductRequest extends FormRequest
             'description' => 'deskripsi',
             'price' => 'harga',
             'version' => 'versi',
+            'activation_limit' => 'batas aktivasi',
             'meta_title' => 'meta title',
             'meta_description' => 'meta description',
             'status' => 'status',

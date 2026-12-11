@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
 use App\Events\OrderPaid;
+use App\Models\License;
 use App\Models\Order;
 use App\Models\PaymentWebhookEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +85,7 @@ class XenditWebhookTest extends TestCase
         Event::assertDispatchedTimes(OrderPaid::class, 1);
         Http::assertSent(fn ($request) => $request->url() === 'https://api.xendit.co/sessions/'.$order->payment_session_id);
         $this->assertSame(['processed', 'ignored'], PaymentWebhookEvent::orderBy('id')->pluck('result')->all());
+        $this->assertSame(1, $order->license()->count());
     }
 
     public function test_webhook_body_is_not_trusted_when_xendit_says_session_is_still_active(): void
@@ -110,6 +112,7 @@ class XenditWebhookTest extends TestCase
 
         $this->assertSame(OrderStatus::Pending, $order->fresh()->status);
         $this->assertSame(['mismatch', 'mismatch', 'mismatch'], PaymentWebhookEvent::pluck('result')->all());
+        $this->assertSame(0, License::count());
     }
 
     public function test_late_expired_event_does_not_undo_a_paid_order(): void

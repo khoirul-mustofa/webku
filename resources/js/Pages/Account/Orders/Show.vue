@@ -1,23 +1,25 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
 import Alert from '@/Components/Alert.vue';
+import LicenseCard from '@/Components/LicenseCard.vue';
 import OrderStatusBadge from '@/Components/OrderStatusBadge.vue';
 import AccountLayout from '@/Layouts/AccountLayout.vue';
 
 defineProps({
     order: { type: Object, required: true },
+    license: { type: Object, default: null },
     checkFailed: { type: Boolean, default: false },
 });
 
 function refresh() {
-    router.reload({ only: ['order', 'checkFailed'] });
+    router.reload({ only: ['order', 'license', 'checkFailed'] });
 }
 </script>
 
 <template>
     <AccountLayout title="Detail pesanan">
         <div class="max-w-2xl space-y-5">
-            <Alert v-if="order.status === 'paid'">Pembayaran diterima. Terima kasih! Lisensi akan tampil di halaman akun Anda.</Alert>
+            <Alert v-if="order.status === 'paid'">Pembayaran diterima. Terima kasih! Kunci lisensi Anda ada di bawah dan juga tersimpan di halaman akun.</Alert>
             <Alert v-else-if="order.status === 'pending'" tone="warning">
                 Pembayaran belum kami terima. Bila Anda baru saja membayar, konfirmasi dari Xendit biasanya masuk dalam beberapa detik sampai beberapa menit.
             </Alert>
@@ -62,6 +64,11 @@ function refresh() {
                     <button v-if="order.status === 'pending'" type="button" class="btn-secondary" @click="refresh">Cek status</button>
                     <Link v-if="order.productUrl" :href="order.productUrl" class="btn-secondary">Lihat produk</Link>
                 </div>
+            </section>
+
+            <section v-if="license" aria-labelledby="license-title" class="space-y-3">
+                <h2 id="license-title" class="text-lg font-semibold tracking-tight">Lisensi</h2>
+                <LicenseCard :license="license" :show-order-link="false" />
             </section>
 
             <Link href="/akun" class="inline-block text-sm font-medium text-brand-700 hover:text-brand-900">Kembali ke ringkasan akun</Link>
