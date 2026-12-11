@@ -27,6 +27,7 @@ Situs uji `https://rakitide.my.id` di shared hosting cPanel + CloudLinux (LiteSp
 | Email | SMTP hosting, akun `noreply@rakitide.my.id`, `MAIL_HOST=rakitide.my.id` port 465 (`smtps`). Resolver server belum mengenal `mail.rakitide.my.id` saat setup; sertifikat berlaku untuk `rakitide.my.id` |
 | Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit), `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen), dan `scripts/ssr-supervise.sh` |
 | Upload | `php artisan storage:link` sudah dijalankan |
+| Ubah crontab | Tulis ke file lalu `crontab file` dan cek `crontab -l`. Pipe `crontab -l \| ... \| crontab -` pernah mengosongkan crontab di server ini |
 
 Deploy berikutnya dari komputer developer (main harus bersih dan sama dengan `origin/main`):
 
