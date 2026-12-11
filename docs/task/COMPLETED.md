@@ -310,3 +310,21 @@ Acceptance criteria:
 
 Verifikasi:
 - `php artisan test`: 3 test baru di `tests/Feature/ReconcilePendingOrdersTest.php` lulus; `php artisan schedule:list` menampilkan `*/10 * * * * orders:reconcile`.
+
+## RTD-045: Refund manual 7 hari
+
+- Owner/agent: Claude Code (disetujui pemilik produk, 2026-12-11; kebijakan di ADR 0004)
+- Branch: `feat/RTD-045-manual-refund`
+- Tanggal selesai: 2026-12-11
+- Scope: halaman detail order admin `/admin/orders/{reference}`, aksi refund (gate `refund-orders`, admin saja) lewat `OrderPaymentService::refund()`: status `refunded`, `refunded_at`, `refund_reason`, lisensi dicabut (`LicenseIssuer::revokeFor()`), audit log `order.refunded`, email `OrderRefundedNotification`; alert refund di halaman pesanan pembeli; filter "Pesanan" di audit log.
+- Non-goals: Refund API Xendit (dana dikembalikan manual di dashboard), form pengajuan refund oleh pembeli, refund sebagian.
+
+Acceptance criteria:
+- [x] Admin mencatat refund order lunas; lisensi dicabut, audit log dan email pembeli tercatat dalam alur yang sama
+- [x] Editor dan pelanggan ditolak (403); order tidak lunas atau sudah di-refund tidak bisa di-refund lagi
+- [x] Webhook lunas yang terlambat tidak membatalkan refund
+- [x] Batas 7 hari tampil; lewat batas memunculkan peringatan
+
+Verifikasi:
+- `php artisan test`: 152 test lulus (5 baru di `tests/Feature/OrderRefundTest.php`); `vendor/bin/pint`: lulus; `npm run build`: sukses; migration dijalankan di MySQL lokal.
+- Browser (SSR, data uji sementara lalu dihapus): detail order 1280 px, refund dengan dialog konfirmasi, status Dikembalikan dan lisensi Dicabut di 390 px, entri audit log tertaut ke order; console tanpa error. Judul halaman diganti "Detail pesanan" karena reference panjang meluap di 390 px.

@@ -1,6 +1,6 @@
 # 0004: Model lisensi, akun pembeli, dan refund
 
-- Status: **Accepted** (pemilik produk, 2026-12-11, menjawab pertanyaan RTD-001). Implementasi bertahap: akun pelanggan RTD-042, order dan payment RTD-043, penerbitan lisensi RTD-044; refund dan aktivasi menyusul.
+- Status: **Accepted** (pemilik produk, 2026-12-11, menjawab pertanyaan RTD-001). Implementasi bertahap: akun pelanggan RTD-042, order dan payment RTD-043, penerbitan lisensi RTD-044, refund manual RTD-045; aktivasi menyusul.
 - Tanggal / owner: 2026-12-11 / Claude Code (dicatat untuk Khoirul Mustofa)
 
 ## Context

@@ -19,7 +19,7 @@ class AuditLogController extends Controller
 {
     private const PER_PAGE = 30;
 
-    private const SUBJECT_TYPES = ['article', 'category', 'product', 'user'];
+    private const SUBJECT_TYPES = ['article', 'category', 'product', 'order', 'user'];
 
     public function __invoke(Request $request): Response
     {
@@ -71,6 +71,7 @@ class AuditLogController extends Controller
             'article' => route('admin.articles.edit', $subject),
             'category' => route('admin.categories.edit', $subject),
             'product' => route('admin.products.edit', $subject),
+            'order' => route('admin.orders.show', $subject),
             default => null,
         };
     }

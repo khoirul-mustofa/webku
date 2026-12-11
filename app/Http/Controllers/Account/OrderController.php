@@ -61,6 +61,7 @@ class OrderController extends Controller
             'statusLabel' => $order->status->label(),
             'createdAt' => $order->created_at->timezone($timezone)->translatedFormat('d M Y H:i'),
             'paidAt' => $order->paid_at?->timezone($timezone)->translatedFormat('d M Y H:i'),
+            'refundedAt' => $order->refunded_at?->timezone($timezone)->translatedFormat('d M Y H:i'),
             'expiresAt' => $order->status === OrderStatus::Pending ? $order->expires_at?->timezone($timezone)->translatedFormat('d M Y H:i') : null,
             'paymentUrl' => $order->isPayable() ? $order->payment_url : null,
             'url' => route('account.orders.show', $order),

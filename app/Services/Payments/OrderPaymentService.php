@@ -4,12 +4,15 @@ namespace App\Services\Payments;
 
 use App\Enums\OrderStatus;
 use App\Events\OrderPaid;
+use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Notifications\OrderRefundedNotification;
 use App\Services\Licenses\LicenseIssuer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use LogicException;
 
 /**
  * Satu-satunya tempat yang membuat order dan mengubah status pembayarannya.
@@ -104,6 +107,39 @@ class OrderPaymentService
         }
 
         return $this->applySession($order, $this->xendit->getSession($order->payment_session_id));
+    }
+
+    /**
+     * Catat refund manual (RTD-045, ADR 0004): dana dikembalikan admin lewat dashboard
+     * Xendit, lalu di sini order ditandai `refunded`, lisensinya dicabut, dan jejaknya
+     * masuk audit log, semuanya dalam satu transaksi. Pembeli dikabari lewat email.
+     *
+     * @throws LogicException bila order tidak (lagi) berstatus lunas
+     */
+    public function refund(Order $order, string $reason, User $admin): void
+    {
+        DB::transaction(function () use ($order, $reason, $admin): void {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($locked->status !== OrderStatus::Paid) {
+                throw new LogicException('Hanya order lunas yang bisa di-refund.');
+            }
+
+            $locked->forceFill([
+                'status' => OrderStatus::Refunded,
+                'refunded_at' => now(),
+                'refund_reason' => $reason,
+            ])->save();
+            $changes = AuditLog::diff($locked);
+            if ($this->licenses->revokeFor($locked)) {
+                $changes['license'] = ['from' => 'aktif', 'to' => 'dicabut'];
+            }
+
+            AuditLog::record('order.refunded', $locked, $changes, $admin);
+        });
+
+        $order->refresh();
+        $order->loadMissing('user')->user->notify(new OrderRefundedNotification($order));
     }
 
     /**

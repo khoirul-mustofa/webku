@@ -25,6 +25,7 @@ function refresh() {
             </Alert>
             <Alert v-else-if="order.status === 'expired'" tone="warning">Batas waktu pembayaran sudah lewat. Silakan buat pesanan baru dari halaman produk.</Alert>
             <Alert v-else-if="order.status === 'failed'" tone="error">Pembayaran gagal disiapkan dan tidak ada dana yang ditarik. Silakan coba lagi dari halaman produk.</Alert>
+            <Alert v-else-if="order.status === 'refunded'" tone="warning">Pesanan ini sudah di-refund{{ order.refundedAt ? ` pada ${order.refundedAt}` : '' }}. Lisensinya sudah dicabut.</Alert>
             <Alert v-if="checkFailed" tone="error">Status pembayaran belum bisa dicek saat ini. Coba muat ulang sebentar lagi.</Alert>
 
             <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="order-title">

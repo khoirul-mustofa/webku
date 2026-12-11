@@ -36,7 +36,9 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 | POST | `/produk/{slug}/beli` | `checkout.store` | login + verified, throttle 10/menit | Tanpa body. Produk harus aktif (404) dan berharga > 0. Sukses: 409 `X-Inertia-Location` ke halaman bayar Xendit. Gagal: kembali dengan flash `error` |
 | POST | `/webhooks/xendit` | `webhooks.xendit` | header `x-callback-token`, tanpa CSRF, throttle 120/menit | 401 token salah; 200 diproses/diabaikan; 503 bila verifikasi ke API Xendit gagal (Xendit mengirim ulang). Lihat `docs/09` |
 | GET | `/akun/pesanan/{reference}` | `account.orders.show` | pemilik order (lain: 404), verified | Detail pesanan; order `pending` disinkronkan dari API Xendit (maks sekali/10 detik) |
-| GET | `/admin/orders` | `admin.orders.index` | admin (gate `view-orders`) | Daftar order, filter `q` (reference/email) dan `status`; 20 per halaman; baca saja |
+| GET | `/admin/orders` | `admin.orders.index` | admin (gate `view-orders`) | Daftar order, filter `q` (reference/email) dan `status`; 20 per halaman; reference menaut ke detail |
+| GET | `/admin/orders/{order:reference}` | `admin.orders.show` | admin (gate `view-orders`) | Detail order: pelanggan, ID pembayaran/sesi Xendit, lisensi (kunci tersamar), batas refund 7 hari, form refund bila lunas |
+| POST | `/admin/orders/{order:reference}/refund` | `admin.orders.refund` | admin (gate `refund-orders`), throttle 10/menit | Body `reason` (wajib, 5 sampai 500 karakter). Hanya order `paid`; selain itu error validasi `reason`. Redirect ke detail dengan flash `success` |
 
 `/akun` kini menyertakan prop `orders` (20 order terbaru pembeli).
 

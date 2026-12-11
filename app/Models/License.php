@@ -7,6 +7,7 @@ use Database\Factories\LicenseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * Lisensi satu produk untuk satu pembeli (ADR 0004: sekali bayar + update 1 tahun).
@@ -52,6 +53,12 @@ class License extends Model
         }
 
         return implode('-', $groups);
+    }
+
+    /** Hanya grup terakhir yang terlihat, untuk tampilan admin. */
+    public function maskedKey(): string
+    {
+        return '*****-*****-*****-*****-'.Str::afterLast($this->key, '-');
     }
 
     public function user(): BelongsTo

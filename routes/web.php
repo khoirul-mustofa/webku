@@ -61,6 +61,10 @@ Route::prefix('admin')
             ->middleware('throttle:30,1')
             ->name('uploads.images');
         Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order}/refund', [Admin\OrderController::class, 'refund'])
+            ->middleware('throttle:10,1')
+            ->name('orders.refund');
         Route::get('/licenses', [Admin\LicenseController::class, 'index'])->name('licenses.index');
         Route::get('/audit-log', Admin\AuditLogController::class)->name('audit-logs.index');
         Route::get('/akun/password', [Admin\AccountController::class, 'password'])->name('account.password');
