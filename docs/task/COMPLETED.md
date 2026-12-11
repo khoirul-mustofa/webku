@@ -275,3 +275,21 @@ Verifikasi:
 - Browser: beranda ter-render (tanpa SSR), aset 200, console tanpa error.
 - `storage/logs` server kosong setelah pengecekan.
 
+
+## RTD-055: Email konfirmasi pembelian dengan kunci lisensi
+
+- Owner/agent: Claude Code (disetujui pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-055-purchase-email`
+- Tanggal selesai: 2026-12-11
+- Scope: listener `SendOrderPaidNotification` pada event `OrderPaid` mengirim `OrderPaidNotification` (mail, queue, `afterCommit`) berisi ringkasan order, kunci lisensi, masa update, batas aktivasi, dan tautan halaman pesanan.
+- Non-goals: email order kedaluwarsa/gagal, email refund (ikut RTD-045), template email bermerek khusus.
+
+Acceptance criteria:
+- [x] Pembeli menerima tepat satu email saat order lunas, walau webhook/sinkron datang berulang
+- [x] Email memuat kunci lisensi aktif; lisensi yang sudah dicabut saat email dibuat tidak ikut terkirim
+- [x] Order yang tidak lunas tidak mengirim email
+- [x] Email dikirim lewat queue sehingga webhook tetap cepat
+
+Verifikasi:
+- `php artisan test`: 144 test lulus (3 baru di `tests/Feature/OrderPaidNotificationTest.php`); `vendor/bin/pint`: lulus.
+- Email contoh dirender lokal (tanpa menulis database): teks Bahasa Indonesia, kunci lisensi, waktu WIB, tombol "Lihat pesanan".
