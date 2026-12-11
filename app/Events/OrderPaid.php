@@ -7,7 +7,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * Order lunas dan terverifikasi. Dipicu setelah transaksi DB commit.
- * Penerbitan lisensi (RTD-044) akan mendengarkan event ini.
+ * Listener: SendOrderPaidNotification (email konfirmasi, RTD-055).
  */
 class OrderPaid
 {
