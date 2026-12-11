@@ -63,9 +63,24 @@ class CheckoutTest extends TestCase
             && $request['session_type'] === 'PAY'
             && $request['mode'] === 'PAYMENT_LINK'
             && $request['customer']['email'] === $customer->email
+            && $request['customer']['reference_id'] === 'customer-'.$order->reference
             && $request['items'][0]['type'] === 'DIGITAL_PRODUCT'
             && $request['items'][0]['category'] === 'SOFTWARE'
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('xnd_development_test:')));
+    }
+
+    public function test_second_purchase_by_same_customer_sends_a_new_customer_reference(): void
+    {
+        $this->fakeCreateSession();
+        $customer = User::factory()->create();
+        [$first, $second] = Product::factory()->count(2)->create();
+
+        $this->actingAs($customer)->post('/produk/'.$first->slug.'/beli');
+        $this->actingAs($customer)->post('/produk/'.$second->slug.'/beli');
+
+        $references = Http::recorded()->map(fn (array $pair) => $pair[0]['customer']['reference_id'])->all();
+        $this->assertCount(2, $references);
+        $this->assertNotSame($references[0], $references[1]);
     }
 
     public function test_repeated_checkout_reuses_the_pending_order(): void
