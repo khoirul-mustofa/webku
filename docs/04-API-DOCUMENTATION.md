@@ -28,6 +28,18 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 | GET | `/sitemap.xml` | `sitemap` | XML sitemap berisi URL publik saja |
 | GET | `/robots.txt` | `robots` | `Disallow: /` di luar production; menyertakan URL sitemap |
 
+## Checkout dan webhook (Implemented, RTD-043)
+
+| Method | Path | Name | Akses | Keterangan |
+|---|---|---|---|---|
+| GET | `/produk/{slug}/beli` | `checkout.start` | login + verified | Hanya redirect ke halaman produk; dipakai tautan "Masuk untuk membeli" agar setelah login pembeli kembali ke produk |
+| POST | `/produk/{slug}/beli` | `checkout.store` | login + verified, throttle 10/menit | Tanpa body. Produk harus aktif (404) dan berharga > 0. Sukses: 409 `X-Inertia-Location` ke halaman bayar Xendit. Gagal: kembali dengan flash `error` |
+| POST | `/webhooks/xendit` | `webhooks.xendit` | header `x-callback-token`, tanpa CSRF, throttle 120/menit | 401 token salah; 200 diproses/diabaikan; 503 bila verifikasi ke API Xendit gagal (Xendit mengirim ulang). Lihat `docs/09` |
+| GET | `/akun/pesanan/{reference}` | `account.orders.show` | pemilik order (lain: 404), verified | Detail pesanan; order `pending` disinkronkan dari API Xendit (maks sekali/10 detik) |
+| GET | `/admin/orders` | `admin.orders.index` | admin (gate `view-orders`) | Daftar order, filter `q` (reference/email) dan `status`; 20 per halaman; baca saja |
+
+`/akun` kini menyertakan prop `orders` (20 order terbaru pembeli).
+
 ## Akun pelanggan (Implemented, RTD-042)
 Middleware `auth` + `noindex`. Pelanggan = user tanpa role.
 

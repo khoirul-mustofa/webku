@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -37,12 +38,16 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('access-admin', fn (User $user): bool => $user->isStaff());
 
         // Audit log memuat aktivitas semua staf (termasuk IP), jadi hanya admin.
+        // Data order memuat email pelanggan dan nominal, jadi hanya admin.
+        Gate::define('view-orders', fn (User $user): bool => $user->isAdmin());
+
         Gate::define('view-audit-log', fn (User $user): bool => $user->isAdmin());
 
         // Alias pendek untuk kolom polymorphic (mis. `audit_logs.subject_type`), bukan nama class.
         Relation::enforceMorphMap([
             'article' => Article::class,
             'category' => Category::class,
+            'order' => Order::class,
             'product' => Product::class,
             'user' => User::class,
         ]);

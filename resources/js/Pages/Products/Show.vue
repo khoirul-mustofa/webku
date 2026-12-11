@@ -1,8 +1,17 @@
 <script setup>
+import { Link, useForm, usePage } from '@inertiajs/vue3';
+import Alert from '@/Components/Alert.vue';
 import Breadcrumb from '@/Components/Breadcrumb.vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 
-defineProps({ product: { type: Object, required: true } });
+const props = defineProps({ product: { type: Object, required: true } });
+
+const page = usePage();
+const checkout = useForm({});
+
+function buy() {
+    checkout.post(`/produk/${props.product.slug}/beli`, { preserveScroll: true });
+}
 </script>
 
 <template>
@@ -30,15 +39,18 @@ defineProps({ product: { type: Object, required: true } });
                         <p class="text-sm text-slate-500">Harga lisensi</p>
                         <p class="mt-1 text-3xl font-bold text-slate-900">{{ product.formattedPrice }}</p>
                         <p v-if="product.version" class="mt-2 text-sm text-slate-500">Versi {{ product.version }}</p>
-                        <!-- Checkout belum diimplementasikan (Planned: commerce + Xendit). -->
-                        <button
-                            type="button"
-                            disabled
-                            class="mt-6 w-full cursor-not-allowed rounded-lg bg-slate-200 px-5 py-3 text-sm font-semibold text-slate-500"
-                        >
-                            Pembelian segera tersedia
+                        <Alert v-if="page.props.flash.error" tone="error" class="mt-5">{{ page.props.flash.error }}</Alert>
+
+                        <button v-if="page.props.auth.user" type="button" class="btn-primary mt-6 w-full py-3" :disabled="checkout.processing" @click="buy">
+                            {{ checkout.processing ? 'Menyiapkan pembayaran…' : 'Beli sekarang' }}
                         </button>
-                        <p class="mt-3 text-xs text-slate-500">Pembayaran online sedang disiapkan.</p>
+                        <Link v-else :href="`/produk/${product.slug}/beli`" class="btn-primary mt-6 w-full py-3">Masuk untuk membeli</Link>
+
+                        <ul class="mt-4 space-y-1.5 text-xs text-slate-500">
+                            <li>Sekali bayar, lisensi berlaku selamanya.</li>
+                            <li>Gratis update selama 1 tahun.</li>
+                            <li>Bayar lewat transfer bank (VA), QRIS, e-wallet, atau kartu melalui Xendit.</li>
+                        </ul>
                     </div>
                 </aside>
             </div>

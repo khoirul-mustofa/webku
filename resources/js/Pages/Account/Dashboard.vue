@@ -2,6 +2,9 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import AccountLayout from '@/Layouts/AccountLayout.vue';
 import EmptyState from '@/Components/EmptyState.vue';
+import OrderStatusBadge from '@/Components/OrderStatusBadge.vue';
+
+defineProps({ orders: { type: Array, required: true } });
 
 const page = usePage();
 </script>
@@ -20,7 +23,21 @@ const page = usePage();
 
             <section aria-labelledby="pesanan-title">
                 <h2 id="pesanan-title" class="text-lg font-semibold tracking-tight">Riwayat pesanan</h2>
-                <div class="mt-3">
+                <ul v-if="orders.length" class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+                    <li v-for="order in orders" :key="order.reference">
+                        <Link :href="order.url" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50 sm:px-5">
+                            <span class="min-w-0">
+                                <span class="block truncate font-medium text-slate-900">{{ order.productName }}</span>
+                                <span class="block text-xs text-slate-500">{{ order.createdAt }} · <span class="font-mono">{{ order.reference }}</span></span>
+                            </span>
+                            <span class="flex items-center gap-3">
+                                <span class="text-sm font-semibold tabular-nums text-slate-900">{{ order.amount }}</span>
+                                <OrderStatusBadge :status="order.status" :label="order.statusLabel" />
+                            </span>
+                        </Link>
+                    </li>
+                </ul>
+                <div v-else class="mt-3">
                     <EmptyState title="Belum ada pesanan" message="Pesanan dan status pembayaran Anda akan tercatat di sini." />
                 </div>
             </section>
