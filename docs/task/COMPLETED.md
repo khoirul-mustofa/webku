@@ -145,3 +145,20 @@ Acceptance criteria:
 Verifikasi:
 - `php artisan test`: 101 test lulus (1 test cookie tidak terenkripsi); `vendor/bin/pint`: lulus; `npm run build`: sukses.
 - Browser dengan SSR (1440px dan 390px): ciutkan, tooltip, reload tetap 72 px, menu akun di samping rail, `Ctrl+\` membentangkan, drawer mobile tidak terpengaruh; console tanpa error.
+
+## RTD-037: Redirect 301 saat slug artikel/produk berubah
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-037-slug-redirects`
+- Tanggal selesai: 2026-12-11
+- Scope: tabel `slug_redirects`, trait `HasSlugRedirects` pada `Article` dan `Product`, fallback 301 di `articles.show` dan `products.show`, hint form admin.
+- Non-goals: redirect kategori, halaman admin untuk mengelola redirect manual, redirect URL selain slug.
+
+Acceptance criteria:
+- [x] URL lama mengarah (301) ke URL baru, juga setelah slug berubah berkali-kali (tanpa rantai)
+- [x] Slug lama yang dipakai lagi oleh konten lain menampilkan konten itu, bukan redirect
+- [x] Konten yang disembunyikan/dihapus tetap 404; redirect-nya ikut terhapus saat dihapus
+- [x] Redirect artikel dan produk terpisah per tipe
+
+Verifikasi:
+- `php artisan test`: 107 test lulus (6 test baru di `tests/Feature/SlugRedirectTest.php`); `vendor/bin/pint`: lulus; `npm run build`: sukses.

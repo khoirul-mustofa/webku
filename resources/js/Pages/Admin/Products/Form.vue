@@ -60,7 +60,7 @@ function destroy() {
                     <input id="name" v-model="form.name" type="text" maxlength="150" required class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
                 </FormField>
 
-                <FormField id="slug" label="Slug (URL)" :error="form.errors.slug" hint="Kosongkan untuk dibuat otomatis dari nama." v-slot="{ describedby, invalid }">
+                <FormField id="slug" label="Slug (URL)" :error="form.errors.slug" hint="Kosongkan untuk dibuat otomatis dari nama. Bila slug berubah, URL lama otomatis dialihkan ke URL baru." v-slot="{ describedby, invalid }">
                     <input id="slug" v-model="form.slug" type="text" maxlength="170" class="form-input font-mono" :aria-invalid="invalid" :aria-describedby="describedby" />
                 </FormField>
 

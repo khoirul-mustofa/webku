@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Support\Seo;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,9 +27,15 @@ class ProductController extends Controller
         ]);
     }
 
-    public function show(string $slug): Response
+    public function show(string $slug): Response|RedirectResponse
     {
-        $product = Product::active()->where('slug', $slug)->firstOrFail();
+        $product = Product::active()->where('slug', $slug)->first();
+
+        if ($product === null) {
+            $moved = Product::findBySlugRedirect(Product::active(), $slug) ?? abort(404);
+
+            return redirect()->route('products.show', $moved->slug, 301);
+        }
         $url = route('products.show', $product->slug);
 
         return Inertia::render('Products/Show', [

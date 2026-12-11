@@ -6,7 +6,7 @@
 - Buat sitemap XML dan robots.txt sesuai kebutuhan.
 - Terapkan structured data hanya jika konten memenuhi ketentuan.
 - Hindari index untuk admin, akun, checkout, hasil pembayaran privat, dan halaman parameter duplikat.
-- Buat strategi redirect untuk perubahan slug/URL.
+- Buat strategi redirect untuk perubahan slug/URL (artikel dan produk sudah: RTD-037; kategori `Planned`).
 - Pantau index coverage, search performance, dan Core Web Vitals.
 
 ## Implementasi saat ini (RTD-007)
@@ -15,3 +15,4 @@
 - JSON-LD: `WebSite` (home), `Article` (detail artikel), `SoftwareApplication` + `Offer` (detail produk). Tidak ada rating/review.
 - `/sitemap.xml` dinamis (home, listing, kategori, artikel terbit, produk aktif); `/robots.txt` dinamis dan memblokir indexing di luar `APP_ENV=production`.
 - Halaman 404 memakai `noindex, follow`. Breadcrumb tampil sebagai navigasi (structured data breadcrumb masih `Planned`).
+- Slug artikel/produk yang berubah dicatat di `slug_redirects`; URL lama dibalas `301` langsung ke URL terkini (tanpa rantai redirect), hanya bila kontennya masih tampil publik. Selain itu 404 (RTD-037).
