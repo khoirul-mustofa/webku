@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Cadangan bila webhook Xendit hilang (RTD-046).
 Schedule::command('orders:reconcile')->everyTenMinutes()->withoutOverlapping();
+
+// Backup harian database + file upload (RTD-051).
+Schedule::command('app:backup')->dailyAt('02:00')->timezone(config('app.display_timezone'))->withoutOverlapping();

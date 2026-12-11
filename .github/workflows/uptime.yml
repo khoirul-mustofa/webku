@@ -1,0 +1,47 @@
+# Uptime check staging (RTD-051). Bila gagal, GitHub mengirim email ke akun yang terakhir
+# mengubah jadwal `cron` di file ini. Jadwal GitHub bisa terlambat beberapa menit, dan workflow
+# terjadwal di repo publik dinonaktifkan otomatis setelah 60 hari tanpa aktivitas repo.
+name: Uptime staging
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: https://rakitide.my.id
+    steps:
+      - name: Halaman utama, login, dan sitemap merespons 200
+        run: |
+          for path in / /login /sitemap.xml; do
+            status="$(curl -s -o /dev/null -w '%{http_code}' --retry 2 --retry-delay 20 --retry-all-errors --max-time 30 "$SITE_URL$path" || true)"
+            echo "$path -> $status"
+            if [ "$status" != "200" ]; then
+              echo "::error::$SITE_URL$path mengembalikan $status"
+              failed=1
+            fi
+          done
+          exit "${failed:-0}"
+
+      - name: Beranda ter-render SSR (SEO)
+        run: |
+          for attempt in 1 2 3; do
+            if curl -s --max-time 30 "$SITE_URL/" | grep -q 'data-server-rendered'; then
+              echo "SSR OK"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Beranda tidak ter-render SSR. Cek storage/logs/ssr.log dan cron scripts/ssr-supervise.sh di server."
+          exit 1
