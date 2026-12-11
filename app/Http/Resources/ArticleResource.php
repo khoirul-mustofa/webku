@@ -25,6 +25,7 @@ class ArticleResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'excerpt' => $this->excerpt,
+            'coverUrl' => $this->coverUrl(),
             'url' => route('articles.show', $this->slug),
             'publishedAt' => $this->published_at->toDateString(),
             'publishedAtHuman' => $this->published_at->translatedFormat('d M Y'),

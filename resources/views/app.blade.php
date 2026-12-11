@@ -22,7 +22,12 @@
     <meta property="og:description" content="{{ $seo['description'] }}">
     <meta property="og:url" content="{{ $seo['canonical'] }}">
     <meta property="og:locale" content="id_ID">
-    <meta name="twitter:card" content="summary">
+    @if ($seo['image'] ?? null)
+        <meta property="og:image" content="{{ $seo['image'] }}">
+        <meta name="twitter:card" content="summary_large_image">
+    @else
+        <meta name="twitter:card" content="summary">
+    @endif
 
     @if ($seo['jsonLd'])
         <script type="application/ld+json">{!! json_encode($seo['jsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>

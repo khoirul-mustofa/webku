@@ -37,6 +37,14 @@ const breadcrumb = computed(() => {
                 <p v-if="article.excerpt" class="mt-6 text-lg leading-relaxed text-slate-600">{{ article.excerpt }}</p>
             </header>
 
+            <img
+                v-if="article.coverUrl"
+                :src="article.coverUrl"
+                alt=""
+                class="mt-8 aspect-video w-full rounded-2xl border border-slate-200 object-cover"
+                fetchpriority="high"
+            />
+
             <!-- bodyHtml disanitasi di server (Markdown dengan html_input=escape). -->
             <div class="content-body mt-10 border-t border-slate-200 pt-10" v-html="article.bodyHtml" />
         </article>

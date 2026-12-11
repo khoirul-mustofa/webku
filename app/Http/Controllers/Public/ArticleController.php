@@ -53,6 +53,9 @@ class ArticleController extends Controller
             'mainEntityOfPage' => $url,
             'publisher' => ['@type' => 'Organization', 'name' => config('app.name')],
         ];
+        if ($article->cover_image) {
+            $jsonLd['image'] = url($article->coverUrl());
+        }
         if ($article->author) {
             $jsonLd['author'] = ['@type' => 'Person', 'name' => $article->author->name];
         }
@@ -66,6 +69,7 @@ class ArticleController extends Controller
                 canonical: $url,
                 type: 'article',
                 jsonLd: $jsonLd,
+                image: $article->coverUrl(),
             ),
         ]);
     }

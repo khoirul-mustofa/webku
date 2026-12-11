@@ -61,11 +61,12 @@ Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `a
 |---|---|---|---|---|
 | GET | `/admin` | `admin.dashboard` | admin, editor | Ringkasan: angka artikel (terbit, +30 hari, draft, terjadwal), kategori, produk aktif/draft (admin saja, `null` untuk editor); 5 artikel terakhir diubah, 5 jadwal terbit terdekat, 5 kategori dengan artikel terbit terbanyak; `twoFactorEnabled` untuk saran 2FA (RTD-038) |
 | GET | `/admin/articles` | `admin.articles.index` | admin, editor | `?q=` (judul), `?status=draft\|published\|scheduled`; 15 per halaman |
-| GET/POST | `/admin/articles/create`, `/admin/articles` | `admin.articles.create/store` | admin, editor | Validasi `App\Http\Requests\Admin\ArticleRequest`; slug otomatis bila kosong; `author_id` = user login |
+| GET/POST | `/admin/articles/create`, `/admin/articles` | `admin.articles.create/store` | admin, editor | Validasi `App\Http\Requests\Admin\ArticleRequest`; slug otomatis bila kosong; `author_id` = user login; `cover_image` hanya path hasil upload yang ada di disk |
 | GET/PUT | `/admin/articles/{id}/edit`, `/admin/articles/{id}` | `admin.articles.edit/update` | admin, editor | `published_at` dibaca dalam `APP_DISPLAY_TIMEZONE`; terbit tanpa tanggal = sekarang |
 | DELETE | `/admin/articles/{id}` | `admin.articles.destroy` | admin, editor | Hapus permanen |
 | GET/POST/PUT/DELETE | `/admin/categories…` | `admin.categories.*` | admin, editor | Hapus kategori membuat artikelnya tanpa kategori |
 | GET/POST/PUT/DELETE | `/admin/products…` | `admin.products.*` | admin | Harga integer rupiah 0 sampai 1.000.000.000; mata uang selalu `IDR` |
+| POST | `/admin/uploads/images` | `admin.uploads.images` | admin, editor | JSON (multipart, field `image`). JPG/PNG/WebP maks 5 MB dan 6000 px per sisi; SVG/GIF ditolak. Diproses ulang dengan GD (EXIF dibuang, orientasi diperbaiki, sisi terpanjang maks 2000 px). Respons 201 `{path, url, width, height}`; 422 bila tidak valid; throttle 30/menit; tercatat di audit log `image.uploaded` (RTD-035) |
 | GET | `/admin/audit-log` | `admin.audit-logs.index` | admin (gate `view-audit-log`) | Hanya baca. `?type=article\|category\|product\|user`, `?user=` (id staf); 30 per halaman, terbaru dulu (RTD-034) |
 | GET | `/admin/akun/password` | `admin.account.password` | admin, editor | Form ganti password (submit ke `PUT /user/password`) |
 | GET | `/admin/akun/keamanan` | `admin.account.security` | admin, editor | Pengaturan 2FA; di belakang `password.confirm`. Prop `setup` (QR SVG base64 + kunci) hanya saat menunggu konfirmasi; `recoveryCodes` hanya tepat setelah konfirmasi/buat ulang |

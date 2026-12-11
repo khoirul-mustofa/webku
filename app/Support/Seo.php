@@ -10,6 +10,7 @@ final class Seo
 {
     /**
      * @param  array<string, mixed>|null  $jsonLd
+     * @param  string|null  $image  URL/path gambar Open Graph (relatif boleh)
      * @return array<string, mixed>
      */
     public static function make(
@@ -19,6 +20,7 @@ final class Seo
         string $type = 'website',
         ?array $jsonLd = null,
         bool $noindex = false,
+        ?string $image = null,
     ): array {
         $site = config('app.name');
 
@@ -30,6 +32,8 @@ final class Seo
             'type' => $type,
             'jsonLd' => $jsonLd,
             'noindex' => $noindex,
+            // og:image wajib URL absolut.
+            'image' => $image ? url($image) : null,
         ];
     }
 }

@@ -18,6 +18,7 @@
 - Backup terenkripsi dan uji restore berkala.
 - Staging terpisah dari production.
 - Security review untuk perubahan auth, payment, license, dan upload.
+- Upload gambar (Implemented, RTD-035): hanya staf, throttle 30/menit, whitelist JPG/PNG/WebP (SVG ditolak karena bisa memuat script), maks 5 MB dan 6000 px. File diproses ulang dengan GD lalu disimpan dengan nama UUID dan ekstensi dari MIME, sehingga metadata (termasuk lokasi GPS) dan isi non-gambar terbuang. Form artikel hanya menerima path yang cocok dengan pola upload dan ada di disk (`bail` mencegah path traversal mencapai Storage).
 
 ## Incident
 Isolasi dampak, rotasi secret yang terpapar, simpan bukti relevan, nilai data terdampak, pulihkan layanan, dan dokumentasikan tindakan. Jangan melakukan penghapusan bukti/log.

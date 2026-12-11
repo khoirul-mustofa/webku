@@ -5,6 +5,11 @@
  * memakai pesan bahasa Inggris bawaan Laravel (fallback locale `en`).
  */
 return [
+    'file' => ':Attribute harus berupa file.',
+    'image' => ':Attribute harus berupa gambar.',
+    'mimes' => ':Attribute harus berformat: :values.',
+    'dimensions' => 'Dimensi :attribute terlalu besar (maksimal 6000 piksel per sisi).',
+    'uploaded' => ':Attribute gagal diunggah. Pastikan ukurannya tidak melebihi batas.',
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
     'current_password' => 'Password salah.',
     'date' => ':Attribute bukan tanggal yang valid.',
@@ -38,6 +43,8 @@ return [
     'unique' => ':Attribute sudah dipakai.',
 
     'attributes' => [
+        'image' => 'gambar',
+        'cover_image' => 'gambar sampul',
         'email' => 'email',
         'password' => 'password',
         'current_password' => 'password saat ini',

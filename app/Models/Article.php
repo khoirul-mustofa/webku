@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ImageUploader;
 use App\Support\Markdown;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +21,7 @@ class Article extends Model
     public const STATUS_PUBLISHED = 'published';
 
     protected $fillable = [
-        'category_id', 'author_id', 'title', 'slug', 'excerpt', 'body',
+        'category_id', 'author_id', 'title', 'slug', 'excerpt', 'cover_image', 'body',
         'meta_title', 'meta_description', 'status', 'published_at',
     ];
 
@@ -67,6 +68,12 @@ class Article extends Model
     public function bodyHtml(): string
     {
         return Markdown::toHtml($this->body);
+    }
+
+    /** URL relatif gambar sampul, atau null. */
+    public function coverUrl(): ?string
+    {
+        return $this->cover_image ? ImageUploader::url($this->cover_image) : null;
     }
 
     public function seoTitle(): string

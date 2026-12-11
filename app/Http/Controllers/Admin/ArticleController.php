@@ -125,6 +125,8 @@ class ArticleController extends Controller
                 'slug' => $article->slug,
                 'category_id' => $article->category_id,
                 'excerpt' => $article->excerpt,
+                'cover_image' => $article->cover_image,
+                'coverUrl' => $article->coverUrl(),
                 'body' => $article->body,
                 'meta_title' => $article->meta_title,
                 'meta_description' => $article->meta_description,
