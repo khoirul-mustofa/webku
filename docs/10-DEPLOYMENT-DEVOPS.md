@@ -10,3 +10,30 @@
 - Frontend Vue + Inertia SSR (ADR 0001): server butuh Node.js; build dengan `npm ci && npm run build` (client + `bootstrap/ssr/`), jalankan `php artisan inertia:start-ssr` sebagai proses yang diawasi (supervisor/systemd) dan restart (`php artisan inertia:stop-ssr`) setiap deploy. Tambahkan health check untuk proses SSR (`GET http://127.0.0.1:13714/health`). Pastikan proses SSR sudah siap sebelum menerima trafik: request yang masuk sebelum SSR siap dirender tanpa SSR.
 - Upload gambar (RTD-035) disimpan di disk `public` (`storage/app/public/uploads/`) dan disajikan lewat symlink `public/storage`: jalankan `php artisan storage:link` sekali per server/release, sertakan folder ini di backup, dan pastikan PHP punya ekstensi `gd` (dengan dukungan JPEG, PNG, WebP) dan `exif`. Batas upload 5 MB: sesuaikan `upload_max_filesize`/`post_max_size` PHP dan `client_max_body_size` web server bila lebih kecil.
 - Dokumentasikan versi runtime, build command, deploy command, domain, DNS, storage, dan rollback setelah ditetapkan.
+
+## Staging saat ini (Implemented, RTD-049)
+
+Situs uji `https://rakitide.my.id` di shared hosting cPanel + CloudLinux (LiteSpeed). Belum production.
+
+| Hal | Nilai |
+|---|---|
+| Akses | SSH `rakitide@rakitide.my.id` port 22, key `ed25519` (alias lokal `rakitide` di `~/.ssh/config`) |
+| Runtime | PHP 8.4 (`/usr/local/bin/php`), Composer, Git, MySQL. Node tidak ada di PATH (tersedia lewat CloudLinux "Setup Node.js App", belum dipakai) |
+| Kode | `/home/rakitide/rakitide-app` (clone `origin/main` dari GitHub) |
+| Document root | `~/public_html` adalah symlink ke `rakitide-app/public`; isi bawaan hosting disimpan di `~/public_html.bak` |
+| Environment | `APP_ENV=staging`, `APP_DEBUG=false`, `robots.txt` otomatis `Disallow: /`, `SESSION_SECURE_COOKIE=true`, log `daily` |
+| SSR | Mati (`INERTIA_SSR_ENABLED=false`): halaman dirender di browser. Wajib diaktifkan sebelum production (SEO), lihat RTD-050 |
+| Database | MySQL `rakitide_app` / user `rakitide_app` (dibuat lewat cPanel UAPI, password acak hanya di `.env` server) |
+| Email | SMTP hosting, akun `noreply@rakitide.my.id`, `MAIL_HOST=rakitide.my.id` port 465 (`smtps`). Resolver server belum mengenal `mail.rakitide.my.id` saat setup; sertifikat berlaku untuk `rakitide.my.id` |
+| Cron | Setiap menit: `schedule:run` dan `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen) |
+| Upload | `php artisan storage:link` sudah dijalankan |
+
+Deploy berikutnya dari komputer developer (main harus bersih dan sama dengan `origin/main`):
+
+```bash
+scripts/deploy-staging.sh
+```
+
+Skrip membangun aset Vite di lokal, menyalakan maintenance mode, `git reset --hard origin/main` di server, `composer install --no-dev`, mengunggah `public/build` dan `bootstrap/ssr`, lalu `migrate --force`, `optimize`, `queue:restart`, dan `up`. Bila satu langkah gagal, situs tetap di maintenance mode sampai skrip dijalankan ulang dengan sukses.
+
+Belum ada di staging: backup database terjadwal, monitoring/uptime check, kunci Xendit test (`XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`), dan akun admin (buat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app:create-staff --email=... --role=admin`).
