@@ -17,6 +17,10 @@ Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan m
 | `INERTIA_SSR_SOCKET` | Path Unix socket server SSR (hosting bersama, RTD-050). Dibaca Laravel (`config('inertia.ssr.socket')`) dan oleh Node saat start (`scripts/ssr-supervise.sh`) | Opsional | Kosong = TCP lewat `INERTIA_SSR_URL`. Path maks ~107 karakter |
 | `BACKUP_PATH` | Folder backup `app:backup` (RTD-051), harus di luar document root | Opsional | Default `storage/app/backups`; staging `/home/rakitide/backups` |
 | `BACKUP_KEEP_DAYS` | Umur maksimal backup sebelum dihapus | Opsional | Default `14` |
+| `SITE_OWNER_NAME` | Nama pengelola situs di dokumen hukum dan halaman Kontak (RTD-058) | Wajib sebelum production | Default `APP_NAME` |
+| `SITE_CONTACT_EMAIL` | Email kontak publik | Wajib sebelum production | Kosong = tidak tampil |
+| `SITE_CONTACT_WHATSAPP` | Nomor WhatsApp, format internasional tanpa `+` (mis. `6281234567890`) | Opsional | Kosong = tidak tampil |
+| `SITE_CITY` | Kota pengelola di halaman Kontak | Opsional | |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Pengiriman email verifikasi akun dan reset password | Ya (production) | Lokal `log` (email masuk `storage/logs/laravel.log`). Production wajib SMTP/layanan email nyata, kalau tidak pelanggan tidak bisa memverifikasi akun (RTD-042). `MAIL_PASSWORD` rahasia |
 | `XENDIT_SECRET_KEY` | Secret API key Xendit untuk membuat dan membaca Payment Session (`config/services.php`) | Ya untuk checkout | Server-side only. Harus **secret key** (`xnd_development_...` di test mode, `xnd_production_...` di live), bukan public key `xnd_public_...`. Kosong: checkout menampilkan "Pembayaran sedang tidak tersedia". Butuh permission Money-in write |
 | `XENDIT_WEBHOOK_TOKEN` | Verification token webhook dari dashboard Xendit (Settings → Webhooks), dicocokkan dengan header `x-callback-token` | Ya untuk checkout | Rahasia. Kosong: semua webhook ditolak 401 |

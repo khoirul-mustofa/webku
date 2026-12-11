@@ -6,6 +6,7 @@ use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\SeoController;
 use App\Http\Controllers\Webhooks\XenditWebhookController;
@@ -20,6 +21,12 @@ Route::get('/kategori/{category:slug}', [ArticleController::class, 'category'])-
 
 Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
 Route::get('/produk/{slug}', [ProductController::class, 'show'])->name('products.show');
+
+// Dokumen hukum dan kontak (RTD-058). Isi dokumen di resources/markdown/.
+Route::get('/syarat-ketentuan', [PageController::class, 'legal'])->defaults('page', 'syarat-ketentuan')->name('pages.terms');
+Route::get('/kebijakan-privasi', [PageController::class, 'legal'])->defaults('page', 'kebijakan-privasi')->name('pages.privacy');
+Route::get('/kebijakan-refund', [PageController::class, 'legal'])->defaults('page', 'kebijakan-refund')->name('pages.refund');
+Route::get('/kontak', [PageController::class, 'contact'])->name('pages.contact');
 
 // Checkout (RTD-043): wajib login + email terverifikasi; nominal dihitung server.
 Route::middleware(['auth', 'verified', 'noindex'])->group(function () {

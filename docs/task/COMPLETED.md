@@ -365,3 +365,20 @@ Verifikasi:
 - `php artisan test`: 156 test lulus (2 baru di `tests/Feature/BackupDatabaseTest.php`).
 - Lokal (MySQL): backup sukses; backup lama dihapus dan file lain tidak tersentuh; restore identik.
 - Staging: `app:backup` menghasilkan `db-*.sql.gz` (19 KB) dan `uploads-*.tar.gz` di `/home/rakitide/backups`; `schedule:list` menampilkan `0 19 * * *` UTC (02.00 WIB).
+
+## RTD-058: Halaman hukum, kontak, dan bagian kepercayaan di beranda
+
+- Owner/agent: Claude Code (2026-12-12)
+- Branch: `feat/RTD-058-legal-pages-and-trust`
+- Scope: halaman `/syarat-ketentuan`, `/kebijakan-privasi`, `/kebijakan-refund` (Markdown di `resources/markdown/`), `/kontak` (data dari `config/site.php`), bagian "Beli aplikasi dengan tenang" di beranda, footer berkolom, catatan persetujuan di bawah tombol beli, sitemap.
+- Non-goals: formulir kontak, checkbox persetujuan wajib di checkout, fitur hapus akun mandiri, gambar produk dan hero visual (berikutnya).
+
+Acceptance criteria:
+- [x] Tiga dokumen hukum dan halaman kontak bisa diakses publik, terindeks, ada canonical, masuk sitemap
+- [x] Kontak hanya menampilkan kanal yang diisi; tanpa kontak tampil pesan "sedang disiapkan"
+- [x] Isi dokumen sesuai perilaku sistem: data yang disimpan, cookie, Xendit, backup 14 hari, refund manual + lisensi dicabut, batas 7 hari
+- [ ] Review isi dokumen oleh pemilik produk (draf, bukan nasihat hukum) dan pengisian `SITE_*` di server
+
+Verifikasi:
+- `php artisan test`: 164 test lulus (6 baru di `tests/Feature/LegalPagesTest.php`); Pint lulus; `npm run build` sukses.
+- Browser lokal: beranda 1280px, `/kontak` dengan email + WhatsApp contoh, `/kebijakan-refund` di 390px; console tanpa error.
