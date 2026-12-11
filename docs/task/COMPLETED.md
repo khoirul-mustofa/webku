@@ -84,3 +84,26 @@ Verifikasi:
 Risiko / tindak lanjut:
 - Tabel tumbuh terus; perlu kebijakan retensi (`Planned`).
 - IP staf adalah data pribadi; batasi akses DB dan cantumkan di kebijakan privasi bila dibutuhkan.
+
+## RTD-039: Editor visual untuk isi artikel dan deskripsi produk
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-11)
+- Branch: `feat/RTD-039-markdown-editor`
+- Tanggal selesai: 2026-12-11
+- Scope: ADR 0003 (Accepted), komponen `MarkdownEditor.vue` (Tiptap v3, MIT) di form artikel dan produk, helper `App\Support\Markdown` (GFM), gaya konten untuk tabel/gambar/daftar centang/`h4`/`hr`, ikon toolbar.
+- Perbaikan ikutan: layout admin memicu hydration mismatch saat SSR aktif (Teleport command palette dirender di server). Teleport kini dipasang setelah mount.
+- Non-goals: upload gambar (RTD-035), pewarnaan sintaks di halaman publik, kolaborasi realtime.
+
+Acceptance criteria:
+- [x] Penulis bisa memformat teks tanpa mengetik simbol Markdown
+- [x] Isi tetap disimpan sebagai Markdown; render server tetap meng-escape HTML dan membuang link tidak aman
+- [x] Tabel, daftar centang, coret, blok kode, gambar, dan tautan tampil sama di editor dan halaman publik
+- [x] Ada jalan keluar ke Markdown mentah; tanpa JS/SSR tampil textarea
+
+Verifikasi:
+- `php artisan test`: 92 test lulus (2 test baru `MarkdownTest`); `vendor/bin/pint`: lulus; `npm run build`: sukses (chunk editor 230 kB gzip, hanya di form admin).
+- Browser dengan SSR aktif (1440px dan 390px): menulis paragraf tebal, subjudul, daftar centang, blok kode bash, tabel; tautan `javascript:` ditolak; Ctrl+K membuka panel tautan; simpan lalu halaman publik merender sama; Mode Markdown menampilkan Markdown yang benar; tanpa hydration mismatch dan tanpa scroll horizontal.
+
+Risiko / tindak lanjut:
+- Simpan pertama artikel lama lewat editor bisa menormalkan format Markdown (isi sama), terlihat di diff audit log.
+- Gambar via URL eksternal: pertimbangkan membatasi ke domain sendiri setelah RTD-035.

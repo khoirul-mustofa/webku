@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, useForm } from '@inertiajs/vue3';
 import StatusBadge from '@/Components/Admin/StatusBadge.vue';
+import MarkdownEditor from '@/Components/Admin/MarkdownEditor.vue';
 import FormField from '@/Components/FormField.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 
@@ -64,8 +65,8 @@ function destroy() {
                     <textarea id="excerpt" v-model="form.excerpt" rows="3" maxlength="500" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
                 </FormField>
 
-                <FormField id="body" label="Isi artikel (Markdown)" :error="form.errors.body" hint="Gunakan Markdown: ## Subjudul, **tebal**, `kode`, daftar dengan -. HTML mentah tidak dirender." required v-slot="{ describedby, invalid }">
-                    <textarea id="body" v-model="form.body" rows="20" required class="form-input font-mono text-[13px] leading-relaxed" :aria-invalid="invalid" :aria-describedby="describedby" />
+                <FormField id="body" label="Isi artikel" :error="form.errors.body" hint="Gunakan tombol di toolbar untuk format teks. HTML mentah tidak dirender." required v-slot="{ describedby, invalid }">
+                    <MarkdownEditor id="body" v-model="form.body" label="Isi artikel" :describedby="describedby" :invalid="invalid" />
                 </FormField>
             </div>
 

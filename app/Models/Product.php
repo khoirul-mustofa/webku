@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Markdown;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -40,10 +41,7 @@ class Product extends Model
 
     public function descriptionHtml(): string
     {
-        return Str::markdown($this->description, [
-            'html_input' => 'escape',
-            'allow_unsafe_links' => false,
-        ]);
+        return Markdown::toHtml($this->description);
     }
 
     public function seoTitle(): string
