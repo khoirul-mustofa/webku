@@ -428,3 +428,10 @@ Verifikasi:
 - Token diverifikasi dengan `firebase/php-jwt` dari vendor Web School (klaim `aud` dan `edition` terbaca).
 - Browser lokal 390 px (data contoh, dihapus setelahnya): kartu lisensi menampilkan domain aktif, lepas domain dengan konfirmasi, pesan sukses tampil.
 
+## RTD-067: Deploy tanpa akses GitHub dari server
+
+- Owner/agent: Claude Code (2026-12-12)
+- Branch: `fix/RTD-067-deploy-tanpa-github`
+- Masalah: deploy RTD-047 gagal karena server staging tidak bisa membuka koneksi HTTPS keluar ke GitHub (juga Google; API Xendit tetap terjangkau). Situs sempat 503 karena maintenance mode sudah menyala, lalu dipulihkan dengan `artisan up`.
+- Perbaikan: `scripts/deploy-staging.sh` mengirim `main` sebagai git bundle lewat SSH sebelum maintenance mode, lalu server `git fetch` dari bundle itu. Composer tidak butuh internet selama `composer.lock` tidak berubah; perubahan dependency PHP butuh akses Packagist (ditangani saat terjadi).
+
