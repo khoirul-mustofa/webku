@@ -136,8 +136,8 @@ class ProductMediaTest extends TestCase
                 ->component('Products/Show')
                 ->where('product.iconUrl', '/storage/'.$icon)
                 ->where('product.gallery', [
-                    ['url' => '/storage/'.$first, 'alt' => 'Layar kasir'],
-                    ['url' => '/storage/'.$second, 'alt' => 'Tampilan Rakit Kasir 2'],
+                    ['url' => '/storage/'.$first, 'thumbUrl' => '/storage/'.$first, 'alt' => 'Layar kasir'],
+                    ['url' => '/storage/'.$second, 'thumbUrl' => '/storage/'.$second, 'alt' => 'Tampilan Rakit Kasir 2'],
                 ]));
 
         $this->get(route('products.index'))

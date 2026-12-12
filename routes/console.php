@@ -13,3 +13,6 @@ Schedule::command('orders:reconcile')->everyTenMinutes()->withoutOverlapping();
 
 // Backup harian database + file upload (RTD-051).
 Schedule::command('app:backup')->dailyAt('02:00')->timezone(config('app.display_timezone'))->withoutOverlapping();
+
+// Hapus gambar upload yang tidak dipakai konten, setelah backup harian (RTD-061).
+Schedule::command('images:prune')->dailyAt('03:00')->timezone(config('app.display_timezone'))->withoutOverlapping();

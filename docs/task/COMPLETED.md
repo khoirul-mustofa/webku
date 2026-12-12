@@ -405,3 +405,13 @@ Verifikasi:
 Verifikasi:
 - `php artisan test`: 174 lulus (10 baru di `tests/Feature/ProductMediaTest.php`); Pint lulus; `npm run build` sukses.
 - Browser lokal (data contoh, dihapus setelahnya): admin menggeser urutan, mengunggah screenshot baru, mengisi alt, menyimpan; urutan tersimpan benar. Halaman produk 1280px dan 390px, lightbox (klik, panah, Esc, fokus kembali), beranda 1280px dan 390px tanpa overflow horizontal.
+
+## RTD-061: Thumbnail gambar dan pembersihan upload yang tidak dipakai
+
+- Owner/agent: Claude Code (2026-12-12)
+- Branch: `feat/RTD-061-image-thumbnails`
+- Scope: `ImageUploader` membuat thumbnail WebP 800 px di setiap upload; kartu artikel/produk, ikon, strip galeri, dan pratinjau admin memakai thumbnail; galeri utama memakai `srcset`; command `images:thumbnails` (backfill) dan `images:prune` (terjadwal 03.00 WIB, masa tenggang 2 hari, `--dry-run`).
+- Non-goals: CDN, format AVIF, beberapa ukuran thumbnail, cache header khusus.
+
+Verifikasi:
+- `php artisan test`: 177 lulus (3 baru di `tests/Feature/ImageMaintenanceTest.php`); Pint lulus; `npm run build` sukses.

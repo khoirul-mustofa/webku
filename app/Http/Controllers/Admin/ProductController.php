@@ -123,7 +123,7 @@ class ProductController extends Controller
                 // Alt mentah (boleh kosong) agar form tidak menyimpan alt bawaan sebagai isian.
                 'gallery' => array_map(fn (array $image): array => [
                     'path' => $image['path'],
-                    'url' => ImageUploader::url($image['path']),
+                    'url' => ImageUploader::thumbnailUrl($image['path']),
                     'alt' => $image['alt'] ?? '',
                 ], $product->gallery ?? []),
                 'description' => $product->description,
