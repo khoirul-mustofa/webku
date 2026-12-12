@@ -3,6 +3,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import StatusBadge from '@/Components/Admin/StatusBadge.vue';
 import CoverImageField from '@/Components/Admin/CoverImageField.vue';
 import MarkdownEditor from '@/Components/Admin/MarkdownEditor.vue';
+import Alert from '@/Components/Alert.vue';
 import FormField from '@/Components/FormField.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 
@@ -52,6 +53,11 @@ function destroy() {
                 <a v-if="article?.publicUrl" :href="article.publicUrl" target="_blank" rel="noopener" class="btn-secondary">Lihat di situs</a>
             </div>
         </template>
+
+        <Alert v-if="article?.sourceClient" tone="warning" class="mb-6">
+            Draf ini dibuat AI lewat MCP ({{ article.sourceClient }}). Periksa dengan checklist review di standar konten (docs/15) sebelum diterbitkan:
+            fakta dan langkah sudah dicek, tidak ada angka atau testimoni karangan, klaim produk sesuai deskripsi produk.
+        </Alert>
 
         <form class="grid gap-6 lg:grid-cols-3" novalidate @submit.prevent="submit">
             <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">

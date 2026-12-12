@@ -164,3 +164,19 @@ Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `a
 
 Prop lisensi di `/akun` dan `/akun/pesanan/{reference}` menyertakan `releases` (5 rilis terbaru produk: `version`, `releasedAt`, `fileSize`, `notesHtml`, `covered`, `downloadUrl` atau null). File di atas 200 MB ditambahkan dari server dengan `php artisan releases:add {slug} {versi} {path-zip} --notes= --date=`.
 
+
+## Server MCP konten (Implemented, RTD-072, ADR 0008)
+
+| Method | Path | Name | Akses | Keterangan |
+|---|---|---|---|---|
+| POST | `/mcp/konten` | `mcp.content` | header `Authorization: Bearer <token>` Sanctum ber-ability `content:draft` milik staf aktif (admin tanpa 2FA ditolak), throttle 60/menit per token | JSON-RPC MCP (`laravel/mcp`, transport HTTP). 401 tanpa token/token kedaluwarsa, 403 token bukan milik staf atau ability lain. GET/DELETE dibalas 405 |
+| GET | `/admin/akun/token-ai` | `admin.account.ai-tokens.index` | staf, `password.confirm` | Daftar token aktif milik sendiri, token baru ditampilkan sekali (flash), contoh konfigurasi klien |
+| POST | `/admin/akun/token-ai` | `admin.account.ai-tokens.store` | staf, `password.confirm`, throttle 10/menit | Body `name` (maks 50), `days` (30/60/90). Maks 5 token aktif per staf. Audit log `user.ai_token_created` |
+| DELETE | `/admin/akun/token-ai/{token}` | `admin.account.ai-tokens.destroy` | staf, `password.confirm` | Hanya token sendiri (lain: 404). Audit log `user.ai_token_revoked` |
+
+Isi server `App\Mcp\Servers\ContentServer`:
+- **Instruksi server:** alur kerja singkat + isi `docs/15-CONTENT-STANDARD.md` (dibaca saat runtime; satu sumber). Resource `rakitide://standar-konten` berisi dokumen yang sama; prompt `tulis_artikel` (argumen `topik`, `kategori`, `pembaca`).
+- **Tool baca:** `list_categories`, `search_articles` (`query`, `limit` maks 20; terbit dan draf), `get_article` (`article_id`; hanya artikel terbit atau draf MCP milik sendiri), `list_products` (produk aktif, termasuk deskripsi dan `currentPrice()`).
+- **Tool tulis:** `upload_image` (`image_base64`, maks 5 MB, diproses `ImageUploader`), `create_article_draft`, `update_article_draft` (`article_id` + kolom yang berubah). Keduanya lewat `App\Services\Content\McpArticleDrafts`: status selalu `draft`, `published_at` kosong, `author_id` = pemilik token, `source=mcp`; divalidasi aturan `ArticleRequest` + `App\Support\ContentStandard`; pelanggaran dikembalikan sebagai error tool. Update hanya untuk draf MCP milik sendiri yang belum terbit. Audit log `article.mcp_created` / `article.mcp_updated`.
+- Tidak ada tool untuk menerbitkan, menghapus, atau data selain artikel. Asal artikel (`source`) hanya terlihat di admin (`/admin/articles?source=mcp`, badge "AI"), tidak pernah di halaman publik.
+- Connector claude.ai web dan ChatGPT (OAuth/Passport) masih `Planned` (ADR 0008 tahap 2).

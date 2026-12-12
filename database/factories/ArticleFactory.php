@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -30,6 +31,16 @@ class ArticleFactory extends Factory
     public function draft(): static
     {
         return $this->state(['status' => Article::STATUS_DRAFT, 'published_at' => null]);
+    }
+
+    /** Draf yang dibuat AI lewat server MCP atas nama staf. */
+    public function fromMcp(User $author, string $client = 'Claude'): static
+    {
+        return $this->draft()->state([
+            'author_id' => $author->id,
+            'source' => Article::SOURCE_MCP,
+            'source_client' => $client,
+        ]);
     }
 
     public function scheduled(): static

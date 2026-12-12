@@ -31,6 +31,7 @@ export const navigationGroups = [
 export const accountItems = [
     { label: 'Keamanan (2FA)', href: '/admin/akun/keamanan', icon: 'shield', keywords: 'dua faktor autentikator' },
     { label: 'Ganti password', href: '/admin/akun/password', icon: 'key', keywords: 'kata sandi' },
+    { label: 'Token AI (MCP)', href: '/admin/akun/token-ai', icon: 'codeBracket', keywords: 'claude gemini chatgpt cursor mcp api token' },
 ];
 
 export const quickActions = [

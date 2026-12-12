@@ -1,6 +1,6 @@
 # 0008: Server MCP untuk draf artikel dari AI
 
-- Status: **Proposed** (menunggu persetujuan pemilik produk dan pemasangan dependency). Task RTD-072
+- Status: **Accepted** (pemilik produk, 2026-12-12, dengan koreksi: halaman publik tidak boleh menunjukkan bahwa artikel dibuat AI; `laravel/mcp` v1.4.0 dan `laravel/sanctum` v4.5.0 dipasang pemilik produk). Task RTD-072
 - Tanggal / owner: 2026-12-12 / Claude Code
 
 ## Context
@@ -18,7 +18,8 @@ Risikonya: konten AI massal yang tipis dapat dianggap spam oleh mesin pencari (*
 3. **Validasi:** tool tulis memakai aturan `ArticleRequest` yang sudah ada ditambah aturan bertanda **[cek otomatis]** di `docs/15` (panjang judul/ringkasan/meta description, kategori wajib, minimal 300 kata, tanpa H1, level heading berurutan, tanpa HTML mentah, alt text gambar, minimal satu tautan internal). Pelanggaran dikembalikan sebagai pesan error yang bisa diperbaiki AI. `status` selalu `draft`, `published_at` selalu kosong, apa pun isi permintaan.
 4. **Autentikasi tahap 1: token bearer Laravel Sanctum** (`laravel/sanctum`, MIT, paket resmi). Staf (admin/editor) membuat token sendiri di halaman `/admin/akun/token-ai`: nama token, masa berlaku (maks 90 hari), ability tunggal `content:draft`. Token ditampilkan sekali, bisa dicabut. Middleware memastikan pemilik token masih staf aktif. Cocok untuk Claude Code, Claude Desktop, Gemini CLI, Cursor, dan otomasi (n8n, skrip).
 5. **Autentikasi tahap 2 (opsional, keputusan terpisah):** OAuth 2.1 lewat Laravel Passport (`Mcp::oauthRoutes`) agar bisa ditambahkan sebagai connector di claude.ai web dan ChatGPT tanpa menempel token. Tidak dikerjakan di RTD-072.
-6. **Jejak:** kolom baru `articles.source` (`manual` | `mcp`, default `manual`) dan `articles.source_client` (nama token), terlihat dan bisa difilter di `/admin/articles`. Setiap tool tulis mencatat `AuditLog::record('article.mcp_created' | 'article.mcp_updated', ...)` atas nama pemilik token. Penerbitan tetap lewat panel admin dan mengikuti checklist review di `docs/15` bagian 5.
+6. **Jejak (hanya admin):** kolom baru `articles.source` (`manual` | `mcp`, default `manual`) dan `articles.source_client` (nama token), terlihat dan bisa difilter di `/admin/articles`. Setiap tool tulis mencatat `AuditLog::record('article.mcp_created' | 'article.mcp_updated', ...)` atas nama pemilik token. Penerbitan tetap lewat panel admin dan mengikuti checklist review di `docs/15` bagian 5.
+7. **Tanpa penanda AI di halaman publik** (koreksi pemilik produk): `source`/`source_client` tidak pernah masuk prop, HTML, meta, atau structured data halaman publik. Penulis yang tampil adalah staf pemilik token, yang juga bertanggung jawab atas review sebelum terbit. Diuji di `ContentServerTest`.
 
 ## Alternatives considered
 - **REST API + token saja:** sederhana dan cocok untuk otomasi, tetapi AI chat tidak tahu cara memakainya tanpa konfigurasi manual, dan standar konten tidak ikut terkirim. MCP memakai logika yang sama dan bisa ditambah endpoint REST nanti bila perlu.

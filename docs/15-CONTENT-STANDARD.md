@@ -1,6 +1,6 @@
 # 15: Standar Konten Artikel
 
-Standar ini berlaku untuk **semua** artikel RakitIde, baik ditulis staf maupun dibuat AI. Bila nanti ada AI yang terhubung lewat MCP (ADR 0008, RTD-072, `Planned`), dokumen ini juga dikirim ke AI sebagai instruksi server, dan aturan bertanda **[cek otomatis]** ditolak server bila dilanggar. Aturan lain diperiksa editor manusia saat review.
+Standar ini berlaku untuk **semua** artikel RakitIde, baik ditulis staf maupun dibuat AI. AI yang terhubung lewat server MCP (`/mcp/konten`, ADR 0008, RTD-072) menerima dokumen ini sebagai instruksi server, dan draf yang melanggar aturan bertanda **[cek otomatis]** ditolak server (`App\Support\ContentStandard`). Aturan lain diperiksa editor manusia saat review. File ini dibaca server saat runtime: perubahan di sini langsung berlaku untuk AI.
 
 Dasar: pedoman Google tentang konten yang membantu dan berfokus pada orang (*helpful, people-first content*) serta kebijakan spam untuk konten massal (*scaled content abuse*). Konten buatan AI boleh, asalkan berguna, akurat, dan ditinjau manusia sebelum terbit.
 
@@ -11,6 +11,7 @@ Dasar: pedoman Google tentang konten yang membantu dan berfokus pada orang (*hel
 3. **Akurat dan bisa dicek.** Langkah, perintah, nomor versi, harga, dan fitur harus benar saat ditulis. Jangan mengarang angka, statistik, kutipan, testimoni, atau nama orang/lembaga.
 4. **Jujur soal produk.** Klaim tentang produk RakitIde (fitur, edisi Lite/Pro, lisensi, refund, update) harus sama dengan deskripsi produk dan dokumen hukum di `resources/markdown/`. Jangan menjanjikan hal yang tidak ada.
 5. **Manusia yang menerbitkan.** Artikel dari AI selalu masuk sebagai **draf**. Editor membaca, mencoba langkahnya bila memungkinkan, lalu menerbitkan.
+6. **Tanpa penanda AI.** Jangan menulis bahwa artikel dibuat AI, dan jangan menyebut diri sebagai AI di isi artikel. Penulis yang tampil adalah staf yang mereview dan menerbitkan.
 
 ## 2. Topik yang tidak boleh
 

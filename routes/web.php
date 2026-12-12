@@ -102,4 +102,14 @@ Route::prefix('admin')
         Route::get('/akun/keamanan', [Admin\AccountController::class, 'security'])
             ->middleware('password.confirm')
             ->name('account.security');
+        // Token AI untuk server MCP konten (ADR 0008).
+        Route::middleware('password.confirm')->group(function () {
+            Route::get('/akun/token-ai', [Admin\AiTokenController::class, 'index'])->name('account.ai-tokens.index');
+            Route::post('/akun/token-ai', [Admin\AiTokenController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('account.ai-tokens.store');
+            Route::delete('/akun/token-ai/{token}', [Admin\AiTokenController::class, 'destroy'])
+                ->whereNumber('token')
+                ->name('account.ai-tokens.destroy');
+        });
     });
