@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import AppLogo from '@/Components/AppLogo.vue';
 import Icon from '@/Components/Icon.vue';
 import { accountItems, isActive, navigationGroups, visibleFor } from '@/Components/Admin/navigation.js';
 
@@ -65,7 +66,7 @@ onBeforeUnmount(() => {
     <div class="flex h-full flex-col bg-slate-950 text-slate-300">
         <div class="flex h-16 shrink-0 items-center gap-2.5" :class="collapsed ? 'justify-center px-3' : 'px-5'">
             <Link href="/admin" class="flex items-center gap-2.5 rounded-md font-semibold tracking-tight text-white">
-                <span aria-hidden="true" class="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white shadow-lg shadow-brand-600/30">R</span>
+                <AppLogo class="size-8" />
                 <span :class="collapsed ? 'sr-only' : ''">{{ page.props.appName }}</span>
             </Link>
             <span v-if="!collapsed" class="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-medium text-slate-300">Admin</span>
@@ -162,7 +163,7 @@ onBeforeUnmount(() => {
                     :aria-controls="menuId"
                     @click="menuOpen = !menuOpen"
                 >
-                    <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-brand-900 text-xs font-semibold text-white">
+                    <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">
                         {{ initials }}
                     </span>
                     <span v-if="!collapsed" class="min-w-0 flex-1">

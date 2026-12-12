@@ -382,3 +382,15 @@ Acceptance criteria:
 Verifikasi:
 - `php artisan test`: 164 test lulus (6 baru di `tests/Feature/LegalPagesTest.php`); Pint lulus; `npm run build` sukses.
 - Browser lokal: beranda 1280px, `/kontak` dengan email + WhatsApp contoh, `/kebijakan-refund` di 390px; console tanpa error.
+
+## RTD-059: Logo RakitIde dan warna brand dari logo
+
+- Owner/agent: Claude Code (2026-12-12)
+- Branch: `feat/RTD-059-brand-logo`
+- Scope: logo dari pemilik produk digambar ulang sebagai SVG (`public/logo.svg`, `Components/AppLogo.vue`) dan dipasang di header, footer, halaman auth, sidebar admin; favicon (SVG, ICO 16/32/48, apple-touch-icon 180), `og:image` default, `theme-color`; token `brand-*` diganti dari indigo ke oranye/navy logo dengan kontras AA.
+- Non-goals: gambar produk dan hero visual, web font, mode gelap.
+
+Verifikasi:
+- `php artisan test`: 164 lulus; `npm run build` sukses.
+- SVG dirender berdampingan dengan PNG asli: bentuk dan warna sama.
+- Browser lokal: beranda, `/produk`, `/login`, dashboard admin (editor demo); tombol `#CC4310` dengan teks putih 4,8:1, link `#B93D0C` 5,6:1.

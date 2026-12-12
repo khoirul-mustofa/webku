@@ -1,6 +1,7 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import AppLogo from '@/Components/AppLogo.vue';
 
 const page = usePage();
 const appName = computed(() => page.props.appName);
@@ -47,7 +48,7 @@ const footerNav = [
         <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
             <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
                 <Link href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight">
-                    <span aria-hidden="true" class="grid size-8 place-items-center rounded-lg bg-brand-600 text-sm text-white">R</span>
+                    <AppLogo class="size-8" />
                     {{ appName }}
                 </Link>
                 <nav aria-label="Navigasi utama">
@@ -91,7 +92,7 @@ const footerNav = [
             <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-5">
                 <div class="lg:col-span-2">
                     <Link href="/" class="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
-                        <span aria-hidden="true" class="grid size-7 place-items-center rounded-lg bg-brand-600 text-xs text-white">R</span>
+                        <AppLogo class="size-7" />
                         {{ appName }}
                     </Link>
                     <p class="mt-3 max-w-xs leading-relaxed text-slate-600">
