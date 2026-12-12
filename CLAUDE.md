@@ -41,7 +41,7 @@ Staging: `https://rakitide.my.id` (cPanel, SSR lewat Unix socket dijaga `scripts
 
 ## Dokumen Rujukan
 Baca yang relevan sebelum mengubah kode (nama file persis):
-- `docs/00-PROJECT-OVERVIEW.md` … `docs/14-ENVIRONMENT-VARIABLES.md`: overview, PRD, arsitektur (`02`), database (`03`), API (`04`), UI/UX (`05`), security (`06`), SEO (`07`), performa (`08`), alur Xendit (`09`), deployment (`10`), testing (`11`), roadmap (`12`), Definition of Done (`13`), env (`14`).
+- `docs/00-PROJECT-OVERVIEW.md` … `docs/15-CONTENT-STANDARD.md`: overview, PRD, arsitektur (`02`), database (`03`), API (`04`), UI/UX (`05`), security (`06`), SEO (`07`), performa (`08`), alur Xendit (`09`), deployment (`10`), testing (`11`), roadmap (`12`), Definition of Done (`13`), env (`14`), standar konten artikel untuk staf dan AI (`15`).
 - `docs/adr/`: Architecture Decision Records (`0001-short-title.md`, status Proposed/Accepted/Superseded/Rejected).
 - `docs/task/`: `BACKLOG.md`, `IN-PROGRESS.md`, `COMPLETED.md`, `BUGS.md` (alur di `docs/task/README.md`).
 - `.ai/`: `RULES.md`, `WORKFLOW.md`, `CODING-STANDARDS.md`, `SECURITY-RULES.md`, `SEO-RULES.md`, `TESTING-RULES.md`, `GIT-RULES.md`, `DESIGN-RULES.md`, `FIGCRAFT-WORKFLOW.md`, serta checklist di `.ai/skills/`.
