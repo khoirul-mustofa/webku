@@ -44,9 +44,11 @@ class OrderRefundedNotification extends Notification implements ShouldQueue
             ->line('**Produk:** '.$order->product_name)
             ->line('**Nominal:** '.$order->formattedAmount())
             ->line('Dana kembali lewat metode pembayaran yang Anda pakai. Lama prosesnya mengikuti bank atau e-wallet Anda.')
-            ->line($order->type === OrderType::Upgrade
-                ? 'Lisensi Anda kembali ke edisi Lite. Kunci yang sama tetap berlaku untuk fitur Lite.'
-                : 'Kunci lisensi untuk pesanan ini sudah dicabut dan tidak bisa dipakai lagi.')
+            ->line(match ($order->type) {
+                OrderType::Upgrade => 'Lisensi Anda kembali ke edisi Lite. Kunci yang sama tetap berlaku untuk fitur Lite.',
+                OrderType::Renewal => 'Masa update lisensi Anda kembali ke tanggal sebelum perpanjangan. Kunci lisensi tetap berlaku.',
+                OrderType::Purchase => 'Kunci lisensi untuk pesanan ini sudah dicabut dan tidak bisa dipakai lagi.',
+            })
             ->action('Lihat pesanan', route('account.orders.show', $order));
     }
 }

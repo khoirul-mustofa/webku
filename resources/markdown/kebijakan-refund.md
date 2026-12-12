@@ -22,6 +22,7 @@ Karena produk berupa lisensi digital yang langsung diterima setelah pembayaran, 
 - Lamanya dana sampai bergantung pada bank atau penyedia e-wallet. Umumnya 3 sampai 14 hari kerja.
 - Status pesanan di halaman Akun berubah menjadi **Dikembalikan** dan Anda menerima email pemberitahuan.
 - **Lisensi untuk pesanan tersebut dicabut** dan tidak bisa dipakai lagi.
+- Untuk pesanan upgrade ke Pro, lisensi tidak dicabut melainkan kembali ke edisi Lite. Untuk pesanan perpanjangan update, masa update kembali ke tanggal sebelum perpanjangan.
 
 ## 4. Pertanyaan
 

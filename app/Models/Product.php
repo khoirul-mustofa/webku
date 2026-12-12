@@ -29,13 +29,13 @@ class Product extends Model
     public const GALLERY_LIMIT = 8;
 
     protected $fillable = [
-        'name', 'slug', 'tagline', 'icon_image', 'gallery', 'description', 'price', 'sale_price', 'sale_ends_at', 'currency',
+        'name', 'slug', 'tagline', 'icon_image', 'gallery', 'description', 'price', 'sale_price', 'sale_ends_at', 'renewal_price', 'currency',
         'version', 'app_code', 'license_edition', 'activation_limit', 'meta_title', 'meta_description', 'status',
     ];
 
     protected function casts(): array
     {
-        return ['price' => 'integer', 'sale_price' => 'integer', 'sale_ends_at' => 'datetime', 'activation_limit' => 'integer', 'gallery' => 'array', 'license_edition' => LicenseEdition::class];
+        return ['price' => 'integer', 'sale_price' => 'integer', 'sale_ends_at' => 'datetime', 'renewal_price' => 'integer', 'activation_limit' => 'integer', 'gallery' => 'array', 'license_edition' => LicenseEdition::class];
     }
 
     public function iconUrl(): ?string

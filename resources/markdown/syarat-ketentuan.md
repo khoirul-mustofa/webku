@@ -19,6 +19,8 @@ Syarat & Ketentuan ini mengatur penggunaan situs {app} serta pembelian dan pengg
 - Setiap pembelian yang lunas menerbitkan satu kunci lisensi, yang tampil di halaman Akun dan dikirim ke email Anda.
 - Lisensi memberi Anda hak pakai yang tidak eksklusif dan tidak dapat dipindahtangankan atas aplikasi yang dibeli. Kepemilikan aplikasi, kode sumber, dan merek tetap pada kami.
 - Sekali bayar, versi yang Anda beli boleh dipakai seterusnya. Pembaruan (update) gratis diberikan selama 1 tahun sejak tanggal pembayaran.
+- Setelah masa update berakhir, aplikasi tetap boleh dipakai. Untuk mendapatkan versi baru dan dukungan, Anda bisa memperpanjang masa update 1 tahun dengan harga perpanjangan yang tercantum di halaman Akun, bila produk tersebut menyediakannya.
+- Pemegang lisensi edisi Lite bisa upgrade ke edisi Pro dengan membayar selisih harga keduanya saat itu. Kunci lisensi dan domain tetap sama.
 - Jumlah perangkat yang boleh memakai satu lisensi mengikuti batas aktivasi yang tercantum pada lisensi Anda.
 - Anda tidak diperbolehkan menjual kembali, menyewakan, membagikan kunci lisensi, mendistribusikan ulang aplikasi, atau membobol mekanisme lisensinya.
 - Kami dapat mencabut lisensi yang terbukti melanggar ketentuan ini, dan lisensi otomatis dicabut bila pembeliannya di-refund.

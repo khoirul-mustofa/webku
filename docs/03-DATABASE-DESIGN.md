@@ -28,7 +28,7 @@ Setiap migration harus direview, diuji pada database development/staging, dan me
 |---|---|---|
 | `categories` | `name`, `slug`, `description` | `slug` unique |
 | `articles` | `category_id` (nullable, FK `categories`, null on delete), `author_id` (nullable, FK `users`, null on delete), `title`, `slug`, `excerpt`, `body` (Markdown), `meta_title`, `meta_description`, `status` (`draft`/`published`), `published_at` | `slug` unique; index (`status`, `published_at`) |
-| `products` | `name`, `slug`, `tagline`, `icon_image`, `gallery` (JSON, RTD-060), `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `sale_price` + `sale_ends_at` (promo, RTD-068), `currency` (char 3, default `IDR`), `version`, `activation_limit` (RTD-044), `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
+| `products` | `name`, `slug`, `tagline`, `icon_image`, `gallery` (JSON, RTD-060), `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `sale_price` + `sale_ends_at` (promo, RTD-068), `renewal_price` (RTD-069), `currency` (char 3, default `IDR`), `version`, `activation_limit` (RTD-044), `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
 
 Artikel tampil publik hanya jika `status = published` dan `published_at <= now()`. Produk tampil hanya jika `status = active`. Tag, media, dan pricing/versi terpisah masih `Planned`.
 
@@ -97,10 +97,10 @@ Tabel `orders` (migration `2026_12_11_043057_create_orders_table`, tanpa `down()
 |---|---|---|
 | `id` | bigint PK | |
 | `reference` | string 40, unique | `RI-<ULID>`, dikirim ke Xendit sebagai `reference_id`; dipakai di URL `/akun/pesanan/{reference}` |
-| `type` | string 20, default `purchase` | `purchase` atau `upgrade` (`App\Enums\OrderType`, RTD-063) |
+| `type` | string 20, default `purchase` | `purchase`, `upgrade` (RTD-063), atau `renewal` (RTD-069) (`App\Enums\OrderType`) |
 | `user_id` | FK `users`, `restrictOnDelete` | Pembeli |
 | `product_id` | FK `products`, nullable, `nullOnDelete` | Produk boleh dihapus; snapshot tetap ada. Untuk upgrade: produk Pro tujuan |
-| `target_license_id` | FK `licenses`, nullable, `nullOnDelete` | Lisensi yang di-upgrade (RTD-063); null untuk pembelian |
+| `target_license_id` | FK `licenses`, nullable, `nullOnDelete` | Lisensi yang di-upgrade (RTD-063) atau diperpanjang (RTD-069); null untuk pembelian |
 | `license_changes` | json nullable | Nilai lisensi `before`/`after` upgrade (edisi, produk, versi, `updates_until`), dipakai refund untuk mengembalikan; null bila upgrade belum/tidak diterapkan |
 | `product_name`, `product_version` | string 150 / 30 nullable | Snapshot saat checkout |
 | `amount`, `currency` | unsigned bigint / char 3 | Dari `products` saat checkout, tidak pernah dari request |
@@ -139,6 +139,14 @@ Tabel `licenses` (migration `2026_12_11_080614_create_licenses_table`, tanpa `do
 | `created_at`, `updated_at` | timestamp | Index `(user_id, status)` |
 
 Tidak ada kolom mass-assignable; lisensi hanya dibuat oleh `App\Services\Licenses\LicenseIssuer`, di dalam transaksi yang sama dengan perubahan order menjadi `paid`.
+
+## Perubahan RTD-069 (Implemented)
+
+Migration `2026_12_12_072607_add_license_renewals` (tanpa `down()`):
+
+- `products.renewal_price` (unsigned bigint, nullable): harga perpanjangan masa update 1 tahun; null berarti perpanjangan tidak dijual.
+- `licenses.renewal_reminded_for` (timestamp nullable): nilai `updates_until` saat email pengingat perpanjangan dikirim, agar pengingat terkirim sekali per masa update.
+- Order perpanjangan memakai `orders.type = renewal`, `target_license_id`, dan `license_changes` (`updates_until` sebelum/sesudah).
 
 ## Perubahan RTD-063 (Implemented, ADR 0006 bagian 2)
 

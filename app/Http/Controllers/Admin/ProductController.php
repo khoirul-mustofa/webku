@@ -132,6 +132,7 @@ class ProductController extends Controller
                 'description' => $product->description,
                 'price' => $product->price,
                 'sale_price' => $product->sale_price,
+                'renewal_price' => $product->renewal_price,
                 'sale_ends_at' => $product->sale_ends_at?->timezone(config('app.display_timezone'))->format('Y-m-d\\TH:i'),
                 'version' => $product->version,
                 'activation_limit' => $product->activation_limit,

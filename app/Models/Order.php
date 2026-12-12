@@ -69,7 +69,7 @@ class Order extends Model
         return $this->hasOne(License::class);
     }
 
-    /** Lisensi yang diubah oleh order upgrade (RTD-063). */
+    /** Lisensi yang diubah oleh order upgrade (RTD-063) atau perpanjangan (RTD-069). */
     public function targetLicense(): BelongsTo
     {
         return $this->belongsTo(License::class, 'target_license_id');
@@ -78,7 +78,7 @@ class Order extends Model
     /** Lisensi yang berkaitan dengan order ini, apa pun tipenya. */
     public function relatedLicense(): ?License
     {
-        return $this->type === OrderType::Upgrade ? $this->targetLicense : $this->license;
+        return $this->type === OrderType::Purchase ? $this->license : $this->targetLicense;
     }
 
     public function formattedAmount(): string

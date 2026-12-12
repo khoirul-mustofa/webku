@@ -204,7 +204,7 @@ class LicenseUpgradeTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())
             ->get('/admin/orders/'.$order->reference)
-            ->assertInertia(fn (Assert $page) => $page->where('order.upgradeNotApplied', true)->where('order.isUpgrade', true));
+            ->assertInertia(fn (Assert $page) => $page->where('order.licenseChangeNotApplied', true)->where('order.type', 'upgrade'));
     }
 
     public function test_refunding_an_upgrade_returns_the_license_to_lite_without_revoking_it(): void

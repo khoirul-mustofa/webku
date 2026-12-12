@@ -4,6 +4,7 @@ use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\CheckoutController;
 use App\Http\Controllers\Account\LicenseActivationController;
 use App\Http\Controllers\Account\LicenseDownloadController;
+use App\Http\Controllers\Account\LicenseRenewalController;
 use App\Http\Controllers\Account\LicenseUpgradeController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Admin;
@@ -65,6 +66,9 @@ Route::prefix('akun')
         Route::post('/lisensi/{license}/upgrade', [LicenseUpgradeController::class, 'store'])
             ->middleware(['verified', 'throttle:10,1'])
             ->name('licenses.upgrade');
+        Route::post('/lisensi/{license}/perpanjang', [LicenseRenewalController::class, 'store'])
+            ->middleware(['verified', 'throttle:10,1'])
+            ->name('licenses.renew');
     });
 
 // Panel admin: hanya staf (admin/editor). Otorisasi per resource lewat Policy.

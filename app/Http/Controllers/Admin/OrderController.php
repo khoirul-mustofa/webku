@@ -80,9 +80,9 @@ class OrderController extends Controller
                 'email' => $order->user->email,
                 'productName' => $order->product_name,
                 'typeLabel' => $order->type->label(),
-                'isUpgrade' => $order->type === OrderType::Upgrade,
-                // Upgrade lunas tanpa perubahan lisensi (mis. lisensi sudah Pro/dicabut) perlu refund manual.
-                'upgradeNotApplied' => $order->type === OrderType::Upgrade && $order->status === OrderStatus::Paid && $order->license_changes === null,
+                'type' => $order->type->value,
+                // Upgrade/perpanjangan lunas tanpa perubahan lisensi (mis. lisensi dicabut) perlu refund manual.
+                'licenseChangeNotApplied' => $order->type !== OrderType::Purchase && $order->status === OrderStatus::Paid && $order->license_changes === null,
                 'productVersion' => $order->product_version,
                 'amount' => $order->formattedAmount(),
                 'status' => $order->status->value,

@@ -25,7 +25,7 @@ Situs uji `https://rakitide.my.id` di shared hosting cPanel + CloudLinux (LiteSp
 | SSR | Aktif (RTD-050). `node bootstrap/ssr/ssr.js` mendengarkan di Unix socket `storage/framework/ssr.sock` (izin 600), bukan port TCP, karena port `127.0.0.1` di hosting bersama bisa diakses akun lain. `.env`: `INERTIA_SSR_ENABLED=true`, `INERTIA_SSR_SOCKET=/home/rakitide/rakitide-app/storage/framework/ssr.sock`, `INERTIA_SSR_URL=http://localhost`. Proses dijaga `scripts/ssr-supervise.sh` (cron tiap menit, start ulang bila `/health` gagal; log `storage/logs/ssr.log`). Bundel SSR mandiri (`ssr.noExternal`), jadi server tidak butuh `node_modules`. Panel admin tidak di-SSR |
 | Database | MySQL `rakitide_app` / user `rakitide_app` (dibuat lewat cPanel UAPI, password acak hanya di `.env` server) |
 | Email | SMTP hosting, akun `noreply@rakitide.my.id`, `MAIL_HOST=rakitide.my.id` port 465 (`smtps`). Resolver server belum mengenal `mail.rakitide.my.id` saat setup; sertifikat berlaku untuk `rakitide.my.id` |
-| Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit, `app:backup` setiap 02.00 WIB, dan `images:prune` setiap 03.00 WIB), `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen), dan `scripts/ssr-supervise.sh` |
+| Cron | Setiap menit: `schedule:run` (menjalankan `orders:reconcile` tiap 10 menit, `app:backup` setiap 02.00 WIB, `images:prune` setiap 03.00 WIB, dan `licenses:remind-renewal` setiap 09.00 WIB), `queue:work --stop-when-empty --max-time=55` (tanpa worker permanen), dan `scripts/ssr-supervise.sh` |
 | Upload | `php artisan storage:link` sudah dijalankan |
 | Ubah crontab | Tulis ke file lalu `crontab file` dan cek `crontab -l`. Pipe `crontab -l \| ... \| crontab -` pernah mengosongkan crontab di server ini |
 

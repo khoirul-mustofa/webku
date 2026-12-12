@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Notifications\OrderRefundedNotification;
 use App\Services\Licenses\LicenseIssuer;
+use App\Services\Licenses\LicenseRenewer;
 use App\Services\Licenses\LicenseUpgrader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -38,6 +39,7 @@ class OrderPaymentService
         private XenditClient $xendit,
         private LicenseIssuer $licenses,
         private LicenseUpgrader $upgrader,
+        private LicenseRenewer $renewer,
     ) {}
 
     /**
@@ -90,7 +92,31 @@ class OrderPaymentService
     public function checkoutUpgrade(User $customer, License $license): ?Order
     {
         $quote = $this->upgrader->quote($license);
-        if ($quote === null || $license->user_id !== $customer->id) {
+
+        return $quote === null ? null : $this->checkoutForLicense($customer, $license, OrderType::Upgrade, $quote, 'Upgrade ke '.$quote['product']->name);
+    }
+
+    /**
+     * Order perpanjangan masa update 1 tahun (RTD-069), nominal `renewal_price` produk
+     * dari LicenseRenewer; null bila lisensi tidak bisa diperpanjang.
+     *
+     * @throws PaymentGatewayException
+     */
+    public function checkoutRenewal(User $customer, License $license): ?Order
+    {
+        $quote = $this->renewer->quote($license);
+
+        return $quote === null ? null : $this->checkoutForLicense($customer, $license, OrderType::Renewal, $quote, 'Perpanjangan update '.$quote['product']->name);
+    }
+
+    /**
+     * @param  array{product: Product, amount: int}  $quote
+     *
+     * @throws PaymentGatewayException
+     */
+    private function checkoutForLicense(User $customer, License $license, OrderType $type, array $quote, string $name): ?Order
+    {
+        if ($license->user_id !== $customer->id) {
             return null;
         }
 
@@ -98,7 +124,7 @@ class OrderPaymentService
 
         $existing = Order::query()
             ->whereBelongsTo($customer)
-            ->where('type', OrderType::Upgrade)
+            ->where('type', $type)
             ->where('target_license_id', $license->id)
             ->where('status', OrderStatus::Pending)
             ->where('amount', $quote['amount'])
@@ -114,11 +140,11 @@ class OrderPaymentService
         $order = new Order;
         $order->forceFill([
             'reference' => Order::newReference(),
-            'type' => OrderType::Upgrade,
+            'type' => $type,
             'user_id' => $customer->id,
             'product_id' => $product->id,
             'target_license_id' => $license->id,
-            'product_name' => 'Upgrade ke '.$product->name,
+            'product_name' => $name,
             'product_version' => $product->version,
             'amount' => $quote['amount'],
             'currency' => $product->currency,
@@ -193,13 +219,17 @@ class OrderPaymentService
                 'refund_reason' => $reason,
             ])->save();
             $changes = AuditLog::diff($locked);
-            // Refund upgrade mengembalikan lisensi ke Lite; refund pembelian mencabut lisensi.
-            if ($locked->type === OrderType::Upgrade) {
-                if ($this->upgrader->revert($locked)) {
-                    $changes['license'] = ['from' => 'Pro', 'to' => 'Lite'];
-                }
-            } elseif ($this->licenses->revokeFor($locked)) {
-                $changes['license'] = ['from' => 'aktif', 'to' => 'dicabut'];
+            // Refund upgrade mengembalikan lisensi ke Lite, refund perpanjangan mengembalikan
+            // masa update; refund pembelian mencabut lisensi.
+            $licenseChange = match ($locked->type) {
+                OrderType::Upgrade => $this->upgrader->revert($locked) ? ['from' => 'Pro', 'to' => 'Lite'] : null,
+                OrderType::Renewal => $this->renewer->revert($locked)
+                    ? ['from' => 'update s.d. '.$locked->license_changes['after']['updates_until'], 'to' => 'update s.d. '.$locked->license_changes['before']['updates_until']]
+                    : null,
+                OrderType::Purchase => $this->licenses->revokeFor($locked) ? ['from' => 'aktif', 'to' => 'dicabut'] : null,
+            };
+            if ($licenseChange !== null) {
+                $changes['license'] = $licenseChange;
             }
 
             AuditLog::record('order.refunded', $locked, $changes, $admin);
@@ -283,11 +313,11 @@ class OrderPaymentService
             'payment_id' => is_string($session['payment_id'] ?? null) ? $session['payment_id'] : null,
         ])->save();
         // Satu transaksi dengan status lunas: tidak ada order lunas tanpa lisensi/upgrade.
-        if ($order->type === OrderType::Upgrade) {
-            $this->upgrader->apply($order);
-        } else {
-            $this->licenses->issueFor($order);
-        }
+        match ($order->type) {
+            OrderType::Upgrade => $this->upgrader->apply($order),
+            OrderType::Renewal => $this->renewer->apply($order),
+            OrderType::Purchase => $this->licenses->issueFor($order),
+        };
         $paid = true;
 
         return self::RESULT_PROCESSED;

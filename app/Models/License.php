@@ -37,6 +37,7 @@ class License extends Model
             'edition' => LicenseEdition::class,
             'status' => LicenseStatus::class,
             'updates_until' => 'datetime',
+            'renewal_reminded_for' => 'datetime',
             'revoked_at' => 'datetime',
         ];
     }
