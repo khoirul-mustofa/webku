@@ -97,6 +97,11 @@ class License extends Model
         return $this->activations()->whereNull('released_at');
     }
 
+    public function downloads(): HasMany
+    {
+        return $this->hasMany(LicenseDownload::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === LicenseStatus::Active;

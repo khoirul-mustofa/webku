@@ -150,3 +150,15 @@ Prefix `/admin`, name `admin.*`, middleware `auth` + `can:access-admin` (role `a
 | GET | `/admin/audit-log` | `admin.audit-logs.index` | admin (gate `view-audit-log`) | Hanya baca. `?type=article\|category\|product\|user`, `?user=` (id staf); 30 per halaman, terbaru dulu (RTD-034) |
 | GET | `/admin/akun/password` | `admin.account.password` | admin, editor | Form ganti password (submit ke `PUT /user/password`) |
 | GET | `/admin/akun/keamanan` | `admin.account.security` | admin, editor | Pengaturan 2FA; di belakang `password.confirm`. Prop `setup` (QR SVG base64 + kunci) hanya saat menunggu konfirmasi; `recoveryCodes` hanya tepat setelah konfirmasi/buat ulang |
+
+## Rilis dan unduhan (Implemented, RTD-064, ADR 0006)
+
+| Method | Path | Name | Akses | Keterangan |
+|---|---|---|---|---|
+| GET | `/admin/products/{product}/releases` | `admin.products.releases.index` | admin (policy `update` produk) | Daftar rilis + form unggah (`Admin/Products/Releases`) |
+| POST | `/admin/products/{product}/releases` | `admin.products.releases.store` | admin, throttle 10/menit | Multipart: `version` (wajib, maks 30, `[0-9A-Za-z.+-]`, unik per produk), `released_at` (tanggal, zona `app.display_timezone`), `notes` (Markdown, maks 20.000), `file` (ZIP, maks 200 MB; batas `upload_max_filesize` PHP juga berlaku). Audit log `release.created` |
+| DELETE | `/admin/products/{product}/releases/{release}` | `admin.products.releases.destroy` | admin | Menghapus baris dan file asli. Audit log `release.deleted` |
+| GET | `/akun/lisensi/{license}/unduh/{release}` | `account.licenses.download` | pemilik lisensi, email terverifikasi, throttle 10/menit | ZIP ber-watermark (`__RAKITIDE_LICENSE__` diganti `RKI-<licenses.public_id>`), nama `<slug produk>-<versi>.zip`. 404 bila lisensi milik orang lain; 403 bila lisensi dicabut, rilis milik produk lain, atau dirilis setelah `updates_until`. Setiap unduhan dicatat di `license_downloads` |
+
+Prop lisensi di `/akun` dan `/akun/pesanan/{reference}` menyertakan `releases` (5 rilis terbaru produk: `version`, `releasedAt`, `fileSize`, `notesHtml`, `covered`, `downloadUrl` atau null). File di atas 200 MB ditambahkan dari server dengan `php artisan releases:add {slug} {versi} {path-zip} --notes= --date=`.
+

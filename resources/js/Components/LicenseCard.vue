@@ -96,6 +96,27 @@ function release(activation) {
             <p class="mt-2 text-xs text-slate-500">Uji coba di <code>localhost</code> atau domain <code>.test</code> tidak memakai kuota.</p>
         </div>
 
+        <div v-if="license.releases?.length" class="mt-4 border-t border-slate-100 pt-4">
+            <p class="text-sm font-medium text-slate-900">Unduh aplikasi</p>
+            <ul class="mt-2 divide-y divide-slate-100 rounded-lg ring-1 ring-inset ring-slate-200">
+                <li v-for="release in license.releases" :key="release.id" class="px-3 py-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-0 text-sm">
+                            <p class="font-medium text-slate-900">Versi {{ release.version }}</p>
+                            <p class="text-xs text-slate-500">{{ release.releasedAt }} · {{ release.fileSize }}</p>
+                        </div>
+                        <a v-if="release.downloadUrl" :href="release.downloadUrl" class="btn-secondary text-xs">Unduh ZIP</a>
+                        <span v-else-if="!release.covered" class="text-xs text-amber-700">Di luar masa update</span>
+                    </div>
+                    <details v-if="release.notesHtml" class="mt-1 text-xs text-slate-600">
+                        <summary class="cursor-pointer text-brand-700 hover:text-brand-900">Catatan rilis</summary>
+                        <div class="content-body mt-2 text-sm" v-html="release.notesHtml" />
+                    </details>
+                </li>
+            </ul>
+            <p class="mt-2 text-xs text-slate-500">File berisi penanda lisensi Anda. Jangan bagikan file ini ke pihak lain.</p>
+        </div>
+
         <Link v-if="showOrderLink && license.orderUrl" :href="license.orderUrl" class="mt-4 inline-block text-sm font-medium text-brand-700 hover:text-brand-900">Lihat pesanan</Link>
     </article>
 </template>

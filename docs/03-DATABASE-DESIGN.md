@@ -160,3 +160,24 @@ Tabel `license_activations`:
 | `created_at`, `updated_at` | timestamp | Index `(license_id, released_at)`, `(license_id, domain)` |
 
 Keunikan domain aktif per lisensi dijaga di kode (`LicenseActivationService`, row lock pada lisensi), bukan unique index, karena baris yang dilepas tetap disimpan. Domain uji coba (`localhost`, `127.0.0.1`, `::1`, `*.localhost`, `*.test`) tidak dicatat.
+
+## Perubahan RTD-064 (Implemented, ADR 0006 bagian 6)
+
+Migration `2026_12_12_063044_create_product_releases_and_license_downloads` (tanpa `down()`):
+
+Tabel `product_releases`:
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | bigint PK | |
+| `product_id` | FK `products`, `cascadeOnDelete` | |
+| `version` | string 30 | Unique bersama `product_id` |
+| `notes` | text nullable | Markdown, dirender `Markdown::toHtml()` |
+| `released_at` | timestamp | Rilis bisa diunduh lisensi yang `updates_until`-nya tidak lebih awal dari tanggal ini |
+| `file_path` | string 255 | ZIP asli di disk `local` (`storage/app/private/releases/<product_id>/<uuid>.zip`), tidak pernah disajikan langsung |
+| `file_name`, `file_size`, `checksum` | string 150 / unsigned bigint / char 64 | Nama asli, ukuran byte, SHA-256 |
+| `watermark_entries` | JSON nullable | Entri ZIP yang memuat `__RAKITIDE_LICENSE__`, dipindai saat unggah (entri sampai 2 MB) |
+| `created_at`, `updated_at` | timestamp | Index `(product_id, released_at)` |
+
+Tabel `license_downloads` (tanpa `updated_at`): `license_id` (FK, cascade), `product_release_id` (FK, cascade), `ip_address`, `user_agent` (255), `created_at`; index `(license_id, created_at)`.
+

@@ -447,3 +447,14 @@ Verifikasi:
 - `npm run build` sukses.
 - End-to-end ke server RakitIde lokal (data uji dihapus setelahnya): aktivasi Web School Lite berhasil, status `lite`, domain kedua ditolak karena kuota 1 domain.
 
+## RTD-064: Rilis produk dan unduhan ber-watermark
+
+- Owner/agent: Claude Code (2026-12-12), ADR 0006 bagian 6
+- Branch: `feat/RTD-064-product-downloads`
+- Scope: tabel `product_releases` dan `license_downloads`; halaman admin rilis per produk (unggah ZIP 200 MB, hapus, jumlah unduhan, jumlah file ber-watermark); `php artisan releases:add` untuk file besar; unduhan dari `/akun` hanya untuk lisensi aktif dan rilis dalam masa update; penanda `__RAKITIDE_LICENSE__` diganti `RKI-<public_id>` pada salinan sementara; log unduhan; audit log unggah/hapus rilis.
+- Non-goals: penanda watermark di kode Web School dan skrip build paket (menyusul di repo `web-school`), backup otomatis ZIP rilis, CDN.
+
+Verifikasi:
+- `php artisan test`: 202 lulus (7 baru di `tests/Feature/ProductReleaseTest.php`); Pint lulus; `npm run build` sukses.
+- Browser lokal (data contoh, dihapus setelahnya): halaman admin rilis 1280 px; kartu lisensi `/akun` 390 px dengan daftar unduhan dan catatan rilis; unduhan ZIP 200 dengan nama `web-school-pro-3.0.0.zip`.
+

@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\License;
 use App\Models\LicenseActivation;
 use App\Models\Order;
+use App\Models\ProductRelease;
 use App\Support\Seo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Number;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,7 +22,7 @@ class AccountController extends Controller
     public function dashboard(Request $request): Response
     {
         $orders = $request->user()->orders()->with('product:id,slug,status')->latest('id')->limit(20)->get();
-        $licenses = $request->user()->licenses()->with(['order:id,reference', 'activeActivations'])->latest('id')->limit(50)->get();
+        $licenses = $request->user()->licenses()->with(['order:id,reference', 'activeActivations', ...self::releaseRelations()])->latest('id')->limit(50)->get();
 
         return Inertia::render('Account/Dashboard', [
             'licenses' => $licenses->map(fn (License $license) => self::presentLicense($license)),
@@ -68,11 +70,38 @@ class AccountController extends Controller
                     'releaseUrl' => route('account.licenses.activations.release', [$license, $activation]),
                 ])
                 : null,
+            // Rilis terbaru produk; yang dirilis setelah masa update berakhir tampil terkunci (RTD-064).
+            'releases' => $license->relationLoaded('product') && $license->product?->relationLoaded('releases')
+                ? $license->product->releases->map(fn (ProductRelease $release): array => [
+                    'id' => $release->id,
+                    'version' => $release->version,
+                    'releasedAt' => $release->released_at->timezone($timezone)->translatedFormat('d M Y'),
+                    'fileSize' => Number::fileSize($release->file_size, precision: 1),
+                    'notesHtml' => $release->notesHtml(),
+                    'covered' => $release->isCoveredBy($license),
+                    'downloadUrl' => $license->isActive() && $release->isCoveredBy($license)
+                        ? route('account.licenses.download', [$license, $release])
+                        : null,
+                ])->values()
+                : [],
             'updatesUntil' => $license->updates_until->timezone($timezone)->translatedFormat('d M Y'),
             'hasUpdates' => $license->hasUpdateEntitlement(),
             'status' => $license->status->value,
             'statusLabel' => $license->status->label(),
             'orderUrl' => $license->relationLoaded('order') ? route('account.orders.show', $license->order) : null,
+        ];
+    }
+
+    /**
+     * Relasi untuk daftar rilis di kartu lisensi: 5 rilis terbaru per produk.
+     *
+     * @return array<string, \Closure>
+     */
+    public static function releaseRelations(): array
+    {
+        return [
+            'product' => fn ($query) => $query->select('id'),
+            'product.releases' => fn ($query) => $query->latest('released_at')->latest('id')->limit(5),
         ];
     }
 }

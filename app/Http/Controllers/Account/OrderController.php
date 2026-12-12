@@ -34,7 +34,7 @@ class OrderController extends Controller
             }
         }
 
-        $order->load('license.activeActivations');
+        $order->load(['license.activeActivations', ...collect(AccountController::releaseRelations())->mapWithKeys(fn ($callback, $relation) => ['license.'.$relation => $callback])->all()]);
 
         return Inertia::render('Account/Orders/Show', [
             'order' => self::present($order),
