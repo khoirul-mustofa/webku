@@ -69,6 +69,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('key:'.sha1(Str::upper(trim((string) $request->input('license_key'))))),
         ]);
 
+        // Server MCP konten (ADR 0008): per token, agar AI yang berulang tidak membanjiri database.
+        RateLimiter::for('mcp', fn (Request $request): array => [
+            Limit::perMinute(60)->by('mcp:'.($request->user()?->currentAccessToken()?->getKey() ?? $request->ip())),
+        ]);
+
         Gate::define('view-audit-log', fn (User $user): bool => $user->isAdmin());
 
         // Alias pendek untuk kolom polymorphic (mis. `audit_logs.subject_type`), bukan nama class.

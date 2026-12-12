@@ -203,3 +203,8 @@ Tabel `product_releases`:
 
 Tabel `license_downloads` (tanpa `updated_at`): `license_id` (FK, cascade), `product_release_id` (FK, cascade), `ip_address`, `user_agent` (255), `created_at`; index `(license_id, created_at)`.
 
+
+## Perubahan RTD-072 (Implemented, ADR 0008)
+
+- `articles.source` string 20, default `manual` (`manual` | `mcp`), dan `articles.source_client` string 100 nullable (nama token Sanctum yang membuat draf). Hanya dipakai admin; tidak dikirim ke halaman publik.
+- Tabel `personal_access_tokens` (migration bawaan Sanctum): `tokenable` (morph, alias `user`), `name`, `token` (SHA-256, unique), `abilities` (selalu `["content:draft"]`), `last_used_at`, `expires_at` (index; maks 90 hari), timestamps.

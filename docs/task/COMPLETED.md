@@ -2,6 +2,18 @@
 
 Tambahkan task hanya setelah Definition of Done terpenuhi dan verifikasi benar-benar dilakukan.
 
+## RTD-072: Server MCP untuk draf artikel dari AI + standar konten
+
+- Owner/agent: Claude Code (2026-12-12), ADR 0008 `Accepted` dengan koreksi pemilik produk: halaman publik tidak boleh menunjukkan artikel dibuat AI
+- Branch: `feat/RTD-072-mcp-ai-drafts`
+- Scope: `laravel/mcp` v1.4.0 + `laravel/sanctum` v4.5.0 (dipasang pemilik produk); `POST /mcp/konten` (`ContentServer`: 7 tool, resource standar konten, prompt `tulis_artikel`, instruksi dari `docs/15`); `McpArticleDrafts` (selalu draf, atas nama pemilik token, audit log); `ContentStandard` (aturan [cek otomatis]); token AI di `/admin/akun/token-ai` (ability `content:draft`, 30/60/90 hari, maks 5, `password.confirm`, audit log); kolom `articles.source`/`source_client` + filter/badge di admin saja; guard sesi Sanctum dimatikan.
+- Non-goals: OAuth/Passport untuk claude.ai web dan ChatGPT (RTD-073), tombol "Tulis dengan AI" di editor, penerbitan oleh AI.
+
+Verifikasi:
+- `php artisan test --compact`: 240 passed (1685 assertions), termasuk `tests/Feature/Mcp/ContentStandardTest.php` (4), `tests/Feature/Mcp/ContentServerTest.php` (8: auth 401/403 lewat HTTP, instruksi server, draf paksa, validasi standar, batas update, akses draf orang lain, upload gambar, halaman publik tanpa jejak AI), `tests/Feature/Admin/AiTokenTest.php` (6).
+- `vendor/bin/pint --dirty`, `npm run build` (client + SSR) berhasil; `php artisan migrate` lokal berhasil; route MCP tetap terdaftar setelah `route:cache` (401 tanpa token).
+- Belum diuji: koneksi klien MCP sungguhan (Claude Code/Desktop, Gemini CLI) ke staging.
+
 ## RTD-071: Skrip instalasi Web School di VPS + artikel panduan
 
 - Owner/agent: Claude Code (diminta pemilik produk, 2026-12-12)

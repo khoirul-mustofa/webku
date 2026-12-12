@@ -35,6 +35,12 @@ function applyFilters() {
                 <option value="scheduled">Terjadwal</option>
                 <option value="draft">Draft</option>
             </select>
+            <label for="source" class="sr-only">Asal</label>
+            <select id="source" v-model="search.source" class="form-input sm:max-w-44" @change="applyFilters">
+                <option value="">Semua asal</option>
+                <option value="manual">Ditulis di admin</option>
+                <option value="mcp">Draf dari AI (MCP)</option>
+            </select>
             <button type="submit" class="btn-secondary">Cari</button>
         </form>
 
@@ -53,7 +59,10 @@ function applyFilters() {
                     <tr v-for="article in articles.data" :key="article.id">
                         <td class="max-w-xs px-4 py-3">
                             <Link :href="article.editUrl" class="font-medium text-slate-900 hover:text-brand-700">{{ article.title }}</Link>
-                            <p class="text-xs text-slate-500">Diubah {{ article.updatedAt }}</p>
+                            <p class="text-xs text-slate-500">
+                                Diubah {{ article.updatedAt }}
+                                <span v-if="article.sourceClient" class="ml-1 rounded-full bg-violet-100 px-2 py-0.5 font-medium text-violet-800">AI: {{ article.sourceClient }}</span>
+                            </p>
                         </td>
                         <td class="px-4 py-3 text-slate-600">{{ article.category ?? '-' }}</td>
                         <td class="px-4 py-3"><StatusBadge :status="article.state" /></td>
@@ -70,8 +79,8 @@ function applyFilters() {
         <EmptyState
             v-else
             class="mt-6 bg-white"
-            :title="filters.q || filters.status ? 'Tidak ada artikel yang cocok' : 'Belum ada artikel'"
-            :message="filters.q || filters.status ? 'Coba ubah kata kunci atau filter status.' : 'Mulai dengan menulis artikel pertama.'"
+            :title="filters.q || filters.status || filters.source ? 'Tidak ada artikel yang cocok' : 'Belum ada artikel'"
+            :message="filters.q || filters.status || filters.source ? 'Coba ubah kata kunci atau filter status.' : 'Mulai dengan menulis artikel pertama.'"
         />
 
         <AdminPagination class="mt-6" :paginator="articles" />

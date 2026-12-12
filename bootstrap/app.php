@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdminHasTwoFactor;
+use App\Http\Middleware\EnsureMcpContentToken;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\NoIndex;
 use App\Support\Seo;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'noindex' => NoIndex::class,
             'admin.2fa' => EnsureAdminHasTwoFactor::class,
+            'mcp.content' => EnsureMcpContentToken::class,
         ]);
 
         // Tamu yang membuka halaman admin diarahkan ke halaman login Fortify.
@@ -39,7 +41,8 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // API dipanggil server aplikasi pembeli yang tidak selalu mengirim `Accept: application/json`.
-        $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*') || $request->expectsJson());
+        // Klien MCP (ADR 0008) juga selalu dijawab JSON, termasuk 401 tanpa redirect ke login.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*', 'mcp/*') || $request->expectsJson());
 
         // Throttle login/2FA tampil sebagai error di form, bukan halaman 429 mentah.
         $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
@@ -71,7 +74,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $handled = $status === 404 || $status === 403
                 || (! config('app.debug') && in_array($status, [500, 503], true));
 
-            if (! $handled || $request->expectsJson() || $request->is('api/*')) {
+            if (! $handled || $request->expectsJson() || $request->is('api/*', 'mcp/*')) {
                 return $response;
             }
 

@@ -28,6 +28,7 @@ class ArticleController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(['draft', 'published', 'scheduled'])],
+            'source' => ['nullable', Rule::in([Article::SOURCE_MANUAL, Article::SOURCE_MCP])],
         ]);
 
         $articles = Article::query()
@@ -40,6 +41,7 @@ class ArticleController extends Controller
                     'scheduled' => $query->scheduled(),
                 };
             })
+            ->when($filters['source'] ?? null, fn ($query, string $source) => $query->where('source', $source))
             ->latest('updated_at')
             ->paginate(self::PER_PAGE)
             ->withQueryString()
@@ -48,6 +50,8 @@ class ArticleController extends Controller
                 'title' => $article->title,
                 'category' => $article->category?->name,
                 'state' => $article->publicationState(),
+                // Asal artikel hanya untuk admin (ADR 0008); tidak pernah dikirim ke halaman publik.
+                'sourceClient' => $article->source === Article::SOURCE_MCP ? ($article->source_client ?? 'MCP') : null,
                 'publishedAt' => $article->published_at?->timezone(config('app.display_timezone'))->translatedFormat('d M Y H:i'),
                 'updatedAt' => $article->updated_at->timezone(config('app.display_timezone'))->translatedFormat('d M Y H:i'),
                 'editUrl' => route('admin.articles.edit', $article),
@@ -56,7 +60,7 @@ class ArticleController extends Controller
 
         return Inertia::render('Admin/Articles/Index', [
             'articles' => $articles,
-            'filters' => ['q' => $filters['q'] ?? '', 'status' => $filters['status'] ?? ''],
+            'filters' => ['q' => $filters['q'] ?? '', 'status' => $filters['status'] ?? '', 'source' => $filters['source'] ?? ''],
             'seo' => Seo::make(title: 'Artikel | Admin', noindex: true),
         ]);
     }
@@ -134,6 +138,7 @@ class ArticleController extends Controller
                 // Format input datetime-local, dalam zona waktu tampilan.
                 'published_at' => $article->published_at?->timezone(config('app.display_timezone'))->format('Y-m-d\TH:i'),
                 'state' => $article->publicationState(),
+                'sourceClient' => $article->source === Article::SOURCE_MCP ? ($article->source_client ?? 'MCP') : null,
                 'publicUrl' => $article->publicationState() === 'published' ? route('articles.show', $article->slug) : null,
                 'updateUrl' => route('admin.articles.update', $article),
                 'destroyUrl' => route('admin.articles.destroy', $article),

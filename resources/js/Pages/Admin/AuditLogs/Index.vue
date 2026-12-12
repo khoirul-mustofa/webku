@@ -23,6 +23,8 @@ const actions = {
     'article.created': ['membuat artikel', 'created'],
     'article.updated': ['mengubah artikel', 'updated'],
     'article.deleted': ['menghapus artikel', 'deleted'],
+    'article.mcp_created': ['membuat draf artikel lewat AI (MCP)', 'created'],
+    'article.mcp_updated': ['mengubah draf artikel lewat AI (MCP)', 'updated'],
     'category.created': ['membuat kategori', 'created'],
     'category.updated': ['mengubah kategori', 'updated'],
     'category.deleted': ['menghapus kategori', 'deleted'],
@@ -40,6 +42,8 @@ const actions = {
     'user.two_factor_enabled': ['mengaktifkan 2FA', 'security'],
     'user.two_factor_disabled': ['menonaktifkan 2FA', 'security'],
     'user.recovery_codes_regenerated': ['membuat ulang kode pemulihan 2FA', 'security'],
+    'user.ai_token_created': ['membuat token AI (MCP)', 'security'],
+    'user.ai_token_revoked': ['mencabut token AI (MCP)', 'security'],
 };
 
 /** Tindakan atas akun sendiri: subjek tidak perlu ditulis ulang. */
@@ -49,6 +53,8 @@ const selfActions = new Set([
     'user.two_factor_enabled',
     'user.two_factor_disabled',
     'user.recovery_codes_regenerated',
+    'user.ai_token_created',
+    'user.ai_token_revoked',
 ]);
 
 const dots = {

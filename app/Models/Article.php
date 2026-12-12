@@ -23,6 +23,11 @@ class Article extends Model
 
     public const STATUS_PUBLISHED = 'published';
 
+    /** Asal artikel (ADR 0008). Hanya untuk admin; jangan dikirim ke halaman publik. */
+    public const SOURCE_MANUAL = 'manual';
+
+    public const SOURCE_MCP = 'mcp';
+
     protected $fillable = [
         'category_id', 'author_id', 'title', 'slug', 'excerpt', 'cover_image', 'body',
         'meta_title', 'meta_description', 'status', 'published_at',
