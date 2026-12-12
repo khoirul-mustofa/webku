@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -37,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()->homeUrl());
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // API dipanggil server aplikasi pembeli yang tidak selalu mengirim `Accept: application/json`.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('api/*') || $request->expectsJson());
+
         // Throttle login/2FA tampil sebagai error di form, bukan halaman 429 mentah.
         $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
             $fields = match ($request->route()?->getName()) {
@@ -44,6 +48,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 'two-factor.login.store' => ['code', 'recovery_code'],
                 default => null,
             };
+
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => sprintf('Terlalu banyak permintaan ke server lisensi. Coba lagi dalam %d detik.', (int) ($e->getHeaders()['Retry-After'] ?? 60)),
+                ], 429, $e->getHeaders());
+            }
 
             if ($fields === null || $request->expectsJson()) {
                 return null;
@@ -61,7 +71,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $handled = $status === 404 || $status === 403
                 || (! config('app.debug') && in_array($status, [500, 503], true));
 
-            if (! $handled || $request->expectsJson()) {
+            if (! $handled || $request->expectsJson() || $request->is('api/*')) {
                 return $response;
             }
 

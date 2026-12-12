@@ -135,4 +135,28 @@ Tabel `licenses` (migration `2026_12_11_080614_create_licenses_table`, tanpa `do
 | `revoked_at` | timestamp nullable | Diisi saat order di-refund (RTD-045, `LicenseIssuer::revokeFor()`) |
 | `created_at`, `updated_at` | timestamp | Index `(user_id, status)` |
 
-Tidak ada kolom mass-assignable; lisensi hanya dibuat oleh `App\Services\Licenses\LicenseIssuer`, di dalam transaksi yang sama dengan perubahan order menjadi `paid`. Tabel aktivasi perangkat belum ada (`Planned`, RTD-047).
+Tidak ada kolom mass-assignable; lisensi hanya dibuat oleh `App\Services\Licenses\LicenseIssuer`, di dalam transaksi yang sama dengan perubahan order menjadi `paid`.
+
+## Perubahan RTD-047 (Implemented, ADR 0006)
+
+Migration `2026_12_12_044310_add_license_editions_and_activations` (tanpa `down()`):
+
+- `products.app_code` (string 50, nullable): kode aplikasi yang memakai server lisensi (mis. `web-school`); null untuk produk biasa. `products.license_edition` (string 10, nullable): `lite`/`pro` (`App\Enums\LicenseEdition`), wajib bila `app_code` terisi.
+- `licenses.public_id` (string 26, unique, ULID huruf kecil): ID publik untuk klaim `sub` token (dan watermark unduhan nanti); kunci lisensi tidak pernah keluar lewat token. Baris lama diisi saat migration.
+- `licenses.app_code`, `licenses.edition`: disalin dari produk saat lisensi terbit.
+
+Tabel `license_activations`:
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | bigint PK | |
+| `license_id` | FK `licenses`, `cascadeOnDelete` | |
+| `domain` | string 255 | Domain yang dihitung untuk kuota: huruf kecil, tanpa skema, port, path, dan `www.` (`LicenseDomain::normalize()`) |
+| `reported_domain` | string 255 | Domain persis seperti dikirim aplikasi terakhir kali (klaim `aud`) |
+| `app_url`, `app_version`, `last_ip` | string nullable | Info dari pemanggilan terakhir |
+| `activated_at`, `last_checked_at` | timestamp | |
+| `released_at` | timestamp nullable | Diisi saat domain dilepas; baris disimpan sebagai riwayat dan tidak lagi memakai kuota |
+| `released_by` | FK `users` nullable, `nullOnDelete` | Pembeli (dibatasi sekali per 30 hari) atau admin |
+| `created_at`, `updated_at` | timestamp | Index `(license_id, released_at)`, `(license_id, domain)` |
+
+Keunikan domain aktif per lisensi dijaga di kode (`LicenseActivationService`, row lock pada lisensi), bukan unique index, karena baris yang dilepas tetap disimpan. Domain uji coba (`localhost`, `127.0.0.1`, `::1`, `*.localhost`, `*.test`) tidak dicatat.

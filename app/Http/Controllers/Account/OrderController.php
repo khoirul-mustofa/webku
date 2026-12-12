@@ -34,7 +34,7 @@ class OrderController extends Controller
             }
         }
 
-        $order->load('license');
+        $order->load('license.activeActivations');
 
         return Inertia::render('Account/Orders/Show', [
             'order' => self::present($order),

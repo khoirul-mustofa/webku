@@ -415,3 +415,16 @@ Verifikasi:
 
 Verifikasi:
 - `php artisan test`: 177 lulus (3 baru di `tests/Feature/ImageMaintenanceTest.php`); Pint lulus; `npm run build` sukses.
+
+## RTD-047: Server lisensi aplikasi (edisi, aktivasi domain, token)
+
+- Owner/agent: Claude Code (2026-12-12), ADR 0006 (Accepted)
+- Branch: `feat/RTD-047-license-server`
+- Scope: `app_code` + edisi `lite`/`pro` di produk dan lisensi; `POST /api/license/activate` dan `GET /api/license/public-key`; token JWT RS256 30 hari tanpa dependency baru; 1 domain per lisensi (normalisasi `www`, domain uji coba gratis); rate limit per IP dan per kunci; daftar domain dan tombol lepas domain di `/akun` (sekali per 30 hari) dan `/admin/licenses` (tanpa batas, audit log); command `license:generate-key`; cek private key di `app:preflight`.
+- Non-goals: upgrade Lite ke Pro (RTD-063), unduhan rilis (RTD-064), klien Web School 3.0.0 (RTD-065), web demo dan EULA (RTD-066).
+
+Verifikasi:
+- `php artisan test`: 195 lulus (11 di `LicenseActivationApiTest`, 4 di `LicenseActivationManagementTest`, tambahan di `LicenseTest`, `ProductManagementTest`, `PreflightTest`); Pint lulus; `npm run build` sukses.
+- Token diverifikasi dengan `firebase/php-jwt` dari vendor Web School (klaim `aud` dan `edition` terbaca).
+- Browser lokal 390 px (data contoh, dihapus setelahnya): kartu lisensi menampilkan domain aktif, lepas domain dengan konfirmasi, pesan sukses tampil.
+

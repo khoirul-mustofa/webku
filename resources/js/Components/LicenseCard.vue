@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { onBeforeUnmount, ref } from 'vue';
 import LicenseStatusBadge from '@/Components/LicenseStatusBadge.vue';
 
@@ -23,13 +23,33 @@ async function copyKey() {
 }
 
 onBeforeUnmount(() => clearTimeout(resetTimer));
+
+const releasing = ref(null);
+const releaseError = ref('');
+
+function release(activation) {
+    if (!confirm(`Lepas domain ${activation.domain}? Website di domain ini akan kehilangan lisensinya saat pengecekan berikutnya. Pelepasan hanya bisa dilakukan sekali dalam 30 hari.`)) {
+        return;
+    }
+
+    releaseError.value = '';
+    router.post(activation.releaseUrl, {}, {
+        preserveScroll: true,
+        onStart: () => (releasing.value = activation.id),
+        onFinish: () => (releasing.value = null),
+        onError: (errors) => (releaseError.value = errors.activation ?? 'Domain gagal dilepas. Coba lagi.'),
+    });
+}
 </script>
 
 <template>
     <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
-                <h3 class="truncate font-semibold text-slate-900">{{ license.productName }}</h3>
+                <h3 class="truncate font-semibold text-slate-900">
+                    {{ license.productName }}
+                    <span v-if="license.edition && !license.productName.includes(license.edition)" class="ml-1 rounded bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700">{{ license.edition }}</span>
+                </h3>
                 <p v-if="license.productVersion" class="text-xs text-slate-500">Versi {{ license.productVersion }}</p>
             </div>
             <LicenseStatusBadge :status="license.status" :label="license.statusLabel" />
@@ -52,9 +72,29 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
             </div>
             <div>
                 <dt class="text-slate-500">Batas aktivasi</dt>
-                <dd class="text-slate-900">{{ license.activationLimit ? `${license.activationLimit} perangkat` : 'Tanpa batas' }}</dd>
+                <dd class="text-slate-900">{{ license.activationLimit ? `${license.activationLimit} ${license.activations ? 'domain' : 'perangkat'}` : 'Tanpa batas' }}</dd>
             </div>
         </dl>
+
+        <div v-if="license.activations" class="mt-4 border-t border-slate-100 pt-4">
+            <p class="text-sm font-medium text-slate-900">Domain aktif</p>
+            <ul v-if="license.activations.length" class="mt-2 divide-y divide-slate-100 rounded-lg ring-1 ring-inset ring-slate-200">
+                <li v-for="activation in license.activations" :key="activation.id" class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                    <div class="min-w-0 text-sm">
+                        <p class="break-all font-medium text-slate-900">{{ activation.domain }}</p>
+                        <p class="text-xs text-slate-500">
+                            Aktif sejak {{ activation.activatedAt }} · cek terakhir {{ activation.lastCheckedAt }}<template v-if="activation.appVersion"> · versi {{ activation.appVersion }}</template>
+                        </p>
+                    </div>
+                    <button type="button" class="btn-secondary text-xs" :disabled="releasing === activation.id" @click="release(activation)">
+                        {{ releasing === activation.id ? 'Melepas…' : 'Lepas domain' }}
+                    </button>
+                </li>
+            </ul>
+            <p v-else class="mt-1 text-sm text-slate-500">Belum dipakai. Masukkan kunci di menu pengaturan lisensi aplikasi untuk mengaktifkannya.</p>
+            <p v-if="releaseError" role="alert" class="mt-2 text-sm text-red-600">{{ releaseError }}</p>
+            <p class="mt-2 text-xs text-slate-500">Uji coba di <code>localhost</code> atau domain <code>.test</code> tidak memakai kuota.</p>
+        </div>
 
         <Link v-if="showOrderLink && license.orderUrl" :href="license.orderUrl" class="mt-4 inline-block text-sm font-medium text-brand-700 hover:text-brand-900">Lihat pesanan</Link>
     </article>

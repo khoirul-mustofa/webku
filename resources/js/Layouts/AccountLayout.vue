@@ -1,6 +1,7 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import Alert from '@/Components/Alert.vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 
 defineProps({ title: { type: String, required: true } });
@@ -40,6 +41,7 @@ const nav = computed(() => [
                 </nav>
 
                 <div class="min-w-0">
+                    <Alert v-if="page.props.flash.success" class="mb-6">{{ page.props.flash.success }}</Alert>
                     <slot />
                 </div>
             </div>

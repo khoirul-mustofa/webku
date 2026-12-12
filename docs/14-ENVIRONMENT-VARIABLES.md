@@ -27,5 +27,7 @@ Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan m
 | `XENDIT_WEBHOOK_TOKEN` | Verification token webhook dari dashboard Xendit (Settings → Webhooks), dicocokkan dengan header `x-callback-token` | Ya untuk checkout | Rahasia. Kosong: semua webhook ditolak 401 |
 | `XENDIT_BASE_URL` | Base URL API Xendit | Opsional | Default `https://api.xendit.co` (test/live dibedakan oleh key) |
 | `XENDIT_SESSION_TTL_MINUTES` | Masa berlaku sesi pembayaran | Opsional | Default `1440` (24 jam) |
+| `LICENSE_SIGNING_KEY_PATH` | Path private key RSA penanda tangan token lisensi (RTD-047, `config/licensing.php`) | Wajib untuk menjual aplikasi berlisensi | Default `storage/app/private/license/signing-key.pem`. Buat dengan `php artisan license:generate-key`. Rahasia, di luar git dan document root; **cadangkan offline**, bila hilang instalasi pembeli tidak bisa menerima token baru |
+| `LICENSE_SIGNING_KEY_ID` | Header `kid` token lisensi | Opsional | Default `rakitide-1`; ganti saat kunci dirotasi |
 
 Tambahkan variabel lain hanya setelah benar-benar digunakan. Catat nama, fungsi, required/optional, environment scope, dan prosedur rotasi, bukan nilainya.

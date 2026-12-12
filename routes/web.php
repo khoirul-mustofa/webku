@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\CheckoutController;
+use App\Http\Controllers\Account\LicenseActivationController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Public\ArticleController;
@@ -53,6 +54,9 @@ Route::prefix('akun')
         Route::get('/', [AccountController::class, 'dashboard'])->middleware('verified')->name('dashboard');
         Route::get('/profil', [AccountController::class, 'profile'])->name('profile');
         Route::get('/pesanan/{order}', [OrderController::class, 'show'])->middleware('verified')->name('orders.show');
+        Route::post('/lisensi/{license}/aktivasi/{activation}/lepas', [LicenseActivationController::class, 'release'])
+            ->middleware(['verified', 'throttle:10,1'])
+            ->name('licenses.activations.release');
     });
 
 // Panel admin: hanya staf (admin/editor). Otorisasi per resource lewat Policy.
@@ -73,6 +77,9 @@ Route::prefix('admin')
             ->middleware('throttle:10,1')
             ->name('orders.refund');
         Route::get('/licenses', [Admin\LicenseController::class, 'index'])->name('licenses.index');
+        Route::post('/licenses/{license}/activations/{activation}/release', [Admin\LicenseController::class, 'releaseActivation'])
+            ->middleware('throttle:30,1')
+            ->name('licenses.activations.release');
         Route::get('/audit-log', Admin\AuditLogController::class)->name('audit-logs.index');
         Route::get('/akun/password', [Admin\AccountController::class, 'password'])->name('account.password');
         Route::get('/akun/keamanan', [Admin\AccountController::class, 'security'])

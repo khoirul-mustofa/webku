@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\LicenseEdition;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -122,6 +123,28 @@ class ProductManagementTest extends TestCase
         $this->actingAs($admin)
             ->put('/admin/products/'.$product->id, $this->validPayload(['slug' => $product->slug, 'activation_limit' => 0]))
             ->assertSessionHasErrors('activation_limit');
+    }
+
+    public function test_app_code_requires_an_edition_and_edition_is_dropped_without_app_code(): void
+    {
+        $product = Product::factory()->create();
+        $admin = User::factory()->admin()->create();
+        $payload = fn (array $overrides): array => $this->validPayload(['slug' => $product->slug, ...$overrides]);
+
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $payload(['app_code' => 'web-school', 'license_edition' => '']))
+            ->assertSessionHasErrors('license_edition');
+
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $payload(['app_code' => 'web-school', 'license_edition' => 'lite']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(LicenseEdition::Lite, $product->fresh()->license_edition);
+
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $payload(['app_code' => '', 'license_edition' => 'pro']))
+            ->assertSessionHasNoErrors();
+        $this->assertNull($product->fresh()->app_code);
+        $this->assertNull($product->fresh()->license_edition);
     }
 
     public function test_admin_can_delete_product(): void

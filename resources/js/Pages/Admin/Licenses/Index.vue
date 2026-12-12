@@ -14,6 +14,12 @@ const props = defineProps({
 
 const search = reactive({ ...props.filters });
 
+function release(activation) {
+    if (confirm(`Lepas domain ${activation.domain}? Website di domain ini kehilangan lisensinya saat pengecekan berikutnya.`)) {
+        router.post(activation.releaseUrl, {}, { preserveScroll: true });
+    }
+}
+
 function applyFilters() {
     const query = Object.fromEntries(Object.entries(search).filter(([, value]) => value));
     router.get('/admin/licenses', query, { preserveState: true, replace: true });
@@ -57,13 +63,22 @@ function applyFilters() {
                         </td>
                         <td class="px-4 py-3 text-slate-700">
                             {{ license.product }}
+                            <span v-if="license.edition" class="ml-1 rounded bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700">{{ license.edition }}</span>
                             <span v-if="license.productVersion" class="block text-xs text-slate-500">Versi {{ license.productVersion }}</span>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 text-slate-600">
                             {{ license.updatesUntil }}
                             <span v-if="license.status === 'active' && !license.hasUpdates" class="block text-xs text-amber-700">Berakhir</span>
                         </td>
-                        <td class="whitespace-nowrap px-4 py-3 tabular-nums text-slate-600">{{ license.activationLimit ?? 'Tanpa batas' }}</td>
+                        <td class="px-4 py-3 text-slate-600">
+                            <span class="tabular-nums">{{ license.activations.length }} / {{ license.activationLimit ?? '∞' }}</span>
+                            <ul v-if="license.activations.length" class="mt-1 space-y-1">
+                                <li v-for="activation in license.activations" :key="activation.id" class="flex items-center gap-2 text-xs">
+                                    <span class="break-all text-slate-700" :title="`Cek terakhir ${activation.lastCheckedAt}`">{{ activation.domain }}</span>
+                                    <button type="button" class="shrink-0 font-medium text-red-700 hover:text-red-900" @click="release(activation)">Lepas</button>
+                                </li>
+                            </ul>
+                        </td>
                         <td class="px-4 py-3">
                             <LicenseStatusBadge :status="license.status" :label="license.statusLabel" />
                             <span class="mt-1 block whitespace-nowrap text-xs text-slate-500">Terbit {{ license.issuedAt }}</span>

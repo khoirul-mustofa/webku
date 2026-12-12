@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LicenseEdition;
 use App\Models\Concerns\HasSlugRedirects;
 use App\Support\ImageUploader;
 use App\Support\Markdown;
@@ -28,12 +29,12 @@ class Product extends Model
 
     protected $fillable = [
         'name', 'slug', 'tagline', 'icon_image', 'gallery', 'description', 'price', 'currency',
-        'version', 'activation_limit', 'meta_title', 'meta_description', 'status',
+        'version', 'app_code', 'license_edition', 'activation_limit', 'meta_title', 'meta_description', 'status',
     ];
 
     protected function casts(): array
     {
-        return ['price' => 'integer', 'activation_limit' => 'integer', 'gallery' => 'array'];
+        return ['price' => 'integer', 'activation_limit' => 'integer', 'gallery' => 'array', 'license_edition' => LicenseEdition::class];
     }
 
     public function iconUrl(): ?string

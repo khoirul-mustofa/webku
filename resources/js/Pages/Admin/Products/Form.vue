@@ -12,6 +12,7 @@ const props = defineProps({
     product: { type: Object, default: null },
     storeUrl: { type: String, required: true },
     galleryLimit: { type: Number, required: true },
+    editions: { type: Array, required: true },
 });
 
 const form = useForm({
@@ -24,6 +25,8 @@ const form = useForm({
     price: props.product?.price ?? '',
     version: props.product?.version ?? '',
     activation_limit: props.product?.activation_limit ?? '',
+    app_code: props.product?.app_code ?? '',
+    license_edition: props.product?.license_edition ?? '',
     meta_title: props.product?.meta_title ?? '',
     meta_description: props.product?.meta_description ?? '',
     status: props.product?.status ?? 'draft',
@@ -40,6 +43,8 @@ const pricePreview = computed(() => {
 form.transform((data) => ({
     ...data,
     icon_image: data.icon_image || null,
+    app_code: data.app_code || null,
+    license_edition: data.app_code ? data.license_edition || null : null,
     gallery: data.gallery.map(({ path, alt }) => ({ path, alt })),
 }));
 
@@ -128,6 +133,18 @@ function destroy() {
                     <FormField id="activation_limit" label="Batas aktivasi" :error="form.errors.activation_limit" hint="Jumlah perangkat/domain per lisensi. Kosongkan bila tanpa batas. Hanya berlaku untuk lisensi yang terbit setelah diubah." v-slot="{ describedby, invalid }">
                         <input id="activation_limit" v-model="form.activation_limit" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="Tanpa batas" class="form-input tabular-nums" :aria-invalid="invalid" :aria-describedby="describedby" />
                     </FormField>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <FormField id="app_code" label="Kode aplikasi" :error="form.errors.app_code" hint="Isi bila aplikasi memakai server lisensi RakitIde, mis. web-school. Kosongkan untuk produk biasa." v-slot="{ describedby, invalid }">
+                            <input id="app_code" v-model="form.app_code" type="text" maxlength="50" placeholder="web-school" class="form-input font-mono" :aria-invalid="invalid" :aria-describedby="describedby" />
+                        </FormField>
+                        <FormField id="license_edition" label="Edisi lisensi" :error="form.errors.license_edition" hint="Dikirim ke aplikasi di dalam token aktivasi." v-slot="{ describedby, invalid }">
+                            <select id="license_edition" v-model="form.license_edition" class="form-input" :disabled="!form.app_code" :aria-invalid="invalid" :aria-describedby="describedby">
+                                <option value="">Pilih edisi</option>
+                                <option v-for="edition in editions" :key="edition.value" :value="edition.value">{{ edition.label }}</option>
+                            </select>
+                        </FormField>
+                    </div>
                 </div>
 
                 <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5">

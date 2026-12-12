@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\LicenseStatus;
 use App\Http\Controllers\Controller;
 use App\Models\License;
+use App\Models\LicenseActivation;
+use App\Services\Licenses\LicenseActivationService;
 use App\Support\Seo;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -14,8 +17,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Daftar lisensi (baca saja) untuk admin. Kunci ditampilkan tersamar; pencarian kunci
- * harus persis agar admin bisa menelusuri kunci yang dikirim pembeli.
+ * Daftar lisensi untuk admin. Kunci ditampilkan tersamar; pencarian kunci harus persis
+ * agar admin bisa menelusuri kunci yang dikirim pembeli. Admin bisa melepas domain
+ * aktivasi tanpa batas waktu (RTD-047).
  */
 class LicenseController extends Controller
 {
@@ -30,7 +34,7 @@ class LicenseController extends Controller
         $timezone = config('app.display_timezone');
 
         $licenses = License::query()
-            ->with(['user:id,name,email', 'order:id,reference'])
+            ->with(['user:id,name,email', 'order:id,reference', 'activeActivations'])
             ->when($filters['q'] ?? null, fn ($query, string $q) => $query->where(fn ($inner) => $inner
                 ->where('key', Str::upper(trim($q)))
                 ->orWhereHas('order', fn ($order) => $order->where('reference', 'like', '%'.$q.'%'))
@@ -44,6 +48,13 @@ class LicenseController extends Controller
                 'maskedKey' => $license->maskedKey(),
                 'product' => $license->product_name,
                 'productVersion' => $license->product_version,
+                'edition' => $license->edition?->label(),
+                'activations' => $license->activeActivations->sortBy('activated_at')->values()->map(fn (LicenseActivation $activation): array => [
+                    'id' => $activation->id,
+                    'domain' => $activation->reported_domain,
+                    'lastCheckedAt' => $activation->last_checked_at->timezone($timezone)->translatedFormat('d M Y H:i'),
+                    'releaseUrl' => route('admin.licenses.activations.release', [$license, $activation]),
+                ]),
                 'customer' => $license->user->name,
                 'email' => $license->user->email,
                 'orderReference' => $license->order->reference,
@@ -61,5 +72,15 @@ class LicenseController extends Controller
             'statuses' => collect(LicenseStatus::cases())->map(fn (LicenseStatus $s) => ['value' => $s->value, 'label' => $s->label()]),
             'seo' => Seo::make(title: 'Lisensi | Admin', noindex: true),
         ]);
+    }
+
+    public function releaseActivation(License $license, LicenseActivation $activation, LicenseActivationService $activations, Request $request): RedirectResponse
+    {
+        Gate::authorize('manage-licenses');
+        abort_unless($activation->license_id === $license->id, 404);
+
+        $activations->release($activation, $request->user());
+
+        return back()->with('success', 'Domain '.$activation->reported_domain.' dilepas dari lisensi.');
     }
 }
