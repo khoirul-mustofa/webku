@@ -41,7 +41,7 @@ async function addFiles(files) {
         uploading.value++;
         try {
             const result = await uploadImage(file);
-            images.value = [...images.value, { path: result.path, url: result.url, alt: '' }];
+            images.value = [...images.value, { path: result.path, url: result.thumbUrl ?? result.url, alt: '' }];
         } catch (error) {
             uploadErrors.value.push(`${file.name}: ${error.message}`);
         } finally {

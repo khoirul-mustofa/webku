@@ -48,7 +48,13 @@ function onDialogClick(event) {
     <section :aria-label="`Screenshot ${productName}`">
         <div class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
             <button type="button" class="block w-full cursor-zoom-in" :aria-label="`Perbesar: ${active.alt}`" @click="openViewer">
-                <img :src="active.url" :alt="active.alt" class="aspect-[16/10] w-full object-contain" />
+                <img
+                    :src="active.url"
+                    :srcset="`${active.thumbUrl} 800w, ${active.url} 2000w`"
+                    sizes="(min-width: 1024px) 720px, 100vw"
+                    :alt="active.alt"
+                    class="aspect-[16/10] w-full object-contain"
+                />
             </button>
             <template v-if="many">
                 <button
@@ -83,7 +89,7 @@ function onDialogClick(event) {
                     :aria-current="index === current ? 'true' : undefined"
                     @click="show(index)"
                 >
-                    <img :src="image.url" alt="" loading="lazy" class="aspect-[16/10] w-24 bg-slate-100 object-cover sm:w-28" />
+                    <img :src="image.thumbUrl" alt="" loading="lazy" class="aspect-[16/10] w-24 bg-slate-100 object-cover sm:w-28" />
                 </button>
             </li>
         </ul>

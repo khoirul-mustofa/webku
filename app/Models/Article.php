@@ -79,6 +79,12 @@ class Article extends Model
         return $this->cover_image ? ImageUploader::url($this->cover_image) : null;
     }
 
+    /** Versi kecil sampul untuk kartu daftar artikel. */
+    public function coverThumbUrl(): ?string
+    {
+        return $this->cover_image ? ImageUploader::thumbnailUrl($this->cover_image) : null;
+    }
+
     public function seoTitle(): string
     {
         return $this->meta_title ?: $this->title;

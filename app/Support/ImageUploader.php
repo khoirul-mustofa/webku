@@ -17,6 +17,9 @@ class ImageUploader
 {
     public const MAX_SIDE = 2000;
 
+    /** Lebar thumbnail WebP untuk kartu, ikon, dan strip galeri (2x lebar tampil kartu). */
+    public const THUMB_WIDTH = 800;
+
     /** Format keluaran per MIME yang diizinkan. */
     private const FORMATS = [
         'image/jpeg' => 'jpg',
@@ -28,7 +31,7 @@ class ImageUploader
     public const PATH_PATTERN = '#^uploads/\d{4}/\d{2}/[0-9a-f-]{36}\.(jpg|png|webp)$#';
 
     /**
-     * @return array{path: string, url: string, width: int, height: int}
+     * @return array{path: string, url: string, thumbUrl: string, width: int, height: int}
      */
     public function store(UploadedFile $file): array
     {
@@ -47,10 +50,12 @@ class ImageUploader
         $path = 'uploads/'.now()->format('Y/m').'/'.Str::uuid().'.'.$extension;
 
         Storage::disk('public')->put($path, $this->encode($image, $extension));
+        $this->writeThumbnail($image, $path);
 
         return [
             'path' => $path,
             'url' => self::url($path),
+            'thumbUrl' => self::url(self::thumbnailPath($path)),
             'width' => imagesx($image),
             'height' => imagesy($image),
         ];
@@ -60,6 +65,58 @@ class ImageUploader
     public static function url(string $path): string
     {
         return '/storage/'.$path;
+    }
+
+    /**
+     * Path thumbnail milik sebuah gambar: `<uuid>.thumb.webp` di folder yang sama.
+     * Sengaja tidak cocok dengan PATH_PATTERN agar tidak bisa dikirim sebagai gambar utama.
+     */
+    public static function thumbnailPath(string $path): string
+    {
+        return preg_replace('/\.(jpg|png|webp)$/', '.thumb.webp', $path);
+    }
+
+    /** URL thumbnail; jatuh ke gambar asli bila thumbnail belum dibuat (upload lama). */
+    public static function thumbnailUrl(string $path): string
+    {
+        $thumbnail = self::thumbnailPath($path);
+
+        return self::url(Storage::disk('public')->exists($thumbnail) ? $thumbnail : $path);
+    }
+
+    /**
+     * Buat thumbnail untuk gambar yang sudah tersimpan (backfill upload lama).
+     *
+     * @return bool false bila file asli hilang atau tidak bisa dibaca sebagai gambar
+     */
+    public function createThumbnail(string $path): bool
+    {
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($path)) {
+            return false;
+        }
+
+        $image = @imagecreatefromstring((string) $disk->get($path));
+
+        if (! $image instanceof GdImage) {
+            return false;
+        }
+
+        $this->writeThumbnail($image, $path);
+
+        return true;
+    }
+
+    private function writeThumbnail(GdImage $image, string $path): void
+    {
+        $width = imagesx($image);
+        $thumbnail = $width > self::THUMB_WIDTH ? imagescale($image, self::THUMB_WIDTH) : $image;
+
+        Storage::disk('public')->put(
+            self::thumbnailPath($path),
+            $this->encode($thumbnail instanceof GdImage ? $thumbnail : $image, 'webp', 80),
+        );
     }
 
     private function applyExifOrientation(GdImage $image, string $realPath): GdImage
@@ -92,15 +149,15 @@ class ImageUploader
         return $resized instanceof GdImage ? $resized : $image;
     }
 
-    private function encode(GdImage $image, string $extension): string
+    private function encode(GdImage $image, string $extension, int $quality = 85): string
     {
         imagesavealpha($image, true);
         ob_start();
 
         match ($extension) {
-            'jpg' => imagejpeg($image, null, 85),
+            'jpg' => imagejpeg($image, null, $quality),
             'png' => imagepng($image, null, 6),
-            'webp' => imagewebp($image, null, 85),
+            'webp' => imagewebp($image, null, $quality),
         };
 
         return (string) ob_get_clean();

@@ -8,7 +8,7 @@ defineProps({ article: { type: Object, required: true } });
     <article class="group relative flex flex-col rounded-xl border border-slate-200 bg-white p-6 transition hover:border-brand-100 hover:shadow-md">
         <img
             v-if="article.coverUrl"
-            :src="article.coverUrl"
+            :src="article.coverThumbUrl ?? article.coverUrl"
             alt=""
             loading="lazy"
             class="-mx-6 -mt-6 mb-5 aspect-video w-[calc(100%+3rem)] max-w-none rounded-t-xl border-b border-slate-200 object-cover"

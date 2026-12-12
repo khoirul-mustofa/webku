@@ -41,10 +41,16 @@ class Product extends Model
         return $this->icon_image ? ImageUploader::url($this->icon_image) : null;
     }
 
+    /** Ikon tampil paling besar 64 px, jadi cukup versi thumbnail. */
+    public function iconThumbUrl(): ?string
+    {
+        return $this->icon_image ? ImageUploader::thumbnailUrl($this->icon_image) : null;
+    }
+
     /**
      * Galeri dengan URL publik; alt kosong diganti nama produk + urutan agar tetap bermakna.
      *
-     * @return list<array{path: string, url: string, alt: string}>
+     * @return list<array{path: string, url: string, thumbUrl: string, alt: string}>
      */
     public function galleryImages(): array
     {
@@ -53,6 +59,7 @@ class Product extends Model
             ->map(fn (array $image, int $index): array => [
                 'path' => $image['path'],
                 'url' => ImageUploader::url($image['path']),
+                'thumbUrl' => ImageUploader::thumbnailUrl($image['path']),
                 'alt' => filled($image['alt'] ?? null) ? $image['alt'] : 'Tampilan '.$this->name.' '.($index + 1),
             ])
             ->all();
@@ -64,6 +71,13 @@ class Product extends Model
         $first = $this->gallery[0]['path'] ?? null;
 
         return $first ? ImageUploader::url($first) : null;
+    }
+
+    public function coverThumbUrl(): ?string
+    {
+        $first = $this->gallery[0]['path'] ?? null;
+
+        return $first ? ImageUploader::thumbnailUrl($first) : null;
     }
 
     public function scopeActive(Builder $query): void
