@@ -38,7 +38,15 @@ function refund() {
                     <OrderStatusBadge :status="order.status" :label="order.statusLabel" />
                 </div>
 
+                <Alert v-if="order.upgradeNotApplied" tone="warning" class="mt-4">
+                    Upgrade ini sudah dibayar tetapi tidak diterapkan, karena lisensinya sudah Pro atau dicabut saat pembayaran masuk. Hubungi pembeli dan pertimbangkan refund.
+                </Alert>
+
                 <dl class="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                    <div>
+                        <dt class="text-slate-500">Jenis</dt>
+                        <dd class="text-slate-900">{{ order.typeLabel }}</dd>
+                    </div>
                     <div>
                         <dt class="text-slate-500">Pelanggan</dt>
                         <dd class="text-slate-900">{{ order.customer }}</dd>
@@ -77,7 +85,7 @@ function refund() {
 
             <section v-if="license" class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="license-title">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 id="license-title" class="text-base font-semibold text-slate-900">Lisensi</h2>
+                    <h2 id="license-title" class="text-base font-semibold text-slate-900">Lisensi<template v-if="license.edition"> · {{ license.edition }}</template></h2>
                     <LicenseStatusBadge :status="license.status" :label="license.statusLabel" />
                 </div>
                 <p class="mt-3 font-mono text-sm text-slate-700">{{ license.maskedKey }}</p>
@@ -89,7 +97,7 @@ function refund() {
             <section v-if="refundUrl" class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="refund-title">
                 <h2 id="refund-title" class="text-base font-semibold text-slate-900">Refund</h2>
                 <p class="mt-1 text-sm text-slate-600">
-                    Kembalikan dana dulu lewat dashboard Xendit (cari ID pembayaran di atas), lalu catat di sini. Sistem akan mencabut lisensi, mencatat audit log, dan mengirim email ke pembeli.
+                    Kembalikan dana dulu lewat dashboard Xendit (cari ID pembayaran di atas), lalu catat di sini. Sistem akan {{ order.isUpgrade ? 'mengembalikan lisensi ke Lite' : 'mencabut lisensi' }}, mencatat audit log, dan mengirim email ke pembeli.
                 </p>
                 <Alert v-if="order.refundWindowPassed" tone="warning" class="mt-4">
                     Batas pengajuan refund {{ refundWindowDays }} hari sudah lewat ({{ order.refundDeadline }}). Lanjutkan hanya bila pembeli mengajukan sebelum batas itu.

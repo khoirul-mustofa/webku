@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Enums\LicenseEdition;
+use App\Enums\OrderType;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
@@ -35,8 +37,8 @@ class OrderPaidNotification extends Notification implements ShouldQueue
 
     public function toMail(User $notifiable): MailMessage
     {
-        $order = $this->order->loadMissing('license');
-        $license = $order->license;
+        $order = $this->order->loadMissing(['license', 'targetLicense']);
+        $license = $order->relatedLicense();
         $timezone = config('app.display_timezone');
         $product = trim($order->product_name.' '.($order->product_version ?? ''));
 
@@ -49,7 +51,14 @@ class OrderPaidNotification extends Notification implements ShouldQueue
             ->line('**Total:** '.$order->formattedAmount())
             ->line('**Dibayar:** '.$order->paid_at?->timezone($timezone)->translatedFormat('d M Y H:i T'));
 
-        if ($license?->isActive()) {
+        if ($order->type === OrderType::Upgrade) {
+            if ($license?->isActive() && $license->edition === LicenseEdition::Pro) {
+                $message
+                    ->line('Lisensi Anda sekarang edisi **Pro**. Kunci dan domain tetap sama.')
+                    ->line('Update gratis sampai '.$license->updates_until->timezone($timezone)->translatedFormat('d M Y').'.')
+                    ->line('Buka pengaturan lisensi di aplikasi, lalu aktifkan ulang kunci yang sama agar fitur Pro terbuka.');
+            }
+        } elseif ($license?->isActive()) {
             $message
                 ->line('**Kunci lisensi:** `'.$license->key.'`')
                 ->line('Update gratis sampai '.$license->updates_until->timezone($timezone)->translatedFormat('d M Y').'. '

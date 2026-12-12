@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Account;
 
 use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Licenses\LicenseUpgrader;
 use App\Services\Payments\OrderPaymentService;
 use App\Services\Payments\PaymentGatewayException;
 use App\Support\Seo;
@@ -20,7 +22,7 @@ class OrderController extends Controller
      * Halaman pesanan, juga tujuan kembali dari Xendit. Redirect dari Xendit bukan bukti bayar:
      * order yang masih menunggu dicek ulang ke API Xendit (paling sering sekali per 10 detik).
      */
-    public function show(Request $request, Order $order, OrderPaymentService $payments): Response
+    public function show(Request $request, Order $order, OrderPaymentService $payments, LicenseUpgrader $upgrader): Response
     {
         abort_unless($order->user_id === $request->user()->id, 404);
 
@@ -34,11 +36,14 @@ class OrderController extends Controller
             }
         }
 
-        $order->load(['license.activeActivations', ...collect(AccountController::releaseRelations())->mapWithKeys(fn ($callback, $relation) => ['license.'.$relation => $callback])->all()]);
+        // Order upgrade menampilkan lisensi yang di-upgrade (RTD-063).
+        $relation = $order->type === OrderType::Upgrade ? 'targetLicense' : 'license';
+        $order->load([$relation.'.activeActivations', ...collect(AccountController::releaseRelations())->mapWithKeys(fn ($callback, $key) => [$relation.'.'.$key => $callback])->all()]);
+        $license = $order->relatedLicense();
 
         return Inertia::render('Account/Orders/Show', [
             'order' => self::present($order),
-            'license' => $order->license ? AccountController::presentLicense($order->license) : null,
+            'license' => $license ? AccountController::presentLicense($license, $upgrader->quote($license)) : null,
             'checkFailed' => $checkFailed,
             'seo' => Seo::make(title: 'Pesanan '.$order->reference, noindex: true),
         ]);
@@ -54,6 +59,7 @@ class OrderController extends Controller
         return [
             'reference' => $order->reference,
             'productName' => $order->product_name,
+            'type' => $order->type->value,
             'productVersion' => $order->product_version,
             'productUrl' => $order->product?->status === Product::STATUS_ACTIVE ? route('products.show', $order->product->slug) : null,
             'amount' => $order->formattedAmount(),

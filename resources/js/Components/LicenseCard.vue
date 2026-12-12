@@ -27,6 +27,16 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
 const releasing = ref(null);
 const releaseError = ref('');
 
+const upgrading = ref(false);
+
+function upgrade() {
+    router.post(props.license.upgrade.url, {}, {
+        preserveScroll: true,
+        onStart: () => (upgrading.value = true),
+        onFinish: () => (upgrading.value = false),
+    });
+}
+
 function release(activation) {
     if (!confirm(`Lepas domain ${activation.domain}? Website di domain ini akan kehilangan lisensinya saat pengecekan berikutnya. Pelepasan hanya bisa dilakukan sekali dalam 30 hari.`)) {
         return;
@@ -75,6 +85,17 @@ function release(activation) {
                 <dd class="text-slate-900">{{ license.activationLimit ? `${license.activationLimit} ${license.activations ? 'domain' : 'perangkat'}` : 'Tanpa batas' }}</dd>
             </div>
         </dl>
+
+        <div v-if="license.upgrade" class="mt-4 rounded-lg bg-brand-50 p-3 ring-1 ring-inset ring-brand-100 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0 text-sm">
+                    <p class="font-semibold text-slate-900">Upgrade ke {{ license.upgrade.productName }}</p>
+                    <p class="text-slate-600">Cukup bayar selisihnya <span class="font-semibold tabular-nums text-slate-900">{{ license.upgrade.price }}</span>. Kunci dan domain tetap sama.</p>
+                </div>
+                <button type="button" class="btn-primary text-sm" :disabled="upgrading" @click="upgrade">{{ upgrading ? 'Menyiapkan pembayaran…' : 'Upgrade sekarang' }}</button>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Setelah lunas, buka pengaturan lisensi di aplikasi lalu aktifkan ulang kunci yang sama agar fitur Pro terbuka.</p>
+        </div>
 
         <div v-if="license.activations" class="mt-4 border-t border-slate-100 pt-4">
             <p class="text-sm font-medium text-slate-900">Domain aktif</p>

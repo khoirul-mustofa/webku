@@ -3,13 +3,16 @@
 namespace App\Services\Payments;
 
 use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use App\Events\OrderPaid;
 use App\Models\AuditLog;
+use App\Models\License;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\OrderRefundedNotification;
 use App\Services\Licenses\LicenseIssuer;
+use App\Services\Licenses\LicenseUpgrader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LogicException;
@@ -34,6 +37,7 @@ class OrderPaymentService
     public function __construct(
         private XenditClient $xendit,
         private LicenseIssuer $licenses,
+        private LicenseUpgrader $upgrader,
     ) {}
 
     /**
@@ -46,6 +50,7 @@ class OrderPaymentService
         $existing = Order::query()
             ->whereBelongsTo($customer)
             ->whereBelongsTo($product)
+            ->where('type', OrderType::Purchase)
             ->where('status', OrderStatus::Pending)
             ->where('amount', $product->currentPrice())
             ->where('currency', $product->currency)
@@ -72,6 +77,63 @@ class OrderPaymentService
             'expires_at' => now()->addMinutes(config('services.xendit.session_ttl_minutes')),
         ])->save();
 
+        return $this->startSession($order, $customer);
+    }
+
+    /**
+     * Order upgrade lisensi Lite ke Pro (RTD-063). Nominal dihitung LicenseUpgrader dari
+     * database; null bila lisensi tidak bisa di-upgrade. Order tertunda yang masih berlaku
+     * untuk lisensi dan nominal yang sama dipakai ulang.
+     *
+     * @throws PaymentGatewayException
+     */
+    public function checkoutUpgrade(User $customer, License $license): ?Order
+    {
+        $quote = $this->upgrader->quote($license);
+        if ($quote === null || $license->user_id !== $customer->id) {
+            return null;
+        }
+
+        $product = $quote['product'];
+
+        $existing = Order::query()
+            ->whereBelongsTo($customer)
+            ->where('type', OrderType::Upgrade)
+            ->where('target_license_id', $license->id)
+            ->where('status', OrderStatus::Pending)
+            ->where('amount', $quote['amount'])
+            ->where('expires_at', '>', now()->addMinutes(5))
+            ->whereNotNull('payment_url')
+            ->latest('id')
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $order = new Order;
+        $order->forceFill([
+            'reference' => Order::newReference(),
+            'type' => OrderType::Upgrade,
+            'user_id' => $customer->id,
+            'product_id' => $product->id,
+            'target_license_id' => $license->id,
+            'product_name' => 'Upgrade ke '.$product->name,
+            'product_version' => $product->version,
+            'amount' => $quote['amount'],
+            'currency' => $product->currency,
+            'status' => OrderStatus::Pending,
+            'expires_at' => now()->addMinutes(config('services.xendit.session_ttl_minutes')),
+        ])->save();
+
+        return $this->startSession($order, $customer);
+    }
+
+    /**
+     * @throws PaymentGatewayException
+     */
+    private function startSession(Order $order, User $customer): Order
+    {
         try {
             $session = $this->xendit->createSession($order, $customer);
         } catch (PaymentGatewayException $e) {
@@ -131,7 +193,12 @@ class OrderPaymentService
                 'refund_reason' => $reason,
             ])->save();
             $changes = AuditLog::diff($locked);
-            if ($this->licenses->revokeFor($locked)) {
+            // Refund upgrade mengembalikan lisensi ke Lite; refund pembelian mencabut lisensi.
+            if ($locked->type === OrderType::Upgrade) {
+                if ($this->upgrader->revert($locked)) {
+                    $changes['license'] = ['from' => 'Pro', 'to' => 'Lite'];
+                }
+            } elseif ($this->licenses->revokeFor($locked)) {
                 $changes['license'] = ['from' => 'aktif', 'to' => 'dicabut'];
             }
 
@@ -215,8 +282,12 @@ class OrderPaymentService
             'paid_at' => now(),
             'payment_id' => is_string($session['payment_id'] ?? null) ? $session['payment_id'] : null,
         ])->save();
-        // Satu transaksi dengan status lunas: tidak ada order lunas tanpa lisensi.
-        $this->licenses->issueFor($order);
+        // Satu transaksi dengan status lunas: tidak ada order lunas tanpa lisensi/upgrade.
+        if ($order->type === OrderType::Upgrade) {
+            $this->upgrader->apply($order);
+        } else {
+            $this->licenses->issueFor($order);
+        }
         $paid = true;
 
         return self::RESULT_PROCESSED;

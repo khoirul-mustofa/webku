@@ -97,8 +97,11 @@ Tabel `orders` (migration `2026_12_11_043057_create_orders_table`, tanpa `down()
 |---|---|---|
 | `id` | bigint PK | |
 | `reference` | string 40, unique | `RI-<ULID>`, dikirim ke Xendit sebagai `reference_id`; dipakai di URL `/akun/pesanan/{reference}` |
+| `type` | string 20, default `purchase` | `purchase` atau `upgrade` (`App\Enums\OrderType`, RTD-063) |
 | `user_id` | FK `users`, `restrictOnDelete` | Pembeli |
-| `product_id` | FK `products`, nullable, `nullOnDelete` | Produk boleh dihapus; snapshot tetap ada |
+| `product_id` | FK `products`, nullable, `nullOnDelete` | Produk boleh dihapus; snapshot tetap ada. Untuk upgrade: produk Pro tujuan |
+| `target_license_id` | FK `licenses`, nullable, `nullOnDelete` | Lisensi yang di-upgrade (RTD-063); null untuk pembelian |
+| `license_changes` | json nullable | Nilai lisensi `before`/`after` upgrade (edisi, produk, versi, `updates_until`), dipakai refund untuk mengembalikan; null bila upgrade belum/tidak diterapkan |
 | `product_name`, `product_version` | string 150 / 30 nullable | Snapshot saat checkout |
 | `amount`, `currency` | unsigned bigint / char 3 | Dari `products` saat checkout, tidak pernah dari request |
 | `status` | string 20 | `pending`, `paid`, `expired`, `failed`, `refunded` (`App\Enums\OrderStatus`) |
@@ -136,6 +139,10 @@ Tabel `licenses` (migration `2026_12_11_080614_create_licenses_table`, tanpa `do
 | `created_at`, `updated_at` | timestamp | Index `(user_id, status)` |
 
 Tidak ada kolom mass-assignable; lisensi hanya dibuat oleh `App\Services\Licenses\LicenseIssuer`, di dalam transaksi yang sama dengan perubahan order menjadi `paid`.
+
+## Perubahan RTD-063 (Implemented, ADR 0006 bagian 2)
+
+Migration `2026_12_12_070457_add_type_and_target_license_to_orders_table` (tanpa `down()`): kolom `orders.type`, `orders.target_license_id`, `orders.license_changes` (lihat tabel `orders`). Order upgrade tidak menerbitkan lisensi baru; lisensi yang sama diubah ke Pro (`edition`, `product_id`, `product_name`, `product_version`, dan `updates_until` bila lebih panjang).
 
 ## Perubahan RTD-068 (Implemented)
 
