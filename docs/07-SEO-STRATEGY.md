@@ -1,6 +1,7 @@
 # 07: SEO Strategy
 
 - Prioritaskan artikel/tutorial berkualitas dengan struktur heading yang jelas.
+- Standar isi artikel (staf dan AI) dan checklist review ada di `docs/15-CONTENT-STANDARD.md`.
 - Gunakan URL stabil, slug deskriptif, title/meta description unik, canonical, breadcrumbs, dan internal links.
 - Pastikan artikel dan halaman katalog penting dapat di-crawl.
 - Buat sitemap XML dan robots.txt sesuai kebutuhan.
