@@ -68,6 +68,8 @@ const fields = {
     tagline: 'Tagline',
     description: 'Deskripsi',
     price: 'Harga',
+    sale_price: 'Harga promo',
+    sale_ends_at: 'Akhir promo',
     version: 'Versi',
     meta_title: 'Meta title',
     meta_description: 'Meta description',

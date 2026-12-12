@@ -13,6 +13,7 @@ const props = defineProps({
     storeUrl: { type: String, required: true },
     galleryLimit: { type: Number, required: true },
     editions: { type: Array, required: true },
+    displayTimezone: { type: String, required: true },
 });
 
 const form = useForm({
@@ -23,6 +24,8 @@ const form = useForm({
     gallery: props.product?.gallery ?? [],
     description: props.product?.description ?? '',
     price: props.product?.price ?? '',
+    sale_price: props.product?.sale_price ?? '',
+    sale_ends_at: props.product?.sale_ends_at ?? '',
     version: props.product?.version ?? '',
     activation_limit: props.product?.activation_limit ?? '',
     app_code: props.product?.app_code ?? '',
@@ -32,18 +35,23 @@ const form = useForm({
     status: props.product?.status ?? 'draft',
 });
 
-const pricePreview = computed(() => {
-    const value = Number(form.price);
-    return form.price !== '' && Number.isInteger(value) && value >= 0
+function rupiah(input) {
+    const value = Number(input);
+    return input !== '' && input !== null && Number.isInteger(value) && value >= 0
         ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
         : null;
-});
+}
+
+const pricePreview = computed(() => rupiah(form.price));
+const salePricePreview = computed(() => rupiah(form.sale_price));
 
 /** `url` hanya untuk pratinjau; server menerima path + alt. */
 form.transform((data) => ({
     ...data,
     icon_image: data.icon_image || null,
     app_code: data.app_code || null,
+    sale_price: data.sale_price === '' || data.sale_price === null ? null : data.sale_price,
+    sale_ends_at: data.sale_price === '' || data.sale_price === null ? null : data.sale_ends_at || null,
     license_edition: data.app_code ? data.license_edition || null : null,
     gallery: data.gallery.map(({ path, alt }) => ({ path, alt })),
 }));
@@ -126,6 +134,15 @@ function destroy() {
                     <FormField id="price" label="Harga (rupiah)" :error="form.errors.price" :hint="pricePreview ?? 'Bilangan bulat tanpa titik, mis. 149000.'" required v-slot="{ describedby, invalid }">
                         <input id="price" v-model="form.price" type="number" inputmode="numeric" min="0" step="1" required class="form-input tabular-nums" :aria-invalid="invalid" :aria-describedby="describedby" />
                     </FormField>
+
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <FormField id="sale_price" label="Harga promo (opsional)" :error="form.errors.sale_price" :hint="salePricePreview ?? 'Bila diisi, harga normal tampil dicoret dan pembeli membayar harga ini.'" v-slot="{ describedby, invalid }">
+                            <input id="sale_price" v-model="form.sale_price" type="number" inputmode="numeric" min="0" step="1" placeholder="Tanpa promo" class="form-input tabular-nums" :aria-invalid="invalid" :aria-describedby="describedby" />
+                        </FormField>
+                        <FormField id="sale_ends_at" label="Promo berakhir" :error="form.errors.sale_ends_at" :hint="`Zona waktu ${displayTimezone}. Kosongkan bila promo berlaku sampai dihapus manual.`" v-slot="{ describedby, invalid }">
+                            <input id="sale_ends_at" v-model="form.sale_ends_at" type="datetime-local" :disabled="form.sale_price === '' || form.sale_price === null" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                        </FormField>
+                    </div>
 
                     <FormField id="version" label="Versi" :error="form.errors.version" v-slot="{ describedby, invalid }">
                         <input id="version" v-model="form.version" type="text" maxlength="30" placeholder="1.0.0" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />

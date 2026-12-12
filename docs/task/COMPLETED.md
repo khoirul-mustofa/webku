@@ -447,6 +447,17 @@ Verifikasi:
 - `npm run build` sukses.
 - End-to-end ke server RakitIde lokal (data uji dihapus setelahnya): aktivasi Web School Lite berhasil, status `lite`, domain kedua ditolak karena kuota 1 domain.
 
+## RTD-068: Harga promo (harga coret)
+
+- Owner/agent: Claude Code (2026-12-12), disetujui pemilik produk ("kerjakan", 2026-12-12)
+- Branch: `feat/RTD-068-harga-promo`
+- Scope: kolom `products.sale_price` dan `sale_ends_at`; form admin (harga promo + akhir promo, zona waktu tampilan); harga normal dicoret di kartu produk, beranda, dan halaman produk, dengan label Promo dan tanggal berakhir; checkout dan JSON-LD `offers` memakai harga yang berlaku; promo berakhir otomatis; label Promo di daftar produk admin.
+- Non-goals: kuota promo (mis. 20 pembeli pertama), kode kupon.
+
+Verifikasi:
+- `php artisan test`: 207 lulus (5 baru: checkout harga promo dan setelah promo berakhir, validasi dan zona waktu form admin, menghapus promo, halaman produk); Pint lulus; `npm run build` sukses.
+- Browser lokal (produk uji dihapus setelahnya): halaman produk 1280 px dan daftar produk 390 px menampilkan harga coret, label Promo, dan tanggal berakhir.
+
 ## RTD-064: Rilis produk dan unduhan ber-watermark
 
 - Owner/agent: Claude Code (2026-12-12), ADR 0006 bagian 6

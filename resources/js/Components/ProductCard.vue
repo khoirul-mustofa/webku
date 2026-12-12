@@ -39,7 +39,12 @@ defineProps({ product: { type: Object, required: true } });
                 </div>
             </div>
             <div class="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                <p class="font-semibold tabular-nums text-slate-900">{{ product.formattedPrice }}</p>
+                <p class="tabular-nums">
+                    <span v-if="product.formattedRegularPrice" class="mr-1.5 text-sm text-slate-400 line-through">
+                        <span class="sr-only">Harga normal</span>{{ product.formattedRegularPrice }}
+                    </span>
+                    <span class="font-semibold text-slate-900"><span v-if="product.formattedRegularPrice" class="sr-only">Harga promo</span>{{ product.formattedPrice }}</span>
+                </p>
                 <span class="text-sm font-medium text-brand-700">
                     Lihat detail <span aria-hidden="true" class="inline-block transition group-hover:translate-x-0.5 motion-reduce:transition-none">&rarr;</span>
                 </span>
