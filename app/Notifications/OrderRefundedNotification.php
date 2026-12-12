@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\OrderType;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
@@ -43,7 +44,9 @@ class OrderRefundedNotification extends Notification implements ShouldQueue
             ->line('**Produk:** '.$order->product_name)
             ->line('**Nominal:** '.$order->formattedAmount())
             ->line('Dana kembali lewat metode pembayaran yang Anda pakai. Lama prosesnya mengikuti bank atau e-wallet Anda.')
-            ->line('Kunci lisensi untuk pesanan ini sudah dicabut dan tidak bisa dipakai lagi.')
+            ->line($order->type === OrderType::Upgrade
+                ? 'Lisensi Anda kembali ke edisi Lite. Kunci yang sama tetap berlaku untuk fitur Lite.'
+                : 'Kunci lisensi untuk pesanan ini sudah dicabut dan tidak bisa dipakai lagi.')
             ->action('Lihat pesanan', route('account.orders.show', $order));
     }
 }

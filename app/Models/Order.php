@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,11 +27,16 @@ class Order extends Model
 
     protected $fillable = [];
 
+    /** Sama dengan default kolom, agar model baru langsung bertipe pembelian. */
+    protected $attributes = ['type' => 'purchase'];
+
     protected function casts(): array
     {
         return [
             'amount' => 'integer',
             'status' => OrderStatus::class,
+            'type' => OrderType::class,
+            'license_changes' => 'array',
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
             'refunded_at' => 'datetime',
@@ -57,9 +63,22 @@ class Order extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /** Lisensi yang terbit dari order pembelian. */
     public function license(): HasOne
     {
         return $this->hasOne(License::class);
+    }
+
+    /** Lisensi yang diubah oleh order upgrade (RTD-063). */
+    public function targetLicense(): BelongsTo
+    {
+        return $this->belongsTo(License::class, 'target_license_id');
+    }
+
+    /** Lisensi yang berkaitan dengan order ini, apa pun tipenya. */
+    public function relatedLicense(): ?License
+    {
+        return $this->type === OrderType::Upgrade ? $this->targetLicense : $this->license;
     }
 
     public function formattedAmount(): string

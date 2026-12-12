@@ -42,6 +42,7 @@ const nav = computed(() => [
 
                 <div class="min-w-0">
                     <Alert v-if="page.props.flash.success" class="mb-6">{{ page.props.flash.success }}</Alert>
+                    <Alert v-if="page.props.flash.error" tone="error" class="mb-6">{{ page.props.flash.error }}</Alert>
                     <slot />
                 </div>
             </div>

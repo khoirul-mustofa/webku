@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\OrderStatus;
+use App\Enums\OrderType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RefundOrderRequest;
 use App\Models\Order;
@@ -67,10 +68,10 @@ class OrderController extends Controller
     {
         Gate::authorize('view-orders');
 
-        $order->load(['user:id,name,email', 'license']);
+        $order->load(['user:id,name,email', 'license', 'targetLicense']);
         $timezone = config('app.display_timezone');
         $format = fn (?CarbonInterface $date): ?string => $date?->timezone($timezone)->translatedFormat('d M Y H:i');
-        $license = $order->license;
+        $license = $order->relatedLicense();
 
         return Inertia::render('Admin/Orders/Show', [
             'order' => [
@@ -78,6 +79,10 @@ class OrderController extends Controller
                 'customer' => $order->user->name,
                 'email' => $order->user->email,
                 'productName' => $order->product_name,
+                'typeLabel' => $order->type->label(),
+                'isUpgrade' => $order->type === OrderType::Upgrade,
+                // Upgrade lunas tanpa perubahan lisensi (mis. lisensi sudah Pro/dicabut) perlu refund manual.
+                'upgradeNotApplied' => $order->type === OrderType::Upgrade && $order->status === OrderStatus::Paid && $order->license_changes === null,
                 'productVersion' => $order->product_version,
                 'amount' => $order->formattedAmount(),
                 'status' => $order->status->value,
@@ -93,6 +98,7 @@ class OrderController extends Controller
             ],
             'license' => $license === null ? null : [
                 'maskedKey' => $license->maskedKey(),
+                'edition' => $license->edition?->label(),
                 'status' => $license->status->value,
                 'statusLabel' => $license->status->label(),
                 'updatesUntil' => $license->updates_until->timezone($timezone)->translatedFormat('d M Y'),

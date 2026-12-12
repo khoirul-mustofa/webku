@@ -447,6 +447,17 @@ Verifikasi:
 - `npm run build` sukses.
 - End-to-end ke server RakitIde lokal (data uji dihapus setelahnya): aktivasi Web School Lite berhasil, status `lite`, domain kedua ditolak karena kuota 1 domain.
 
+## RTD-063: Upgrade lisensi Lite ke Pro
+
+- Owner/agent: Claude Code (2026-12-12), ADR 0006 bagian 2, harga disetujui pemilik produk (Lite Rp299.000, Pro Rp749.000, selisih Rp450.000)
+- Branch: `feat/RTD-063-upgrade-lite-pro`
+- Scope: kolom `orders.type`, `target_license_id`, `license_changes`; `LicenseUpgrader` (penawaran harga selisih, terapkan saat lunas, kembalikan saat refund); `OrderPaymentService::checkoutUpgrade()`; route `POST /akun/lisensi/{license}/upgrade`; kotak upgrade di kartu lisensi; email lunas dan refund khusus upgrade; detail pesanan admin menampilkan jenis order dan peringatan upgrade yang tidak diterapkan; flash error di layout akun.
+- Non-goals: upgrade otomatis di aplikasi Web School (pembeli mengaktifkan ulang kunci), upgrade dengan nominal 0.
+
+Verifikasi:
+- `php artisan test`: 215 lulus (8 baru di `tests/Feature/LicenseUpgradeTest.php`); Pint lulus; `npm run build` sukses.
+- Browser lokal 390 px (data uji dihapus setelahnya): kotak upgrade di kartu lisensi `/akun` dengan harga selisih Rp450.000.
+
 ## RTD-068: Harga promo (harga coret)
 
 - Owner/agent: Claude Code (2026-12-12), disetujui pemilik produk ("kerjakan", 2026-12-12)
