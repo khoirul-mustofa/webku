@@ -2,6 +2,8 @@
 # Deploy RakitIde ke staging (cPanel/CloudLinux). Node di server hanya untuk menjalankan SSR.
 # Pemakaian: scripts/deploy-staging.sh   (butuh alias SSH "rakitide" atau DEPLOY_HOST)
 # Yang dideploy selalu origin/main; aset Vite dibuild di lokal lalu diunggah.
+# Kode dikirim sebagai git bundle lewat SSH, karena hosting memblokir koneksi keluar server
+# ke GitHub (RTD-067). Server tidak butuh akses ke GitHub.
 set -euo pipefail
 
 HOST="${DEPLOY_HOST:-rakitide}"
@@ -22,8 +24,13 @@ REVISION="$(git rev-parse --short HEAD)"
 echo "==> Build aset ($REVISION)"
 npm run build >/dev/null
 
-echo "==> Maintenance mode + tarik kode"
-"${SSH[@]}" "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan down --retry=15 >/dev/null; git fetch -q origin main; git reset -q --hard origin/main; test \"\$(git rev-parse --short HEAD)\" = '$REVISION'"
+echo "==> Kirim kode (git bundle)"
+# Diunggah sebelum maintenance mode, jadi kegagalan di sini tidak mematikan situs.
+BUNDLE=".deploy-main.bundle"
+git bundle create - main 2>/dev/null | "${SSH[@]}" "$HOST" "cat > '$APP_DIR/$BUNDLE' && cd '$APP_DIR' && git bundle verify -q '$BUNDLE' >/dev/null && git fetch -q '$BUNDLE' main:refs/remotes/origin/main --update-head-ok -f && rm -f '$BUNDLE'"
+
+echo "==> Maintenance mode + pasang kode"
+"${SSH[@]}" "$HOST" "set -e; cd '$APP_DIR'; $PHP artisan down --retry=15 >/dev/null; git reset -q --hard origin/main; test \"\$(git rev-parse --short HEAD)\" = '$REVISION'"
 
 # Bila langkah berikutnya gagal, situs tetap di maintenance mode: perbaiki lalu jalankan ulang skrip ini
 # (atau di server: php artisan migrate --force && php artisan optimize && php artisan up).
