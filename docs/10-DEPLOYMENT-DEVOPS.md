@@ -64,6 +64,12 @@ Akun admin dibuat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app
 - Public key dibundel di rilis aplikasi (Web School: `storage/app/keys/public_key.pem`) dan tersedia di `/api/license/public-key`.
 - `app:preflight` GAGAL bila private key tidak bisa dibaca.
 
+### Rilis produk (RTD-064)
+
+- ZIP rilis disimpan di `storage/app/private/releases/` (di luar git dan document root) dan **tidak ikut `app:backup`** karena ukurannya besar dan berulang setiap hari. Simpan ZIP asli setiap rilis di komputer pengembang; bila server dipulihkan, unggah ulang lewat admin atau `releases:add`. Penyimpangan dari ADR 0006 (Consequences) ini disengaja.
+- Unggah lewat form admin dibatasi 200 MB dan `upload_max_filesize` PHP web (CLI staging: 100 MB). File lebih besar: `scp web-school-3.0.0.zip rakitide:~/` lalu `php artisan releases:add web-school-pro 3.0.0 ~/web-school-3.0.0.zip --notes=~/catatan.md`, kemudian hapus file di home.
+- Unduhan membuat salinan ber-watermark di folder temp sistem lalu menghapusnya setelah terkirim; butuh ekstensi PHP `zip` dan ruang temp seukuran ZIP.
+
 ### Monitoring (RTD-051)
 
 - `.github/workflows/uptime.yml`: GitHub Actions setiap 15 menit mengecek `/`, `/login`, `/sitemap.xml` (harus 200, dengan retry) dan SSR beranda (`data-server-rendered`). Bila gagal, GitHub mengirim email ke akun yang terakhir mengubah jadwal `cron` workflow. Bisa dijalankan manual dari tab Actions (`workflow_dispatch`). Jadwal GitHub bisa terlambat beberapa menit, dan workflow terjadwal di repo publik nonaktif otomatis setelah 60 hari tanpa aktivitas repo (aktifkan lagi dari tab Actions).

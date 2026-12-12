@@ -10,6 +10,7 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 
@@ -104,5 +105,10 @@ class Product extends Model
     public function seoDescription(): string
     {
         return $this->meta_description ?: Str::limit($this->tagline ?: html_entity_decode(strip_tags($this->descriptionHtml())), 155);
+    }
+
+    public function releases(): HasMany
+    {
+        return $this->hasMany(ProductRelease::class);
     }
 }

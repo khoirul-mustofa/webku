@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\CheckoutController;
 use App\Http\Controllers\Account\LicenseActivationController;
+use App\Http\Controllers\Account\LicenseDownloadController;
 use App\Http\Controllers\Account\OrderController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Public\ArticleController;
@@ -54,6 +55,9 @@ Route::prefix('akun')
         Route::get('/', [AccountController::class, 'dashboard'])->middleware('verified')->name('dashboard');
         Route::get('/profil', [AccountController::class, 'profile'])->name('profile');
         Route::get('/pesanan/{order}', [OrderController::class, 'show'])->middleware('verified')->name('orders.show');
+        Route::get('/lisensi/{license}/unduh/{release}', [LicenseDownloadController::class, 'download'])
+            ->middleware(['verified', 'throttle:10,1'])
+            ->name('licenses.download');
         Route::post('/lisensi/{license}/aktivasi/{activation}/lepas', [LicenseActivationController::class, 'release'])
             ->middleware(['verified', 'throttle:10,1'])
             ->name('licenses.activations.release');
@@ -68,6 +72,11 @@ Route::prefix('admin')
         Route::resource('articles', Admin\ArticleController::class)->except('show');
         Route::resource('categories', Admin\CategoryController::class)->except('show');
         Route::resource('products', Admin\ProductController::class)->except('show');
+        Route::get('/products/{product}/releases', [Admin\ProductReleaseController::class, 'index'])->name('products.releases.index');
+        Route::post('/products/{product}/releases', [Admin\ProductReleaseController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('products.releases.store');
+        Route::delete('/products/{product}/releases/{release}', [Admin\ProductReleaseController::class, 'destroy'])->name('products.releases.destroy');
         Route::post('/uploads/images', Admin\ImageUploadController::class)
             ->middleware('throttle:30,1')
             ->name('uploads.images');

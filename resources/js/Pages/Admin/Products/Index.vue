@@ -58,6 +58,7 @@ function applyFilters() {
                         <td class="px-4 py-3"><StatusBadge :status="product.status" /></td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
                             <a v-if="product.publicUrl" :href="product.publicUrl" target="_blank" rel="noopener" class="mr-3 text-slate-500 hover:text-slate-900">Lihat</a>
+                            <Link :href="product.releasesUrl" class="mr-3 text-slate-500 hover:text-slate-900">Rilis</Link>
                             <Link :href="product.editUrl" class="font-medium text-brand-700 hover:text-brand-900">Ubah</Link>
                         </td>
                     </tr>

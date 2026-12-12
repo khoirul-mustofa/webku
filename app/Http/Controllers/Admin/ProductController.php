@@ -44,6 +44,7 @@ class ProductController extends Controller
                 'version' => $product->version,
                 'status' => $product->status,
                 'editUrl' => route('admin.products.edit', $product),
+                'releasesUrl' => route('admin.products.releases.index', $product),
                 'publicUrl' => $product->status === Product::STATUS_ACTIVE ? route('products.show', $product->slug) : null,
             ]);
 
@@ -138,6 +139,7 @@ class ProductController extends Controller
                 'status' => $product->status,
                 'publicUrl' => $product->status === Product::STATUS_ACTIVE ? route('products.show', $product->slug) : null,
                 'updateUrl' => route('admin.products.update', $product),
+                'releasesUrl' => route('admin.products.releases.index', $product),
                 'destroyUrl' => route('admin.products.destroy', $product),
             ] : null,
             'storeUrl' => route('admin.products.store'),

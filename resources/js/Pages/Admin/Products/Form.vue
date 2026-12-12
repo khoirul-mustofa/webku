@@ -68,6 +68,7 @@ function destroy() {
         <template #actions>
             <div class="flex items-center gap-3">
                 <StatusBadge v-if="product" :status="product.status" />
+                <Link v-if="product" :href="product.releasesUrl" class="btn-secondary">Rilis &amp; unduhan</Link>
                 <a v-if="product?.publicUrl" :href="product.publicUrl" target="_blank" rel="noopener" class="btn-secondary">Lihat di situs</a>
             </div>
         </template>
