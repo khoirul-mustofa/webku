@@ -147,6 +147,44 @@ class ProductManagementTest extends TestCase
         $this->assertNull($product->fresh()->license_edition);
     }
 
+    public function test_sale_price_must_be_cheaper_and_its_end_is_stored_in_utc(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post('/admin/products', $this->validPayload(['sale_price' => 149000]))
+            ->assertSessionHasErrors(['sale_price' => 'Harga promo harus lebih murah dari harga normal.']);
+
+        $this->actingAs($admin)
+            ->post('/admin/products', $this->validPayload(['sale_price' => 99000, 'sale_ends_at' => now('Asia/Jakarta')->subHour()->format('Y-m-d\TH:i')]))
+            ->assertSessionHasErrors('sale_ends_at');
+
+        $end = now('Asia/Jakarta')->addDays(3)->startOfMinute();
+
+        $this->actingAs($admin)
+            ->post('/admin/products', $this->validPayload(['sale_price' => 99000, 'sale_ends_at' => $end->format('Y-m-d\TH:i')]))
+            ->assertSessionHasNoErrors();
+
+        $product = Product::sole();
+        $this->assertSame(99000, $product->sale_price);
+        $this->assertTrue($product->sale_ends_at->equalTo($end));
+        $this->assertSame('UTC', $product->sale_ends_at->timezoneName);
+        $this->assertTrue($product->isOnSale());
+    }
+
+    public function test_clearing_the_sale_price_also_clears_its_end(): void
+    {
+        $product = Product::factory()->create(['price' => 149000, 'sale_price' => 99000, 'sale_ends_at' => now()->addDay()]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->put('/admin/products/'.$product->id, $this->validPayload(['slug' => $product->slug, 'sale_price' => null, 'sale_ends_at' => now('Asia/Jakarta')->addDay()->format('Y-m-d\TH:i')]))
+            ->assertSessionHasNoErrors();
+
+        $product->refresh();
+        $this->assertNull($product->sale_price);
+        $this->assertNull($product->sale_ends_at);
+    }
+
     public function test_admin_can_delete_product(): void
     {
         $product = Product::factory()->create();

@@ -59,11 +59,12 @@ class ProductController extends Controller
                     'url' => $url,
                     'image' => $shareImage,
                     'screenshot' => $images ?: null,
-                    'offers' => [
+                    'offers' => array_filter([
                         '@type' => 'Offer',
-                        'price' => (string) $product->price,
+                        'price' => (string) $product->currentPrice(),
                         'priceCurrency' => $product->currency,
-                    ],
+                        'priceValidUntil' => $product->isOnSale() ? $product->sale_ends_at?->toDateString() : null,
+                    ], fn (mixed $value): bool => $value !== null),
                 ], fn (mixed $value): bool => $value !== null),
             ),
         ]);

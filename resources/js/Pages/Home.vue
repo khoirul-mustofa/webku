@@ -96,7 +96,12 @@ const trustPoints = [
                                 <p class="truncate font-semibold text-slate-900">{{ featuredProduct.name }}</p>
                                 <p class="truncate text-sm text-slate-500">{{ featuredProduct.tagline }}</p>
                             </div>
-                            <p class="shrink-0 font-semibold tabular-nums text-slate-900">{{ featuredProduct.formattedPrice }}</p>
+                            <p class="shrink-0 text-right tabular-nums">
+                                <span v-if="featuredProduct.formattedRegularPrice" class="block text-xs text-slate-400 line-through">
+                                    <span class="sr-only">Harga normal</span>{{ featuredProduct.formattedRegularPrice }}
+                                </span>
+                                <span class="font-semibold text-slate-900">{{ featuredProduct.formattedPrice }}</span>
+                            </p>
                         </div>
                     </div>
 

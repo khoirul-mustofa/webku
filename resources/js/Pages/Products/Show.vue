@@ -37,7 +37,12 @@ const benefits = ['Lisensi berlaku selamanya untuk versi yang dibeli', 'Gratis u
                         </ul>
                         <!-- Mobile: harga & tombol beli langsung terlihat; kartu lengkap ada di bawah. -->
                         <div class="mt-5 flex items-center gap-4 lg:hidden">
-                            <p class="text-2xl font-bold tabular-nums tracking-tight text-slate-900">{{ product.formattedPrice }}</p>
+                            <p class="tabular-nums">
+                                <span v-if="product.formattedRegularPrice" class="block text-sm text-slate-400 line-through">
+                                    <span class="sr-only">Harga normal</span>{{ product.formattedRegularPrice }}
+                                </span>
+                                <span class="text-2xl font-bold tracking-tight text-slate-900">{{ product.formattedPrice }}</span>
+                            </p>
                             <a href="#ringkasan-harga" class="btn-primary px-5 py-2.5">Beli</a>
                         </div>
                     </div>
@@ -58,8 +63,15 @@ const benefits = ['Lisensi berlaku selamanya untuk versi yang dibeli', 'Gratis u
                 <aside id="ringkasan-harga" class="scroll-mt-24 lg:sticky lg:top-24 lg:self-start" aria-label="Ringkasan harga">
                     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
                         <div class="p-6">
-                            <p class="text-sm font-medium text-slate-500">Harga lisensi</p>
+                            <div class="flex items-center justify-between gap-3">
+                                <p class="text-sm font-medium text-slate-500">Harga lisensi</p>
+                                <span v-if="product.formattedRegularPrice" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Promo</span>
+                            </div>
+                            <p v-if="product.formattedRegularPrice" class="mt-1 text-sm tabular-nums text-slate-400 line-through">
+                                <span class="sr-only">Harga normal</span>{{ product.formattedRegularPrice }}
+                            </p>
                             <p class="mt-1 text-3xl font-bold tabular-nums tracking-tight text-slate-900">{{ product.formattedPrice }}</p>
+                            <p v-if="product.saleEndsAt" class="mt-1 text-sm font-medium text-amber-800">Promo berakhir {{ product.saleEndsAt }}</p>
                             <p class="mt-1 text-sm text-slate-500">Sekali bayar, tanpa langganan.</p>
 
                             <Alert v-if="page.props.flash.error" tone="error" class="mt-5">{{ page.props.flash.error }}</Alert>

@@ -6,6 +6,7 @@ use App\Enums\LicenseEdition;
 use App\Models\Product;
 use App\Rules\UploadedImagePath;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class ProductRequest extends FormRequest
@@ -43,6 +44,12 @@ class ProductRequest extends FormRequest
             $attributes['license_edition'] = null;
         }
 
+        if (array_key_exists('sale_price', $attributes) && $attributes['sale_price'] === null) {
+            $attributes['sale_ends_at'] = null;
+        } elseif (filled($attributes['sale_ends_at'] ?? null)) {
+            $attributes['sale_ends_at'] = Carbon::parse($attributes['sale_ends_at'], config('app.display_timezone'))->utc();
+        }
+
         return $attributes;
     }
 
@@ -63,6 +70,10 @@ class ProductRequest extends FormRequest
             'description' => ['required', 'string', 'max:100000'],
             // Rupiah utuh (integer), bukan float. Batas atas mencegah salah ketik nominal.
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
+            // Promo (RTD-068): harus lebih murah dari harga normal; batas waktu opsional.
+            'sale_price' => ['nullable', 'integer', 'min:0', 'lt:price'],
+            // Input memakai zona waktu tampilan, jadi pembandingnya juga.
+            'sale_ends_at' => ['nullable', 'date', 'after:'.now(config('app.display_timezone'))->format('Y-m-d H:i:s')],
             'version' => ['nullable', 'string', 'max:30'],
             // Kosong berarti tanpa batas aktivasi (ADR 0004).
             'activation_limit' => ['nullable', 'integer', 'min:1', 'max:1000'],
@@ -90,6 +101,8 @@ class ProductRequest extends FormRequest
             'gallery.*.alt' => 'teks alternatif',
             'description' => 'deskripsi',
             'price' => 'harga',
+            'sale_price' => 'harga promo',
+            'sale_ends_at' => 'akhir promo',
             'version' => 'versi',
             'activation_limit' => 'batas aktivasi',
             'app_code' => 'kode aplikasi',
@@ -109,6 +122,8 @@ class ProductRequest extends FormRequest
             'slug.regex' => 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.',
             'gallery.max' => 'Galeri maksimal :max gambar.',
             'gallery.*.path.distinct' => 'Gambar yang sama tidak boleh dimasukkan dua kali.',
+            'sale_price.lt' => 'Harga promo harus lebih murah dari harga normal.',
+            'sale_ends_at.after' => 'Akhir promo harus di masa mendatang. Kosongkan bila promo sudah selesai.',
         ];
     }
 }

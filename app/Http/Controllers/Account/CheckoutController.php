@@ -26,7 +26,7 @@ class CheckoutController extends Controller
     {
         $product = Product::active()->where('slug', $slug)->firstOrFail();
 
-        if ($product->price <= 0) {
+        if ($product->currentPrice() <= 0) {
             return back()->with('error', 'Produk ini belum bisa dibeli.');
         }
 

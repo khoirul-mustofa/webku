@@ -53,7 +53,7 @@ function applyFilters() {
                         <td class="px-4 py-3">
                             <Link :href="product.editUrl" class="font-medium text-slate-900 hover:text-brand-700">{{ product.name }}</Link>
                         </td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums">{{ product.price }}</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-right tabular-nums">{{ product.price }}<span v-if="product.onSale" class="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Promo</span></td>
                         <td class="px-4 py-3 text-slate-600">{{ product.version ?? '-' }}</td>
                         <td class="px-4 py-3"><StatusBadge :status="product.status" /></td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">

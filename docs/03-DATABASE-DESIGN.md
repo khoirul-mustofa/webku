@@ -28,7 +28,7 @@ Setiap migration harus direview, diuji pada database development/staging, dan me
 |---|---|---|
 | `categories` | `name`, `slug`, `description` | `slug` unique |
 | `articles` | `category_id` (nullable, FK `categories`, null on delete), `author_id` (nullable, FK `users`, null on delete), `title`, `slug`, `excerpt`, `body` (Markdown), `meta_title`, `meta_description`, `status` (`draft`/`published`), `published_at` | `slug` unique; index (`status`, `published_at`) |
-| `products` | `name`, `slug`, `tagline`, `icon_image`, `gallery` (JSON, RTD-060), `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `currency` (char 3, default `IDR`), `version`, `activation_limit` (RTD-044), `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
+| `products` | `name`, `slug`, `tagline`, `icon_image`, `gallery` (JSON, RTD-060), `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `sale_price` + `sale_ends_at` (promo, RTD-068), `currency` (char 3, default `IDR`), `version`, `activation_limit` (RTD-044), `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
 
 Artikel tampil publik hanya jika `status = published` dan `published_at <= now()`. Produk tampil hanya jika `status = active`. Tag, media, dan pricing/versi terpisah masih `Planned`.
 
@@ -136,6 +136,13 @@ Tabel `licenses` (migration `2026_12_11_080614_create_licenses_table`, tanpa `do
 | `created_at`, `updated_at` | timestamp | Index `(user_id, status)` |
 
 Tidak ada kolom mass-assignable; lisensi hanya dibuat oleh `App\Services\Licenses\LicenseIssuer`, di dalam transaksi yang sama dengan perubahan order menjadi `paid`.
+
+## Perubahan RTD-068 (Implemented)
+
+Migration `2026_12_12_070007_add_sale_price_to_products_table` (tanpa `down()`):
+
+- `products.sale_price` (unsigned bigint, nullable): harga promo, wajib lebih kecil dari `price`. Selama promo berlaku, harga ini yang ditagih saat checkout (`Product::currentPrice()`) dan `price` tampil dicoret.
+- `products.sale_ends_at` (timestamp UTC, nullable): akhir promo; setelah lewat, harga otomatis kembali ke `price` tanpa perlu mengubah data. Null berarti promo berlaku sampai dihapus admin.
 
 ## Perubahan RTD-047 (Implemented, ADR 0006)
 

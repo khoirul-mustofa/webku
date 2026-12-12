@@ -47,7 +47,7 @@ class OrderPaymentService
             ->whereBelongsTo($customer)
             ->whereBelongsTo($product)
             ->where('status', OrderStatus::Pending)
-            ->where('amount', $product->price)
+            ->where('amount', $product->currentPrice())
             ->where('currency', $product->currency)
             ->where('expires_at', '>', now()->addMinutes(5))
             ->whereNotNull('payment_url')
@@ -66,7 +66,7 @@ class OrderPaymentService
             'product_name' => $product->name,
             'product_version' => $product->version,
             // Nominal selalu dari database, tidak pernah dari request.
-            'amount' => $product->price,
+            'amount' => $product->currentPrice(),
             'currency' => $product->currency,
             'status' => OrderStatus::Pending,
             'expires_at' => now()->addMinutes(config('services.xendit.session_ttl_minutes')),

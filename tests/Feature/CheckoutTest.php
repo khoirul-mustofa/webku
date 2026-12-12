@@ -69,6 +69,29 @@ class CheckoutTest extends TestCase
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('xnd_development_test:')));
     }
 
+    public function test_checkout_charges_the_sale_price_while_the_promo_runs(): void
+    {
+        $this->fakeCreateSession();
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['price' => 749000, 'sale_price' => 549000, 'sale_ends_at' => now()->addDay()]);
+
+        $this->actingAs($customer)->post('/produk/'.$product->slug.'/beli', [], ['X-Inertia' => 'true'])->assertStatus(409);
+
+        $this->assertSame(549000, Order::sole()->amount);
+        Http::assertSent(fn (Request $request) => $request['amount'] === 549000);
+    }
+
+    public function test_checkout_charges_the_regular_price_after_the_promo_ends(): void
+    {
+        $this->fakeCreateSession();
+        $customer = User::factory()->create();
+        $product = Product::factory()->create(['price' => 749000, 'sale_price' => 549000, 'sale_ends_at' => now()->subMinute()]);
+
+        $this->actingAs($customer)->post('/produk/'.$product->slug.'/beli', [], ['X-Inertia' => 'true'])->assertStatus(409);
+
+        $this->assertSame(749000, Order::sole()->amount);
+    }
+
     public function test_second_purchase_by_same_customer_sends_a_new_customer_reference(): void
     {
         $this->fakeCreateSession();

@@ -29,13 +29,13 @@ class Product extends Model
     public const GALLERY_LIMIT = 8;
 
     protected $fillable = [
-        'name', 'slug', 'tagline', 'icon_image', 'gallery', 'description', 'price', 'currency',
+        'name', 'slug', 'tagline', 'icon_image', 'gallery', 'description', 'price', 'sale_price', 'sale_ends_at', 'currency',
         'version', 'app_code', 'license_edition', 'activation_limit', 'meta_title', 'meta_description', 'status',
     ];
 
     protected function casts(): array
     {
-        return ['price' => 'integer', 'activation_limit' => 'integer', 'gallery' => 'array', 'license_edition' => LicenseEdition::class];
+        return ['price' => 'integer', 'sale_price' => 'integer', 'sale_ends_at' => 'datetime', 'activation_limit' => 'integer', 'gallery' => 'array', 'license_edition' => LicenseEdition::class];
     }
 
     public function iconUrl(): ?string
@@ -87,9 +87,35 @@ class Product extends Model
         $query->where('status', self::STATUS_ACTIVE);
     }
 
+    /** Promo berlaku: harga promo terisi, lebih murah, dan belum lewat batas waktunya (RTD-068). */
+    public function isOnSale(): bool
+    {
+        return $this->sale_price !== null
+            && $this->sale_price < $this->price
+            && ($this->sale_ends_at === null || $this->sale_ends_at->isFuture());
+    }
+
+    /** Harga yang dibayar saat ini; satu-satunya sumber nominal checkout. */
+    public function currentPrice(): int
+    {
+        return $this->isOnSale() ? $this->sale_price : $this->price;
+    }
+
+    /** Harga yang sedang berlaku (promo bila ada). */
     public function formattedPrice(): string
     {
-        return Number::currency($this->price, in: $this->currency, locale: 'id', precision: 0);
+        return $this->formatAmount($this->currentPrice());
+    }
+
+    /** Harga normal untuk ditampilkan dicoret; null bila tidak sedang promo. */
+    public function formattedRegularPrice(): ?string
+    {
+        return $this->isOnSale() ? $this->formatAmount($this->price) : null;
+    }
+
+    private function formatAmount(int $amount): string
+    {
+        return Number::currency($amount, in: $this->currency, locale: 'id', precision: 0);
     }
 
     public function descriptionHtml(): string

@@ -25,9 +25,14 @@ class ProductResource extends JsonResource
             'slug' => $this->slug,
             'tagline' => $this->tagline,
             'url' => route('products.show', $this->slug),
-            'price' => $this->price,
+            'price' => $this->currentPrice(),
             'currency' => $this->currency,
             'formattedPrice' => $this->formattedPrice(),
+            // Harga normal dicoret selama promo (RTD-068); null bila tidak promo.
+            'formattedRegularPrice' => $this->formattedRegularPrice(),
+            'saleEndsAt' => $this->isOnSale()
+                ? $this->sale_ends_at?->timezone(config('app.display_timezone'))->translatedFormat('j F Y, H:i T')
+                : null,
             'version' => $this->version,
             // Tampilan memakai thumbnail; versi penuh hanya untuk galeri dan og:image.
             'iconUrl' => $this->iconThumbUrl(),

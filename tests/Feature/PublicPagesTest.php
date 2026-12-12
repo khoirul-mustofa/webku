@@ -176,6 +176,28 @@ class PublicPagesTest extends TestCase
         $this->get(route('products.show', $draft->slug))->assertNotFound();
     }
 
+    public function test_product_page_shows_the_regular_price_struck_through_during_a_promo(): void
+    {
+        $product = Product::factory()->create(['price' => 749000, 'sale_price' => 549000, 'sale_ends_at' => now()->addDays(2)]);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertOk()
+            ->assertSee('"price":"549000"', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('product.price', 549000)
+                ->where('product.formattedPrice', fn (string $v) => str_contains($v, '549.000'))
+                ->where('product.formattedRegularPrice', fn (string $v) => str_contains($v, '749.000'))
+                ->where('product.saleEndsAt', fn (string $v) => str_ends_with($v, 'WIB')));
+
+        $product->update(['sale_ends_at' => now()->subMinute()]);
+
+        $this->get(route('products.show', $product->slug))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('product.price', 749000)
+                ->where('product.formattedRegularPrice', null)
+                ->where('product.saleEndsAt', null));
+    }
+
     public function test_sitemap_lists_only_public_urls(): void
     {
         $published = Article::factory()->create();
