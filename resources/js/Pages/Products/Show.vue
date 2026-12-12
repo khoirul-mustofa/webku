@@ -22,7 +22,7 @@ function buy() {
             <div class="mt-6 grid gap-10 lg:grid-cols-3">
                 <div class="lg:col-span-2">
                     <div class="flex items-center gap-4">
-                        <div aria-hidden="true" class="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-900 text-2xl font-bold text-white">
+                        <div aria-hidden="true" class="grid size-16 shrink-0 place-items-center rounded-2xl bg-brand-900 text-2xl font-bold text-brand-500">
                             {{ product.name.charAt(0) }}
                         </div>
                         <div>

@@ -20,6 +20,7 @@ Jangan menetapkan nilai token final sebelum disetujui melalui desain.
 ## Token sementara yang dipakai kode (Proposed, RTD-007)
 Didefinisikan di `resources/css/app.css` (`@theme`) agar halaman publik dapat dibangun sebelum desain final:
 - Font: system UI stack (tanpa web font eksternal).
-- Warna brand: `brand-50`, `brand-100`, `brand-600`, `brand-700`, `brand-900` (indigo, OKLCH); neutral memakai palet `slate` Tailwind.
+- Warna brand diturunkan dari logo (RTD-059): `brand-500` `#FF6B2C` (oranye logo, hanya dekoratif/latar navy), `brand-600` `#CC4310` (tombol, teks putih 4,8:1), `brand-700` `#B93D0C` (link/teks, 5,6:1 di putih), `brand-900` `#1B1F3B` (navy logo, hover link), `brand-50`/`brand-100` latar lembut. Oranye logo jangan dipakai untuk teks di atas putih (2,8:1). Neutral memakai palet `slate` Tailwind.
+- Logo: `public/logo.svg` (sumber), komponen `Components/AppLogo.vue` (inline SVG, dekoratif di samping nama situs), favicon `public/favicon.svg` + `favicon.ico` (16/32/48) + `apple-touch-icon.png` (180), `logo-512.png` untuk `og:image` default. Ubah semuanya bersamaan.
 - Radius kartu `rounded-xl`, tombol `rounded-lg`; container `max-w-6xl`, artikel `max-w-3xl`.
 Ganti nilai ini saat token FigCraft disetujui.

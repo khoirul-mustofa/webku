@@ -6,7 +6,7 @@ defineProps({ product: { type: Object, required: true } });
 
 <template>
     <article class="group relative flex flex-col rounded-xl border border-slate-200 bg-white p-6 transition hover:border-brand-100 hover:shadow-md">
-        <div aria-hidden="true" class="grid size-12 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 text-lg font-bold text-white">
+        <div aria-hidden="true" class="grid size-12 place-items-center rounded-xl bg-brand-900 text-lg font-bold text-brand-500">
             {{ product.name.charAt(0) }}
         </div>
         <h3 class="mt-4 text-lg font-semibold text-slate-900 group-hover:text-brand-700">
