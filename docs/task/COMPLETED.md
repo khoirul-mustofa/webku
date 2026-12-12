@@ -435,3 +435,15 @@ Verifikasi:
 - Masalah: deploy RTD-047 gagal karena server staging tidak bisa membuka koneksi HTTPS keluar ke GitHub (juga Google; API Xendit tetap terjangkau). Situs sempat 503 karena maintenance mode sudah menyala, lalu dipulihkan dengan `artisan up`.
 - Perbaikan: `scripts/deploy-staging.sh` mengirim `main` sebagai git bundle lewat SSH sebelum maintenance mode, lalu server `git fetch` dari bundle itu. Composer tidak butuh internet selama `composer.lock` tidak berubah; perubahan dependency PHP butuh akses Packagist (ditangani saat terjadi).
 
+## RTD-065: Web School 3.0.0 memakai server lisensi RakitIde
+
+- Owner/agent: Claude Code (2026-12-12), ADR 0006
+- Repo: `web-school` (lokal `../web-school`), PR khoirul-mustofa/web-school#1 ke branch `dev`
+- Scope: Lite dan Pro wajib kunci lisensi (kunci `LITE` dan opsi Lite tanpa kunci di installer dihapus); edisi dari klaim `edition` token; klaim `aud` dan `app` dicek; public key RakitIde ikut git; token sah terakhir disimpan di `storage/app/license_state.json`; masa tenggang 14 hari lalu panel admin terkunci ke `Admin/LicenseRequired` (website publik tetap tampil); URL lama diganti `rakitide.my.id`; versi 3.0.0, CHANGELOG, panduan instalasi.
+- Non-goals: mode demo (RTD-066), paket rilis/unduhan ber-watermark (RTD-064), enkripsi kode.
+
+Verifikasi:
+- `vendor/bin/phpunit tests/Feature/LicenseServiceTest.php`: 11 lulus (test pertama di repo itu; menemukan bug selisih hari bertanda di Carbon 3 yang membuat masa tenggang tidak pernah habis).
+- `npm run build` sukses.
+- End-to-end ke server RakitIde lokal (data uji dihapus setelahnya): aktivasi Web School Lite berhasil, status `lite`, domain kedua ditolak karena kuota 1 domain.
+
