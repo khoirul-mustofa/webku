@@ -1,14 +1,22 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import ArticleCard from '@/Components/ArticleCard.vue';
 import EmptyState from '@/Components/EmptyState.vue';
 import ProductCard from '@/Components/ProductCard.vue';
+import ProductIcon from '@/Components/ProductIcon.vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 
-defineProps({
+const props = defineProps({
     articles: { type: Array, required: true },
     products: { type: Array, required: true },
 });
+
+/** Utamakan produk yang punya screenshot agar visual hero tidak kosong. */
+const featuredProduct = computed(() => props.products.find((product) => product.coverUrl) ?? props.products[0] ?? null);
+const featuredArticle = computed(() => props.articles[0] ?? null);
+
+const heroHighlights = ['Lisensi resmi', 'Update 1 tahun', 'Pembayaran aman via Xendit'];
 
 /** Klaim di sini harus sesuai perilaku sistem dan Kebijakan Refund. */
 const trustPoints = [
@@ -38,18 +46,79 @@ const trustPoints = [
 
 <template>
     <PublicLayout>
-        <section class="border-b border-slate-200 bg-gradient-to-b from-brand-50 to-white">
-            <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-                <p class="text-sm font-semibold uppercase tracking-wider text-brand-700">Belajar &amp; membangun</p>
-                <h1 class="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-                    Tutorial pemrograman yang jelas, dan aplikasi siap pakai untuk bisnis Anda.
-                </h1>
-                <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
-                    {{ $page.props.appName }} menyajikan artikel berbahasa Indonesia seputar Laravel, frontend, dan DevOps, serta aplikasi digital berlisensi yang bisa langsung digunakan.
-                </p>
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <Link href="/artikel" class="rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">Baca artikel</Link>
-                    <Link href="/produk" class="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50">Lihat produk</Link>
+        <section class="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-brand-50 via-white to-white">
+            <!-- Motif kepingan logo sebagai latar dekoratif. -->
+            <svg aria-hidden="true" viewBox="0 0 200 200" class="pointer-events-none absolute -right-24 -top-24 hidden size-[34rem] text-brand-100/70 lg:block">
+                <path fill="currentColor" d="M95 76H38A57 57 0 0 1 95 19Z M95 88V145A57 57 0 0 1 38 88Z M105 88H162A57 57 0 0 1 105 145Z" />
+                <path fill="currentColor" class="text-brand-500/20" d="M112 69V12A57 57 0 0 1 169 69Z" />
+            </svg>
+
+            <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+                <div>
+                    <p class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 shadow-sm ring-1 ring-brand-100">
+                        <span aria-hidden="true" class="size-1.5 rounded-full bg-brand-500" />
+                        Belajar &amp; membangun
+                    </p>
+                    <h1 class="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:leading-[1.1]">
+                        Tutorial pemrograman yang jelas, dan <span class="text-brand-600">aplikasi siap pakai</span> untuk bisnis Anda.
+                    </h1>
+                    <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
+                        {{ $page.props.appName }} menyajikan artikel berbahasa Indonesia seputar Laravel, frontend, dan DevOps, serta aplikasi digital berlisensi yang bisa langsung digunakan.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        <Link href="/produk" class="btn-primary px-5 py-3">Lihat produk</Link>
+                        <Link href="/artikel" class="btn-secondary px-5 py-3">Baca artikel</Link>
+                    </div>
+                    <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+                        <li v-for="item in heroHighlights" :key="item" class="flex items-center gap-1.5">
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="size-4 text-brand-600">
+                                <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd" />
+                            </svg>
+                            {{ item }}
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Visual hero dari data asli: produk dan artikel terbaru. Dekoratif; konten yang sama ada di bawah. -->
+                <div v-if="featuredProduct || featuredArticle" aria-hidden="true" class="relative mx-auto hidden w-full max-w-md lg:block">
+                    <div class="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-brand-500/15 via-transparent to-brand-900/10 blur-2xl" />
+
+                    <div v-if="featuredProduct" class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
+                        <div class="aspect-[16/10] bg-brand-900">
+                            <img v-if="featuredProduct.coverUrl" :src="featuredProduct.coverUrl" alt="" class="size-full object-cover object-top" />
+                            <div v-else class="grid size-full place-items-center">
+                                <ProductIcon :product="featuredProduct" class="size-20 rounded-3xl text-4xl ring-1 ring-white/15" />
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-4">
+                            <ProductIcon :product="featuredProduct" class="size-10 rounded-xl text-base" />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-semibold text-slate-900">{{ featuredProduct.name }}</p>
+                                <p class="truncate text-sm text-slate-500">{{ featuredProduct.tagline }}</p>
+                            </div>
+                            <p class="shrink-0 font-semibold tabular-nums text-slate-900">{{ featuredProduct.formattedPrice }}</p>
+                        </div>
+                    </div>
+
+                    <div v-if="featuredArticle" class="relative mt-4 ml-auto w-4/5 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl shadow-slate-900/10 backdrop-blur" :class="featuredProduct ? '-mr-6' : ''">
+                        <p class="flex items-center gap-2 text-xs text-slate-500">
+                            <span v-if="featuredArticle.category" class="rounded-full bg-brand-50 px-2 py-0.5 font-medium text-brand-700">{{ featuredArticle.category.name }}</span>
+                            Artikel terbaru
+                        </p>
+                        <p class="mt-2 line-clamp-2 font-semibold leading-snug text-slate-900">{{ featuredArticle.title }}</p>
+                    </div>
+
+                    <div class="absolute -left-8 top-6 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg shadow-slate-900/10">
+                        <span class="grid size-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.03 5.91c-.57-.1-1.17.03-1.58.44L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.82c0-.6.24-1.17.66-1.59l6.4-6.4c.41-.41.54-1.01.44-1.58A6 6 0 1 1 21.75 8.25Z" />
+                            </svg>
+                        </span>
+                        <span class="text-xs leading-tight">
+                            <span class="block font-semibold text-slate-900">Kunci lisensi terkirim</span>
+                            <span class="text-slate-500">otomatis setelah bayar</span>
+                        </span>
+                    </div>
                 </div>
             </div>
         </section>

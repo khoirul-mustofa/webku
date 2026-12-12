@@ -29,6 +29,12 @@ class ProductResource extends JsonResource
             'currency' => $this->currency,
             'formattedPrice' => $this->formattedPrice(),
             'version' => $this->version,
+            'iconUrl' => $this->iconUrl(),
+            'coverUrl' => $this->coverUrl(),
+            'gallery' => $this->when($this->withDescription, fn () => array_map(
+                fn (array $image): array => ['url' => $image['url'], 'alt' => $image['alt']],
+                $this->galleryImages(),
+            )),
             // HTML sudah disanitasi di server (Markdown, html_input=escape).
             'descriptionHtml' => $this->when($this->withDescription, fn () => $this->descriptionHtml()),
         ];

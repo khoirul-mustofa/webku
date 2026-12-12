@@ -37,6 +37,8 @@ class ProductController extends Controller
             return redirect()->route('products.show', $moved->slug, 301);
         }
         $url = route('products.show', $product->slug);
+        $images = array_map(fn (array $image): string => url($image['url']), $product->galleryImages());
+        $shareImage = $images[0] ?? ($product->iconUrl() ? url($product->iconUrl()) : null);
 
         return Inertia::render('Products/Show', [
             'product' => (new ProductResource($product))->withDescription()->resolve(),
@@ -45,7 +47,9 @@ class ProductController extends Controller
                 description: $product->seoDescription(),
                 canonical: $url,
                 type: 'product',
-                jsonLd: [
+                image: $shareImage,
+                // Kunci bernilai null (versi, gambar) dibuang agar JSON-LD tetap valid.
+                jsonLd: array_filter([
                     '@context' => 'https://schema.org',
                     '@type' => 'SoftwareApplication',
                     'name' => $product->name,
@@ -53,12 +57,14 @@ class ProductController extends Controller
                     'applicationCategory' => 'BusinessApplication',
                     'softwareVersion' => $product->version,
                     'url' => $url,
+                    'image' => $shareImage,
+                    'screenshot' => $images ?: null,
                     'offers' => [
                         '@type' => 'Offer',
                         'price' => (string) $product->price,
                         'priceCurrency' => $product->currency,
                     ],
-                ],
+                ], fn (mixed $value): bool => $value !== null),
             ),
         ]);
     }

@@ -394,3 +394,14 @@ Verifikasi:
 - `php artisan test`: 164 lulus; `npm run build` sukses.
 - SVG dirender berdampingan dengan PNG asli: bentuk dan warna sama.
 - Browser lokal: beranda, `/produk`, `/login`, dashboard admin (editor demo); tombol `#CC4310` dengan teks putih 4,8:1, link `#B93D0C` 5,6:1.
+
+## RTD-060: Ikon dan galeri screenshot produk, pemolesan tampilan publik
+
+- Owner/agent: Claude Code (2026-12-12)
+- Branch: `feat/RTD-060-product-media`
+- Scope: kolom `products.icon_image` + `products.gallery` (JSON, maks 8, alt per gambar), aturan validasi `UploadedImagePath` (dipakai juga sampul artikel), field ikon + `GalleryField` (unggah banyak, geser urutan, alt, hapus) di form admin produk; kartu produk bersampul, halaman produk dengan galeri + lightbox dan kartu harga baru, `og:image` dan JSON-LD `screenshot`; hero beranda dua kolom dari data asli, sampul cadangan kartu artikel.
+- Non-goals: hapus otomatis file yang tidak lagi dipakai, crop di browser, video.
+
+Verifikasi:
+- `php artisan test`: 174 lulus (10 baru di `tests/Feature/ProductMediaTest.php`); Pint lulus; `npm run build` sukses.
+- Browser lokal (data contoh, dihapus setelahnya): admin menggeser urutan, mengunggah screenshot baru, mengisi alt, menyimpan; urutan tersimpan benar. Halaman produk 1280px dan 390px, lightbox (klik, panah, Esc, fokus kembali), beranda 1280px dan 390px tanpa overflow horizontal.

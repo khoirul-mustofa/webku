@@ -3,11 +3,9 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Article;
-use App\Support\ImageUploader;
-use Closure;
+use App\Rules\UploadedImagePath;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ArticleRequest extends FormRequest
@@ -32,14 +30,7 @@ class ArticleRequest extends FormRequest
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
             'excerpt' => ['nullable', 'string', 'max:500'],
             // Hanya path hasil upload yang benar-benar ada; mencegah form menunjuk file sembarang.
-            'cover_image' => [
-                'bail', 'nullable', 'string', 'max:255', 'regex:'.ImageUploader::PATH_PATTERN,
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! Storage::disk('public')->exists($value)) {
-                        $fail('Gambar sampul tidak ditemukan. Unggah ulang gambarnya.');
-                    }
-                },
-            ],
+            'cover_image' => ['nullable', new UploadedImagePath],
             'body' => ['required', 'string', 'max:100000'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
