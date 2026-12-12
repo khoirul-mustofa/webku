@@ -26,6 +26,7 @@ const form = useForm({
     price: props.product?.price ?? '',
     sale_price: props.product?.sale_price ?? '',
     sale_ends_at: props.product?.sale_ends_at ?? '',
+    renewal_price: props.product?.renewal_price ?? '',
     version: props.product?.version ?? '',
     activation_limit: props.product?.activation_limit ?? '',
     app_code: props.product?.app_code ?? '',
@@ -44,12 +45,14 @@ function rupiah(input) {
 
 const pricePreview = computed(() => rupiah(form.price));
 const salePricePreview = computed(() => rupiah(form.sale_price));
+const renewalPricePreview = computed(() => rupiah(form.renewal_price));
 
 /** `url` hanya untuk pratinjau; server menerima path + alt. */
 form.transform((data) => ({
     ...data,
     icon_image: data.icon_image || null,
     app_code: data.app_code || null,
+    renewal_price: data.renewal_price === '' || data.renewal_price === null ? null : data.renewal_price,
     sale_price: data.sale_price === '' || data.sale_price === null ? null : data.sale_price,
     sale_ends_at: data.sale_price === '' || data.sale_price === null ? null : data.sale_ends_at || null,
     license_edition: data.app_code ? data.license_edition || null : null,
@@ -143,6 +146,10 @@ function destroy() {
                             <input id="sale_ends_at" v-model="form.sale_ends_at" type="datetime-local" :disabled="form.sale_price === '' || form.sale_price === null" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
                         </FormField>
                     </div>
+
+                    <FormField id="renewal_price" label="Harga perpanjangan update (opsional)" :error="form.errors.renewal_price" :hint="renewalPricePreview ? `${renewalPricePreview} per tahun. Ditawarkan ke pemegang lisensi 60 hari sebelum masa update berakhir.` : 'Kosongkan bila perpanjangan tidak dijual.'" v-slot="{ describedby, invalid }">
+                        <input id="renewal_price" v-model="form.renewal_price" type="number" inputmode="numeric" min="1" step="1" placeholder="Tidak dijual" class="form-input tabular-nums" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
 
                     <FormField id="version" label="Versi" :error="form.errors.version" v-slot="{ describedby, invalid }">
                         <input id="version" v-model="form.version" type="text" maxlength="30" placeholder="1.0.0" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />

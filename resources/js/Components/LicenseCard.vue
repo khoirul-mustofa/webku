@@ -27,13 +27,13 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
 const releasing = ref(null);
 const releaseError = ref('');
 
-const upgrading = ref(false);
+const paying = ref(null);
 
-function upgrade() {
-    router.post(props.license.upgrade.url, {}, {
+function pay(kind, url) {
+    router.post(url, {}, {
         preserveScroll: true,
-        onStart: () => (upgrading.value = true),
-        onFinish: () => (upgrading.value = false),
+        onStart: () => (paying.value = kind),
+        onFinish: () => (paying.value = null),
     });
 }
 
@@ -92,9 +92,20 @@ function release(activation) {
                     <p class="font-semibold text-slate-900">Upgrade ke {{ license.upgrade.productName }}</p>
                     <p class="text-slate-600">Cukup bayar selisihnya <span class="font-semibold tabular-nums text-slate-900">{{ license.upgrade.price }}</span>. Kunci dan domain tetap sama.</p>
                 </div>
-                <button type="button" class="btn-primary text-sm" :disabled="upgrading" @click="upgrade">{{ upgrading ? 'Menyiapkan pembayaran…' : 'Upgrade sekarang' }}</button>
+                <button type="button" class="btn-primary text-sm" :disabled="paying !== null" @click="pay('upgrade', license.upgrade.url)">{{ paying === 'upgrade' ? 'Menyiapkan pembayaran…' : 'Upgrade sekarang' }}</button>
             </div>
             <p class="mt-2 text-xs text-slate-500">Setelah lunas, buka pengaturan lisensi di aplikasi lalu aktifkan ulang kunci yang sama agar fitur Pro terbuka.</p>
+        </div>
+
+        <div v-if="license.renewal" class="mt-4 rounded-lg bg-amber-50 p-3 ring-1 ring-inset ring-amber-200 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0 text-sm">
+                    <p class="font-semibold text-slate-900">{{ license.hasUpdates ? 'Masa update segera berakhir' : 'Masa update sudah berakhir' }}</p>
+                    <p class="text-slate-600">Perpanjang 1 tahun <span class="font-semibold tabular-nums text-slate-900">{{ license.renewal.price }}</span>, update sampai sekitar {{ license.renewal.newUntil }}.</p>
+                </div>
+                <button type="button" class="btn-primary text-sm" :disabled="paying !== null" @click="pay('renewal', license.renewal.url)">{{ paying === 'renewal' ? 'Menyiapkan pembayaran…' : 'Perpanjang' }}</button>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Tanpa perpanjangan, aplikasi tetap bisa dipakai selamanya. Perpanjangan membuka versi baru dan dukungan.</p>
         </div>
 
         <div v-if="license.activations" class="mt-4 border-t border-slate-100 pt-4">

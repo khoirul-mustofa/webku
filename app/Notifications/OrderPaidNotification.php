@@ -58,6 +58,12 @@ class OrderPaidNotification extends Notification implements ShouldQueue
                     ->line('Update gratis sampai '.$license->updates_until->timezone($timezone)->translatedFormat('d M Y').'.')
                     ->line('Buka pengaturan lisensi di aplikasi, lalu aktifkan ulang kunci yang sama agar fitur Pro terbuka.');
             }
+        } elseif ($order->type === OrderType::Renewal) {
+            if ($license?->isActive() && $order->license_changes !== null) {
+                $message
+                    ->line('Masa update lisensi Anda diperpanjang sampai **'.$license->updates_until->timezone($timezone)->translatedFormat('d M Y').'**.')
+                    ->line('Versi baru yang dirilis selama masa itu bisa diunduh dari halaman akun Anda. Kunci lisensi tetap sama.');
+            }
         } elseif ($license?->isActive()) {
             $message
                 ->line('**Kunci lisensi:** `'.$license->key.'`')

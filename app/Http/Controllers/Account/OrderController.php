@@ -7,6 +7,7 @@ use App\Enums\OrderType;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Licenses\LicenseRenewer;
 use App\Services\Licenses\LicenseUpgrader;
 use App\Services\Payments\OrderPaymentService;
 use App\Services\Payments\PaymentGatewayException;
@@ -22,7 +23,7 @@ class OrderController extends Controller
      * Halaman pesanan, juga tujuan kembali dari Xendit. Redirect dari Xendit bukan bukti bayar:
      * order yang masih menunggu dicek ulang ke API Xendit (paling sering sekali per 10 detik).
      */
-    public function show(Request $request, Order $order, OrderPaymentService $payments, LicenseUpgrader $upgrader): Response
+    public function show(Request $request, Order $order, OrderPaymentService $payments, LicenseUpgrader $upgrader, LicenseRenewer $renewer): Response
     {
         abort_unless($order->user_id === $request->user()->id, 404);
 
@@ -36,14 +37,14 @@ class OrderController extends Controller
             }
         }
 
-        // Order upgrade menampilkan lisensi yang di-upgrade (RTD-063).
-        $relation = $order->type === OrderType::Upgrade ? 'targetLicense' : 'license';
+        // Order upgrade/perpanjangan menampilkan lisensi yang diubahnya (RTD-063, RTD-069).
+        $relation = $order->type === OrderType::Purchase ? 'license' : 'targetLicense';
         $order->load([$relation.'.activeActivations', ...collect(AccountController::releaseRelations())->mapWithKeys(fn ($callback, $key) => [$relation.'.'.$key => $callback])->all()]);
         $license = $order->relatedLicense();
 
         return Inertia::render('Account/Orders/Show', [
             'order' => self::present($order),
-            'license' => $license ? AccountController::presentLicense($license, $upgrader->quote($license)) : null,
+            'license' => $license ? AccountController::presentLicense($license, $upgrader->quote($license), $renewer->quote($license)) : null,
             'checkFailed' => $checkFailed,
             'seo' => Seo::make(title: 'Pesanan '.$order->reference, noindex: true),
         ]);

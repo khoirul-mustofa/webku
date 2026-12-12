@@ -447,6 +447,17 @@ Verifikasi:
 - `npm run build` sukses.
 - End-to-end ke server RakitIde lokal (data uji dihapus setelahnya): aktivasi Web School Lite berhasil, status `lite`, domain kedua ditolak karena kuota 1 domain.
 
+## RTD-069: Perpanjangan masa update tahunan
+
+- Owner/agent: Claude Code (2026-12-12), disetujui pemilik produk ("kerjakan", 2026-12-12)
+- Branch: `feat/RTD-069-perpanjangan-update`
+- Scope: `products.renewal_price` (form admin), `licenses.renewal_reminded_for`; order `type=renewal`; `LicenseRenewer` (penawaran 60 hari sebelum berakhir, terapkan +1 tahun saat lunas, kembalikan saat refund); `POST /akun/lisensi/{license}/perpanjang`; kotak perpanjangan di kartu lisensi; email lunas dan refund khusus perpanjangan; `licenses:remind-renewal` terjadwal harian (pengingat 14 hari sebelum berakhir, sekali per masa update); Syarat & Ketentuan dan Kebijakan Refund menyebut perpanjangan dan upgrade.
+- Non-goals: perpanjangan otomatis (auto-debit), diskon perpanjangan dini.
+
+Verifikasi:
+- `php artisan test`: 222 lulus (7 baru di `tests/Feature/LicenseRenewalTest.php`); Pint lulus; `npm run build` sukses.
+- Browser lokal 390 px (data uji dihapus setelahnya): kotak perpanjangan di kartu lisensi `/akun`.
+
 ## RTD-063: Upgrade lisensi Lite ke Pro
 
 - Owner/agent: Claude Code (2026-12-12), ADR 0006 bagian 2, harga disetujui pemilik produk (Lite Rp299.000, Pro Rp749.000, selisih Rp450.000)

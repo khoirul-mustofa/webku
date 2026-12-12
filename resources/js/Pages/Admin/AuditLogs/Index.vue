@@ -70,6 +70,7 @@ const fields = {
     price: 'Harga',
     sale_price: 'Harga promo',
     sale_ends_at: 'Akhir promo',
+    renewal_price: 'Harga perpanjangan',
     version: 'Versi',
     meta_title: 'Meta title',
     meta_description: 'Meta description',

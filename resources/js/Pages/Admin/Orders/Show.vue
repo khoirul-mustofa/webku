@@ -38,8 +38,8 @@ function refund() {
                     <OrderStatusBadge :status="order.status" :label="order.statusLabel" />
                 </div>
 
-                <Alert v-if="order.upgradeNotApplied" tone="warning" class="mt-4">
-                    Upgrade ini sudah dibayar tetapi tidak diterapkan, karena lisensinya sudah Pro atau dicabut saat pembayaran masuk. Hubungi pembeli dan pertimbangkan refund.
+                <Alert v-if="order.licenseChangeNotApplied" tone="warning" class="mt-4">
+                    {{ order.typeLabel }} ini sudah dibayar tetapi tidak diterapkan ke lisensi, karena lisensinya sudah berubah (mis. sudah Pro atau dicabut) saat pembayaran masuk. Hubungi pembeli dan pertimbangkan refund.
                 </Alert>
 
                 <dl class="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
@@ -97,7 +97,7 @@ function refund() {
             <section v-if="refundUrl" class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="refund-title">
                 <h2 id="refund-title" class="text-base font-semibold text-slate-900">Refund</h2>
                 <p class="mt-1 text-sm text-slate-600">
-                    Kembalikan dana dulu lewat dashboard Xendit (cari ID pembayaran di atas), lalu catat di sini. Sistem akan {{ order.isUpgrade ? 'mengembalikan lisensi ke Lite' : 'mencabut lisensi' }}, mencatat audit log, dan mengirim email ke pembeli.
+                    Kembalikan dana dulu lewat dashboard Xendit (cari ID pembayaran di atas), lalu catat di sini. Sistem akan {{ { upgrade: 'mengembalikan lisensi ke Lite', renewal: 'mengembalikan masa update lisensi', purchase: 'mencabut lisensi' }[order.type] }}, mencatat audit log, dan mengirim email ke pembeli.
                 </p>
                 <Alert v-if="order.refundWindowPassed" tone="warning" class="mt-4">
                     Batas pengajuan refund {{ refundWindowDays }} hari sudah lewat ({{ order.refundDeadline }}). Lanjutkan hanya bila pembeli mengajukan sebelum batas itu.

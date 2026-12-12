@@ -72,6 +72,8 @@ class ProductRequest extends FormRequest
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             // Promo (RTD-068): harus lebih murah dari harga normal; batas waktu opsional.
             'sale_price' => ['nullable', 'integer', 'min:0', 'lt:price'],
+            // Perpanjangan update 1 tahun (RTD-069); kosong berarti tidak ditawarkan.
+            'renewal_price' => ['nullable', 'integer', 'min:1', 'max:1000000000'],
             // Input memakai zona waktu tampilan, jadi pembandingnya juga.
             'sale_ends_at' => ['nullable', 'date', 'after:'.now(config('app.display_timezone'))->format('Y-m-d H:i:s')],
             'version' => ['nullable', 'string', 'max:30'],
@@ -103,6 +105,7 @@ class ProductRequest extends FormRequest
             'price' => 'harga',
             'sale_price' => 'harga promo',
             'sale_ends_at' => 'akhir promo',
+            'renewal_price' => 'harga perpanjangan',
             'version' => 'versi',
             'activation_limit' => 'batas aktivasi',
             'app_code' => 'kode aplikasi',

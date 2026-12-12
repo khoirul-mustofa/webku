@@ -8,6 +8,7 @@ use App\Models\LicenseActivation;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductRelease;
+use App\Services\Licenses\LicenseRenewer;
 use App\Services\Licenses\LicenseUpgrader;
 use App\Support\Seo;
 use Illuminate\Http\Request;
@@ -21,14 +22,15 @@ use Inertia\Response;
  */
 class AccountController extends Controller
 {
-    public function dashboard(Request $request, LicenseUpgrader $upgrader): Response
+    public function dashboard(Request $request, LicenseUpgrader $upgrader, LicenseRenewer $renewer): Response
     {
         $orders = $request->user()->orders()->with('product:id,slug,status')->latest('id')->limit(20)->get();
         $licenses = $request->user()->licenses()->with(['order:id,reference', 'activeActivations', ...self::releaseRelations()])->latest('id')->limit(50)->get();
         $upgrades = $upgrader->quotes($licenses);
+        $renewals = $renewer->quotes($licenses);
 
         return Inertia::render('Account/Dashboard', [
-            'licenses' => $licenses->map(fn (License $license) => self::presentLicense($license, $upgrades[$license->id] ?? null)),
+            'licenses' => $licenses->map(fn (License $license) => self::presentLicense($license, $upgrades[$license->id] ?? null, $renewals[$license->id] ?? null)),
             'orders' => $orders->map(fn (Order $order) => OrderController::present($order)),
             'seo' => Seo::make(title: 'Akun saya', noindex: true),
         ]);
@@ -50,9 +52,10 @@ class AccountController extends Controller
      * Data lisensi untuk pemiliknya. Kunci lisensi yang dicabut tidak ditampilkan lagi.
      *
      * @param  array{product: Product, amount: int}|null  $upgrade  penawaran dari LicenseUpgrader (RTD-063)
+     * @param  array{product: Product, amount: int}|null  $renewal  penawaran dari LicenseRenewer (RTD-069)
      * @return array<string, mixed>
      */
-    public static function presentLicense(License $license, ?array $upgrade = null): array
+    public static function presentLicense(License $license, ?array $upgrade = null, ?array $renewal = null): array
     {
         $timezone = config('app.display_timezone');
 
@@ -92,6 +95,13 @@ class AccountController extends Controller
                 'productName' => $upgrade['product']->name,
                 'price' => Number::currency($upgrade['amount'], in: $upgrade['product']->currency, locale: 'id', precision: 0),
                 'url' => route('account.licenses.upgrade', $license),
+            ],
+            'renewal' => $renewal === null ? null : [
+                'price' => Number::currency($renewal['amount'], in: $renewal['product']->currency, locale: 'id', precision: 0),
+                // Perkiraan; nilai pasti dihitung saat pembayaran lunas.
+                'newUntil' => ($license->updates_until->isFuture() ? $license->updates_until : now())
+                    ->copy()->addMonthsNoOverflow(License::UPDATE_PERIOD_MONTHS)->timezone($timezone)->translatedFormat('d M Y'),
+                'url' => route('account.licenses.renew', $license),
             ],
             'updatesUntil' => $license->updates_until->timezone($timezone)->translatedFormat('d M Y'),
             'hasUpdates' => $license->hasUpdateEntitlement(),

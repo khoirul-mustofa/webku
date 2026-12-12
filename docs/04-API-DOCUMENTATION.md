@@ -90,6 +90,7 @@ Public key PEM pasangan private key penanda tangan (`application/x-pem-file`, ca
 | Method | Path | Name | Akses | Keterangan |
 |---|---|---|---|---|
 | POST | `/akun/lisensi/{license}/upgrade` | `account.licenses.upgrade` | pemilik lisensi, email terverifikasi, throttle 10/menit | Upgrade Lite ke Pro (RTD-063): nominal = harga Pro dikurangi harga Lite saat ini (`LicenseUpgrader`), order `upgrade` + sesi Xendit, lalu redirect ke halaman bayar (Inertia 409). Tidak memenuhi syarat → kembali dengan flash `error`. Lisensi milik orang lain → 404 |
+| POST | `/akun/lisensi/{license}/perpanjang` | `account.licenses.renew` | pemilik lisensi, email terverifikasi, throttle 10/menit | Perpanjangan masa update 1 tahun (RTD-069): nominal `products.renewal_price` (`LicenseRenewer`), hanya untuk lisensi aktif yang masa updatenya berakhir dalam 60 hari atau sudah lewat. Order `renewal` + sesi Xendit, lalu redirect ke halaman bayar. Tidak memenuhi syarat → flash `error`. Lisensi milik orang lain → 404 |
 | POST | `/akun/lisensi/{license}/aktivasi/{activation}/lepas` | `account.licenses.activations.release` | pemilik lisensi, email terverifikasi, throttle 10/menit | Sekali per 30 hari per pembeli (`licensing.customer_release_cooldown_days`); gagal → error `activation`. Lisensi/aktivasi milik orang lain → 404 |
 | POST | `/admin/licenses/{license}/activations/{activation}/release` | `admin.licenses.activations.release` | admin (gate `manage-licenses`), throttle 30/menit | Tanpa batas waktu |
 

@@ -16,3 +16,6 @@ Schedule::command('app:backup')->dailyAt('02:00')->timezone(config('app.display_
 
 // Hapus gambar upload yang tidak dipakai konten, setelah backup harian (RTD-061).
 Schedule::command('images:prune')->dailyAt('03:00')->timezone(config('app.display_timezone'))->withoutOverlapping();
+
+// Pengingat perpanjangan masa update lisensi (RTD-069).
+Schedule::command('licenses:remind-renewal')->dailyAt('09:00')->timezone(config('app.display_timezone'))->withoutOverlapping();
