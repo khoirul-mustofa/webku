@@ -2,6 +2,17 @@
 
 Tambahkan task hanya setelah Definition of Done terpenuhi dan verifikasi benar-benar dilakukan.
 
+## RTD-070: Obfuscation file penjaga lisensi Web School
+
+- Owner/agent: Claude Code (2026-12-12), ADR 0007, disetujui pemilik produk ("yasudah tidak apa gunakan Obfuscation", 2026-12-12)
+- Repo: `web-school` (PR khoirul-mustofa/web-school#3 ke `dev`); ADR dan catatan di `webku`
+- Scope: `scripts/obfuscate.cnf` + `scripts/build-release.sh` menjalankan YAK Pro - Po (MIT) atas `LicenseService`, `VerifyLicense`, `LockAdminWithoutLicense` saat membuat paket; nama class/namespace/method/properti/konstanta utuh, yang diacak variabel lokal + alur + urutan statement; string literal (penanda watermark) tidak diacak; build gagal bila tool tidak ada; versi 3.0.1.
+- Non-goals: enkripsi sungguhan (ionCube), obfuscation seluruh aplikasi, memindahkan fitur Pro ke server.
+
+Verifikasi:
+- Paket `web-school-3.0.1.zip` (16 MB): penanda watermark di 4 file, 3 file di-obfuscate, tanpa `.env`/`tests`.
+- File teracak dipasang sementara lalu `phpunit tests/Feature/LicenseServiceTest.php`: 11 lulus (perilaku identik), file asli dikembalikan; `php -l` tiap file lolos.
+
 ## RTD-005: Perbarui CLAUDE.md agar sesuai repository
 
 - Owner/agent: Claude Code
