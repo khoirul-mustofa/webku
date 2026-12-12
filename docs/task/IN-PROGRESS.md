@@ -73,5 +73,6 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [x] Email membalas ke `SITE_CONTACT_EMAIL`
   - [ ] Akun Xendit live aktif; kunci + webhook live terpasang (menunggu verifikasi Xendit 1-3 hari sejak 2026-12-12)
   - [ ] `APP_ENV=production`, akun/konten demo dibersihkan, `app:preflight` tanpa GAGAL
+  - [x] Email lolos mail-tester 10/10 (SPF, DKIM, DMARC pass; 2026-12-12)
   - [ ] Transaksi uji live + refund berhasil; sitemap dikirim ke Search Console
 - Status: tahap 1 selesai; menunggu Xendit.
