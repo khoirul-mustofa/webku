@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasSlugRedirects;
+use App\Support\ImageUploader;
 use App\Support\Markdown;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,14 +23,47 @@ class Product extends Model
 
     public const STATUS_ACTIVE = 'active';
 
+    /** Jumlah maksimal screenshot di galeri produk. */
+    public const GALLERY_LIMIT = 8;
+
     protected $fillable = [
-        'name', 'slug', 'tagline', 'description', 'price', 'currency',
+        'name', 'slug', 'tagline', 'icon_image', 'gallery', 'description', 'price', 'currency',
         'version', 'activation_limit', 'meta_title', 'meta_description', 'status',
     ];
 
     protected function casts(): array
     {
-        return ['price' => 'integer', 'activation_limit' => 'integer'];
+        return ['price' => 'integer', 'activation_limit' => 'integer', 'gallery' => 'array'];
+    }
+
+    public function iconUrl(): ?string
+    {
+        return $this->icon_image ? ImageUploader::url($this->icon_image) : null;
+    }
+
+    /**
+     * Galeri dengan URL publik; alt kosong diganti nama produk + urutan agar tetap bermakna.
+     *
+     * @return list<array{path: string, url: string, alt: string}>
+     */
+    public function galleryImages(): array
+    {
+        return collect($this->gallery ?? [])
+            ->values()
+            ->map(fn (array $image, int $index): array => [
+                'path' => $image['path'],
+                'url' => ImageUploader::url($image['path']),
+                'alt' => filled($image['alt'] ?? null) ? $image['alt'] : 'Tampilan '.$this->name.' '.($index + 1),
+            ])
+            ->all();
+    }
+
+    /** Gambar sampul untuk kartu dan pratinjau tautan: screenshot pertama. */
+    public function coverUrl(): ?string
+    {
+        $first = $this->gallery[0]['path'] ?? null;
+
+        return $first ? ImageUploader::url($first) : null;
     }
 
     public function scopeActive(Builder $query): void

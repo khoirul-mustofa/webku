@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\AuditLog;
 use App\Models\Product;
+use App\Support\ImageUploader;
 use App\Support\Seo;
 use App\Support\UniqueSlug;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +62,7 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request): RedirectResponse
     {
-        $product = new Product($request->safe()->except('slug'));
+        $product = new Product($request->productAttributes());
         $product->slug = $request->validated('slug') ?: UniqueSlug::make(Product::class, $request->validated('name'), maxLength: 170);
         $product->currency = 'IDR';
 
@@ -82,7 +83,7 @@ class ProductController extends Controller
 
     public function update(ProductRequest $request, Product $product): RedirectResponse
     {
-        $product->fill($request->safe()->except('slug'));
+        $product->fill($request->productAttributes());
         $product->slug = $request->validated('slug') ?: UniqueSlug::make(Product::class, $request->validated('name'), $product->id, 170);
 
         DB::transaction(function () use ($product): void {
@@ -117,6 +118,14 @@ class ProductController extends Controller
                 'name' => $product->name,
                 'slug' => $product->slug,
                 'tagline' => $product->tagline,
+                'icon_image' => $product->icon_image,
+                'iconUrl' => $product->iconUrl(),
+                // Alt mentah (boleh kosong) agar form tidak menyimpan alt bawaan sebagai isian.
+                'gallery' => array_map(fn (array $image): array => [
+                    'path' => $image['path'],
+                    'url' => ImageUploader::url($image['path']),
+                    'alt' => $image['alt'] ?? '',
+                ], $product->gallery ?? []),
                 'description' => $product->description,
                 'price' => $product->price,
                 'version' => $product->version,
@@ -129,6 +138,7 @@ class ProductController extends Controller
                 'destroyUrl' => route('admin.products.destroy', $product),
             ] : null,
             'storeUrl' => route('admin.products.store'),
+            'galleryLimit' => Product::GALLERY_LIMIT,
             'seo' => Seo::make(title: ($product ? 'Ubah produk' : 'Produk baru').' | Admin', noindex: true),
         ]);
     }

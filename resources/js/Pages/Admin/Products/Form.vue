@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import CoverImageField from '@/Components/Admin/CoverImageField.vue';
+import GalleryField from '@/Components/Admin/GalleryField.vue';
 import StatusBadge from '@/Components/Admin/StatusBadge.vue';
 import MarkdownEditor from '@/Components/Admin/MarkdownEditor.vue';
 import FormField from '@/Components/FormField.vue';
@@ -9,12 +11,15 @@ import AdminLayout from '@/Layouts/AdminLayout.vue';
 const props = defineProps({
     product: { type: Object, default: null },
     storeUrl: { type: String, required: true },
+    galleryLimit: { type: Number, required: true },
 });
 
 const form = useForm({
     name: props.product?.name ?? '',
     slug: props.product?.slug ?? '',
     tagline: props.product?.tagline ?? '',
+    icon_image: props.product?.icon_image ?? '',
+    gallery: props.product?.gallery ?? [],
     description: props.product?.description ?? '',
     price: props.product?.price ?? '',
     version: props.product?.version ?? '',
@@ -30,6 +35,13 @@ const pricePreview = computed(() => {
         ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
         : null;
 });
+
+/** `url` hanya untuk pratinjau; server menerima path + alt. */
+form.transform((data) => ({
+    ...data,
+    icon_image: data.icon_image || null,
+    gallery: data.gallery.map(({ path, alt }) => ({ path, alt })),
+}));
 
 function submit() {
     if (props.product) {
@@ -56,22 +68,36 @@ function destroy() {
         </template>
 
         <form class="grid gap-6 lg:grid-cols-3" novalidate @submit.prevent="submit">
-            <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
-                <FormField id="name" label="Nama produk" :error="form.errors.name" required v-slot="{ describedby, invalid }">
-                    <input id="name" v-model="form.name" type="text" maxlength="150" required class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
-                </FormField>
+            <div class="space-y-6 lg:col-span-2">
+                <div class="space-y-5 rounded-xl border border-slate-200 bg-white p-5">
+                    <FormField id="name" label="Nama produk" :error="form.errors.name" required v-slot="{ describedby, invalid }">
+                        <input id="name" v-model="form.name" type="text" maxlength="150" required class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
 
-                <FormField id="slug" label="Slug (URL)" :error="form.errors.slug" hint="Kosongkan untuk dibuat otomatis dari nama. Bila slug berubah, URL lama otomatis dialihkan ke URL baru." v-slot="{ describedby, invalid }">
-                    <input id="slug" v-model="form.slug" type="text" maxlength="170" class="form-input font-mono" :aria-invalid="invalid" :aria-describedby="describedby" />
-                </FormField>
+                    <FormField id="slug" label="Slug (URL)" :error="form.errors.slug" hint="Kosongkan untuk dibuat otomatis dari nama. Bila slug berubah, URL lama otomatis dialihkan ke URL baru." v-slot="{ describedby, invalid }">
+                        <input id="slug" v-model="form.slug" type="text" maxlength="170" class="form-input font-mono" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
 
-                <FormField id="tagline" label="Tagline" :error="form.errors.tagline" v-slot="{ describedby, invalid }">
-                    <input id="tagline" v-model="form.tagline" type="text" maxlength="200" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
-                </FormField>
+                    <FormField id="tagline" label="Tagline" :error="form.errors.tagline" v-slot="{ describedby, invalid }">
+                        <input id="tagline" v-model="form.tagline" type="text" maxlength="200" class="form-input" :aria-invalid="invalid" :aria-describedby="describedby" />
+                    </FormField>
 
-                <FormField id="description" label="Deskripsi" :error="form.errors.description" hint="Gunakan tombol di toolbar untuk format teks. HTML mentah tidak dirender." required v-slot="{ describedby, invalid }">
-                    <MarkdownEditor id="description" v-model="form.description" label="Deskripsi" :describedby="describedby" :invalid="invalid" />
-                </FormField>
+                    <FormField id="description" label="Deskripsi" :error="form.errors.description" hint="Gunakan tombol di toolbar untuk format teks. HTML mentah tidak dirender." required v-slot="{ describedby, invalid }">
+                        <MarkdownEditor id="description" v-model="form.description" label="Deskripsi" :describedby="describedby" :invalid="invalid" />
+                    </FormField>
+                </div>
+
+                <div class="space-y-6 rounded-xl border border-slate-200 bg-white p-5">
+                    <CoverImageField
+                        v-model="form.icon_image"
+                        :initial-url="product?.iconUrl ?? null"
+                        :error="form.errors.icon_image"
+                        label="Ikon produk"
+                        hint="Gambar persegi, min. 256×256 px, JPG, PNG, atau WebP. Tampil di kartu dan halaman produk."
+                        frame-class="aspect-square w-28"
+                    />
+                    <GalleryField v-model="form.gallery" :limit="galleryLimit" :errors="form.errors" />
+                </div>
             </div>
 
             <div class="space-y-6">

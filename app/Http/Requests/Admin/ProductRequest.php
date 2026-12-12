@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Product;
+use App\Rules\UploadedImagePath;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,28 @@ class ProductRequest extends FormRequest
     }
 
     /**
+     * Atribut produk siap disimpan (tanpa slug). Galeri dinormalisasi: urutan berindeks 0,
+     * alt kosong menjadi null, galeri kosong menjadi null.
+     *
+     * @return array<string, mixed>
+     */
+    public function productAttributes(): array
+    {
+        $attributes = $this->safe()->except('slug');
+
+        if (array_key_exists('gallery', $attributes)) {
+            $gallery = array_values(array_map(fn (array $image): array => [
+                'path' => $image['path'],
+                'alt' => filled($image['alt'] ?? null) ? trim($image['alt']) : null,
+            ], $attributes['gallery'] ?? []));
+
+            $attributes['gallery'] = $gallery === [] ? null : $gallery;
+        }
+
+        return $attributes;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -26,6 +49,11 @@ class ProductRequest extends FormRequest
             'name' => ['required', 'string', 'max:150'],
             'slug' => ['nullable', 'string', 'max:170', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('products', 'slug')->ignore($this->route('product'))],
             'tagline' => ['nullable', 'string', 'max:200'],
+            'icon_image' => ['nullable', new UploadedImagePath],
+            'gallery' => ['nullable', 'array', 'max:'.Product::GALLERY_LIMIT],
+            'gallery.*' => ['array:path,alt'],
+            'gallery.*.path' => ['required', 'distinct', new UploadedImagePath],
+            'gallery.*.alt' => ['nullable', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:100000'],
             // Rupiah utuh (integer), bukan float. Batas atas mencegah salah ketik nominal.
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
@@ -47,6 +75,10 @@ class ProductRequest extends FormRequest
             'name' => 'nama produk',
             'slug' => 'slug',
             'tagline' => 'tagline',
+            'icon_image' => 'ikon produk',
+            'gallery' => 'galeri',
+            'gallery.*.path' => 'gambar galeri',
+            'gallery.*.alt' => 'teks alternatif',
             'description' => 'deskripsi',
             'price' => 'harga',
             'version' => 'versi',
@@ -62,6 +94,10 @@ class ProductRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['slug.regex' => 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.'];
+        return [
+            'slug.regex' => 'Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.',
+            'gallery.max' => 'Galeri maksimal :max gambar.',
+            'gallery.*.path.distinct' => 'Gambar yang sama tidak boleh dimasukkan dua kali.',
+        ];
     }
 }

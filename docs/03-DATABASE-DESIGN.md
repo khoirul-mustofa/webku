@@ -28,7 +28,7 @@ Setiap migration harus direview, diuji pada database development/staging, dan me
 |---|---|---|
 | `categories` | `name`, `slug`, `description` | `slug` unique |
 | `articles` | `category_id` (nullable, FK `categories`, null on delete), `author_id` (nullable, FK `users`, null on delete), `title`, `slug`, `excerpt`, `body` (Markdown), `meta_title`, `meta_description`, `status` (`draft`/`published`), `published_at` | `slug` unique; index (`status`, `published_at`) |
-| `products` | `name`, `slug`, `tagline`, `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `currency` (char 3, default `IDR`), `version`, `activation_limit` (RTD-044), `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
+| `products` | `name`, `slug`, `tagline`, `icon_image`, `gallery` (JSON, RTD-060), `description` (Markdown), `price` (unsigned bigint, unit terkecil, yaitu rupiah untuk IDR), `currency` (char 3, default `IDR`), `version`, `activation_limit` (RTD-044), `meta_title`, `meta_description`, `status` (`draft`/`active`) | `slug` unique; index (`status`, `created_at`) |
 
 Artikel tampil publik hanya jika `status = published` dan `published_at <= now()`. Produk tampil hanya jika `status = active`. Tag, media, dan pricing/versi terpisah masih `Planned`.
 
@@ -117,6 +117,7 @@ Tabel `payment_webhook_events` (migration `2026_12_11_043059_create_payment_webh
 ## Perubahan RTD-044 (Implemented)
 
 - `products.activation_limit` (unsigned smallint, nullable, migration `2026_12_11_080614_add_activation_limit_to_products_table`): batas aktivasi per lisensi; null berarti tanpa batas (ADR 0004).
+- `products.icon_image` (string, nullable) dan `products.gallery` (JSON, nullable), migration `2026_12_12_015116_add_media_to_products_table` (RTD-060): path hasil `ImageUploader` (`uploads/YYYY/MM/<uuid>.<ext>`, divalidasi `App\Rules\UploadedImagePath`). `gallery` berurutan `[{"path", "alt"}]`, maks `Product::GALLERY_LIMIT` (8); item pertama menjadi sampul kartu dan `og:image`. Dipilih JSON (bukan tabel terpisah) karena galeri selalu disimpan utuh bersama form produk dan tidak pernah di-query per gambar.
 
 Tabel `licenses` (migration `2026_12_11_080614_create_licenses_table`, tanpa `down()`):
 
