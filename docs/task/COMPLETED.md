@@ -2,6 +2,18 @@
 
 Tambahkan task hanya setelah Definition of Done terpenuhi dan verifikasi benar-benar dilakukan.
 
+## RTD-071: Skrip instalasi Web School di VPS + artikel panduan
+
+- Owner/agent: Claude Code (diminta pemilik produk, 2026-12-12)
+- Repo: `web-school` PR khoirul-mustofa/web-school#4 ke `dev`; catatan task di `webku` branch `docs/RTD-071-vps-install-guide`
+- Scope: `install-vps.sh` di root paket rilis (Ubuntu 22.04/24.04, Debian 12/13): pasang Nginx + PHP-FPM (8.2 sampai 8.4, PPA ondrej untuk Ubuntu 22.04) + MariaDB, buat database/user acak, salin aplikasi ke `/var/www/DOMAIN`, izin tulis hanya `storage`, `bootstrap/cache`, `public/storage`, `.env`; vhost Nginx; `ufw` bila aktif; SSL certbot opsional; kredensial di `/root/web-school-DOMAIN.txt` (0600). Instalasi lanjut lewat installer web yang sudah ada. `panduan_instalasi.txt` dapat bagian D (VPS) + update/troubleshooting VPS. Draf artikel RakitIde di `web-school/docs/artikel/cara-install-web-school-di-vps.md` (diisi manual lewat `/admin/articles`).
+- Non-goals: Docker image, dukungan Apache/panel hosting, CentOS/AlmaLinux, skrip update otomatis.
+
+Verifikasi:
+- `bash -n install-vps.sh` lolos (shellcheck tidak terpasang).
+- Container `ubuntu:24.04` dengan paket `web-school-3.0.1.zip` + skrip, `--no-ssl --yes`: exit 0; `/` dan `/admin` redirect ke `/install`; halaman syarat server 12 hijau 0 merah, izin folder 6 hijau 0 merah; `/.env` 404; user database baru bisa login; PHP-FPM `memory_limit` 256M, `upload_max_filesize` 50M; jalankan ulang ditolak karena folder sudah berisi.
+- Belum diuji: SSL certbot (butuh domain publik), Ubuntu 22.04 dan Debian.
+
 ## RTD-070: Obfuscation file penjaga lisensi Web School
 
 - Owner/agent: Claude Code (2026-12-12), ADR 0007, disetujui pemilik produk ("yasudah tidak apa gunakan Obfuscation", 2026-12-12)
