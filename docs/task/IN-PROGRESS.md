@@ -61,3 +61,17 @@ Sebelum mulai, pindahkan task dari `BACKLOG.md` ke file ini dan lengkapi owner/a
   - [x] Diuji manual di browser: redirect wajib 2FA → konfirmasi password → aktifkan → kode salah ditolak → kode benar → kode pemulihan tampil → logout → login → challenge dengan kode pemulihan → `/admin`; console tanpa error
   - [ ] Review pemilik produk
 - Status: menunggu review.
+
+## RTD-062: Persiapan go-live production
+
+- Owner/agent: Claude Code (mulai 2026-12-12)
+- Branch: `feat/RTD-062-go-live-preflight` (tahap 1)
+- Scope: command `app:preflight`, Reply-To global ke kontak support, checklist go-live di docs/10, eksekusi checklist di server.
+- Non-goals: pindah hosting, CDN, error tracking eksternal.
+- Acceptance criteria:
+  - [x] `app:preflight` memeriksa env, Xendit live, email, akun/konten demo, 2FA admin, SSR, backup, failed jobs (2 test)
+  - [x] Email membalas ke `SITE_CONTACT_EMAIL`
+  - [ ] Akun Xendit live aktif; kunci + webhook live terpasang (menunggu verifikasi Xendit 1-3 hari sejak 2026-12-12)
+  - [ ] `APP_ENV=production`, akun/konten demo dibersihkan, `app:preflight` tanpa GAGAL
+  - [ ] Transaksi uji live + refund berhasil; sitemap dikirim ke Search Console
+- Status: tahap 1 selesai; menunggu Xendit.

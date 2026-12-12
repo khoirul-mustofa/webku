@@ -21,6 +21,7 @@ Daftar ini harus diselaraskan dengan file config dan penggunaan aktual. Jangan m
 | `SITE_CONTACT_EMAIL` | Email kontak publik | Wajib sebelum production | Kosong = tidak tampil |
 | `SITE_CONTACT_WHATSAPP` | Nomor WhatsApp, format internasional tanpa `+` (mis. `6281234567890`) | Opsional | Kosong = tidak tampil |
 | `SITE_CITY` | Kota pengelola di halaman Kontak | Opsional | |
+| `MAIL_REPLY_TO_ADDRESS` | Alamat Reply-To semua email (RTD-062) | Opsional | Kosong = memakai `SITE_CONTACT_EMAIL`; keduanya kosong = tanpa Reply-To |
 | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Pengiriman email verifikasi akun dan reset password | Ya (production) | Lokal `log` (email masuk `storage/logs/laravel.log`). Production wajib SMTP/layanan email nyata, kalau tidak pelanggan tidak bisa memverifikasi akun (RTD-042). `MAIL_PASSWORD` rahasia |
 | `XENDIT_SECRET_KEY` | Secret API key Xendit untuk membuat dan membaca Payment Session (`config/services.php`) | Ya untuk checkout | Server-side only. Harus **secret key** (`xnd_development_...` di test mode, `xnd_production_...` di live), bukan public key `xnd_public_...`. Kosong: checkout menampilkan "Pembayaran sedang tidak tersedia". Butuh permission Money-in write |
 | `XENDIT_WEBHOOK_TOKEN` | Verification token webhook dari dashboard Xendit (Settings → Webhooks), dicocokkan dengan header `x-callback-token` | Ya untuk checkout | Rahasia. Kosong: semua webhook ditolak 401 |

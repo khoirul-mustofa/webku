@@ -37,7 +37,7 @@ Catatan:
 - PHP lokal berasal dari Laravel Herd (`~/.config/herd/bin/php.bat`); jalankan perintah `php`/`composer`/`vendor/bin/*` lewat PowerShell, karena di Git Bash `php` tidak ditemukan.
 - Feature test yang merender layout perlu `$this->withoutVite()` (atau jalankan `npm run build` dulu); periksa halaman dengan `assertInertia(fn ($page) => $page->component('Articles/Show')->has(...))`.
 
-Staging: `https://rakitide.my.id` (cPanel, SSR lewat Unix socket dijaga `scripts/ssr-supervise.sh`, panel admin tanpa SSR, tidak diindeks); deploy dengan `scripts/deploy-staging.sh`, detail di `docs/10-DEPLOYMENT-DEVOPS.md`.
+Staging: `https://rakitide.my.id` (cPanel, SSR lewat Unix socket dijaga `scripts/ssr-supervise.sh`, panel admin tanpa SSR, tidak diindeks); deploy dengan `scripts/deploy-staging.sh`, detail di `docs/10-DEPLOYMENT-DEVOPS.md`. Server ini akan dinaikkan menjadi production (domain tetap); checklist go-live dan `php artisan app:preflight` di docs/10 (RTD-062).
 
 ## Dokumen Rujukan
 Baca yang relevan sebelum mengubah kode (nama file persis):
