@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\LicenseEdition;
 use App\Enums\LicenseStatus;
 use App\Models\License;
 use App\Models\Order;
@@ -25,6 +26,12 @@ class LicenseFactory extends Factory
             'updates_until' => now()->addYear(),
             'status' => LicenseStatus::Active,
         ];
+    }
+
+    /** Lisensi aplikasi yang memakai server lisensi (ADR 0006). */
+    public function forApp(string $appCode = 'web-school', LicenseEdition $edition = LicenseEdition::Pro, ?int $activationLimit = 1): static
+    {
+        return $this->state(fn () => ['app_code' => $appCode, 'edition' => $edition, 'activation_limit' => $activationLimit]);
     }
 
     public function revoked(): static

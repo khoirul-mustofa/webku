@@ -30,6 +30,7 @@ const actions = {
     'product.updated': ['mengubah produk', 'updated'],
     'product.deleted': ['menghapus produk', 'deleted'],
     'order.refunded': ['mencatat refund pesanan', 'deleted'],
+    'license.activation_released': ['melepas domain lisensi', 'deleted'],
     'user.created': ['membuat akun staf', 'security'],
     'user.role_changed': ['mengubah role', 'security'],
     'user.password_changed': ['mengganti password', 'security'],
@@ -72,6 +73,9 @@ const fields = {
     refunded_at: 'Waktu refund',
     refund_reason: 'Alasan refund',
     license: 'Lisensi',
+    domain: 'Domain',
+    app_code: 'Kode aplikasi',
+    license_edition: 'Edisi lisensi',
     published_at: 'Waktu terbit',
     role: 'Role',
 };

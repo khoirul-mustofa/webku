@@ -39,6 +39,7 @@ return [
     ],
     'regex' => 'Format :attribute tidak valid.',
     'required' => ':Attribute wajib diisi.',
+    'required_with' => ':Attribute wajib diisi bila :values diisi.',
     'string' => ':Attribute harus berupa teks.',
     'unique' => ':Attribute sudah dipakai.',
 

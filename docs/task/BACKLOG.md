@@ -6,7 +6,6 @@ Task yang belum dikerjakan.
 |---|---|---|---|
 | RTD-003 | Sitemap dan user flow | High | Halaman dan alur utama disetujui |
 | RTD-004 | Design system dan prototipe | High | Token dan layar utama tersedia |
-| RTD-047 | Server lisensi: edisi, endpoint aktivasi, token RS256, halaman aktivasi | High | Sesuai ADR 0006 (Accepted 2026-12-12). Klien: Web School |
 | RTD-063 | Upgrade lisensi Lite ke Pro (bayar selisih) | High | ADR 0006 bagian 2. Setelah RTD-047 |
 | RTD-064 | Rilis produk dan unduhan ZIP ber-watermark | High | ADR 0006 bagian 6. Setelah RTD-047 |
 | RTD-065 | Web School 3.0.0: klien lisensi RakitIde | High | ADR 0006 bagian 7, dikerjakan di repo `web-school` |

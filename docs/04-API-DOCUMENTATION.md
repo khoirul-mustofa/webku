@@ -52,7 +52,47 @@ Halaman Vue via Inertia v3 (`Inertia::render`, di-SSR saat server SSR berjalan),
 |---|---|---|---|---|
 | GET | `/admin/licenses` | `admin.licenses.index` | admin (gate `view-licenses`) | Daftar lisensi, filter `q` (email, reference order, atau kunci lengkap yang persis) dan `status`; 20 per halaman; kunci ditampilkan tersamar (5 karakter terakhir); baca saja |
 
-Tidak ada endpoint baru untuk pelanggan: `/akun` menyertakan prop `licenses` (50 lisensi terbaru milik pembeli) dan `/akun/pesanan/{reference}` menyertakan prop `license` (null bila order belum lunas). Kunci lisensi berstatus `revoked` dikirim sebagai `null`. Form produk admin menerima `activation_limit` (opsional, bilangan bulat 1 sampai 1000). API aktivasi untuk aplikasi belum ada (`Planned`, RTD-047).
+Tidak ada endpoint baru untuk pelanggan: `/akun` menyertakan prop `licenses` (50 lisensi terbaru milik pembeli) dan `/akun/pesanan/{reference}` menyertakan prop `license` (null bila order belum lunas). Kunci lisensi berstatus `revoked` dikirim sebagai `null`. Form produk admin menerima `activation_limit` (opsional, bilangan bulat 1 sampai 1000), `app_code` (opsional, slug maks 50) dan `license_edition` (`lite`/`pro`, wajib bila `app_code` diisi; dikosongkan otomatis bila `app_code` kosong).
+
+## API lisensi aplikasi (Implemented, RTD-047, ADR 0006)
+
+Route di `routes/api.php` (prefix `/api`, stateless, tanpa sesi dan CSRF). Semua error dibalas JSON walau klien tidak mengirim `Accept: application/json`.
+
+### `POST /api/license/activate` (`api.license.activate`)
+Dipanggil server aplikasi pembeli (Web School) saat aktivasi dan cek ulang mingguan. Tanpa autentikasi; kunci lisensi adalah kredensialnya.
+
+Request (JSON atau form):
+
+| Field | Aturan |
+|---|---|
+| `license_key` | wajib, string maks 40; huruf besar/kecil tidak dibedakan |
+| `domain` | wajib, string maks 255; host website (`$request->getHost()`) |
+| `app_url` | opsional, string maks 255 |
+| `app_code` | opsional, slug maks 50; bila dikirim harus sama dengan `app_code` lisensi |
+| `app_version` | opsional, string maks 30 |
+
+Respons:
+
+- `200 {"token": "<JWT>", "message": "Lisensi Web School Pro aktif untuk smpn1.sch.id."}`.
+- `403 {"message": ...}`: kunci tidak dikenal, dicabut, atau milik aplikasi lain (pesan sama untuk ketiganya), atau kuota domain habis (pesan menyebut domain terdaftar).
+- `422 {"message", "errors"}`: validasi gagal; `422 {"message": "Domain website tidak valid."}`.
+- `429 {"message": ...}`: rate limit `license-activation`: 30/menit per IP dan 10/menit per kunci.
+- `500`: private key belum dibuat (diperiksa `app:preflight`).
+
+Token: JWT RS256, header `{"typ":"JWT","alg":"RS256","kid":<LICENSE_SIGNING_KEY_ID>}`; klaim `iss` (`APP_URL`), `aud` (domain persis seperti dikirim), `sub` (`licenses.public_id`), `app`, `edition` (`lite`/`pro`/null), `updates_until` (ISO 8601), `iat`, `nbf`, `exp` (30 hari), `jti`. Diverifikasi aplikasi dengan public key (kompatibel `firebase/php-jwt`).
+
+Side effect: domain baru dicatat di `license_activations` bila kuota masih ada; domain yang sama hanya memperbarui `last_checked_at` dan tidak memakai kuota; domain uji coba tidak dicatat. Idempotent untuk domain yang sama.
+
+### `GET /api/license/public-key` (`api.license.public-key`)
+Public key PEM pasangan private key penanda tangan (`application/x-pem-file`, cache 1 jam, throttle 60/menit). Untuk dibundel di rilis aplikasi.
+
+### Pelepasan domain
+| Method | Path | Name | Akses | Keterangan |
+|---|---|---|---|---|
+| POST | `/akun/lisensi/{license}/aktivasi/{activation}/lepas` | `account.licenses.activations.release` | pemilik lisensi, email terverifikasi, throttle 10/menit | Sekali per 30 hari per pembeli (`licensing.customer_release_cooldown_days`); gagal → error `activation`. Lisensi/aktivasi milik orang lain → 404 |
+| POST | `/admin/licenses/{license}/activations/{activation}/release` | `admin.licenses.activations.release` | admin (gate `manage-licenses`), throttle 30/menit | Tanpa batas waktu |
+
+Keduanya mencatat audit log `license.activation_released`. Prop lisensi di `/akun` dan `/admin/licenses` menyertakan `edition` dan `activations` (domain aktif).
 
 ## Akun pelanggan (Implemented, RTD-042)
 Middleware `auth` + `noindex`. Pelanggan = user tanpa role.

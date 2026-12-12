@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Article;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Licenses\LicenseTokenSigner;
 use Database\Seeders\DemoContentSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,7 @@ class Preflight extends Command
             default => 'Masih kunci test mode (xnd_development_).',
         });
         $this->check(filled(config('services.xendit.webhook_token')), 'Token webhook Xendit terisi', 'Isi XENDIT_WEBHOOK_TOKEN dari dashboard Xendit mode live.');
+        $this->check(app(LicenseTokenSigner::class)->isConfigured(), 'Private key server lisensi tersedia', 'Jalankan: php artisan license:generate-key (lalu cadangkan key-nya).');
     }
 
     private function checkMail(): void

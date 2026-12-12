@@ -30,7 +30,7 @@ class LicenseIssuer
             return $existing;
         }
 
-        $order->loadMissing('product:id,activation_limit');
+        $order->loadMissing('product:id,activation_limit,app_code,license_edition');
 
         $license = new License;
         $license->forceFill([
@@ -40,6 +40,9 @@ class LicenseIssuer
             'product_id' => $order->product_id,
             'product_name' => $order->product_name,
             'product_version' => $order->product_version,
+            // Aplikasi dan edisi menentukan isi token aktivasi (ADR 0006).
+            'app_code' => $order->product?->app_code,
+            'edition' => $order->product?->app_code ? $order->product->license_edition : null,
             // Batas aktivasi mengikuti produk saat lisensi terbit; perubahan produk berikutnya
             // tidak mengubah lisensi yang sudah dijual.
             'activation_limit' => $order->product?->activation_limit,

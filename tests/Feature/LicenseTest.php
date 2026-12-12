@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\LicenseEdition;
 use App\Enums\LicenseStatus;
 use App\Models\License;
 use App\Models\Order;
@@ -44,7 +45,7 @@ class LicenseTest extends TestCase
     public function test_paid_order_issues_exactly_one_license_with_product_terms(): void
     {
         $this->freezeSecond();
-        $product = Product::factory()->create(['activation_limit' => 2, 'version' => '2.1.0']);
+        $product = Product::factory()->create(['activation_limit' => 2, 'version' => '2.1.0', 'app_code' => 'web-school', 'license_edition' => 'pro']);
         $order = Order::factory()->for($product)->create(['product_version' => '2.1.0']);
         $payments = app(OrderPaymentService::class);
 
@@ -58,6 +59,9 @@ class LicenseTest extends TestCase
         $this->assertSame(LicenseStatus::Active, $license->status);
         $this->assertSame(2, $license->activation_limit);
         $this->assertSame('2.1.0', $license->product_version);
+        $this->assertSame('web-school', $license->app_code);
+        $this->assertSame(LicenseEdition::Pro, $license->edition);
+        $this->assertNotNull($license->public_id);
         $this->assertTrue($license->updates_until->equalTo($order->fresh()->paid_at->addYear()));
         $this->assertMatchesRegularExpression('/^([2-9A-HJKMNP-Z]{5}-){4}[2-9A-HJKMNP-Z]{5}$/', $license->key);
 

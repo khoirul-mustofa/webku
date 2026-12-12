@@ -57,6 +57,13 @@ Akun admin dibuat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app
   3. `tar xzf uploads-....tar.gz -C storage/app`
   4. `php artisan migrate --force && php artisan optimize && php artisan up`
 
+### Kunci server lisensi (RTD-047)
+
+- Sekali per server: `php artisan license:generate-key` membuat private key RSA 3072-bit di `storage/app/private/license/signing-key.pem` (izin 600, di luar git dan document root) dan public key `signing-key.pub.pem` di sebelahnya. Perintah menolak menimpa kunci yang sudah ada kecuali `--force`.
+- **Cadangkan private key offline** (mis. `scp rakitide:rakitide-app/storage/app/private/license/signing-key.pem` ke penyimpanan pribadi terenkripsi). `app:backup` tidak menyertakannya. Bila hilang, semua instalasi pembeli butuh rilis baru dengan public key baru.
+- Public key dibundel di rilis aplikasi (Web School: `storage/app/keys/public_key.pem`) dan tersedia di `/api/license/public-key`.
+- `app:preflight` GAGAL bila private key tidak bisa dibaca.
+
 ### Monitoring (RTD-051)
 
 - `.github/workflows/uptime.yml`: GitHub Actions setiap 15 menit mengecek `/`, `/login`, `/sitemap.xml` (harus 200, dengan retry) dan SSR beranda (`data-server-rendered`). Bila gagal, GitHub mengirim email ke akun yang terakhir mengubah jadwal `cron` workflow. Bisa dijalankan manual dari tab Actions (`workflow_dispatch`). Jadwal GitHub bisa terlambat beberapa menit, dan workflow terjadwal di repo publik nonaktif otomatis setelah 60 hari tanpa aktivitas repo (aktifkan lagi dari tab Actions).

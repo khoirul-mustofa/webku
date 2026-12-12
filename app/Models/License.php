@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\LicenseEdition;
 use App\Enums\LicenseStatus;
 use Database\Factories\LicenseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -32,10 +34,18 @@ class License extends Model
     {
         return [
             'activation_limit' => 'integer',
+            'edition' => LicenseEdition::class,
             'status' => LicenseStatus::class,
             'updates_until' => 'datetime',
             'revoked_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (License $license): void {
+            $license->public_id ??= Str::lower((string) Str::ulid());
+        });
     }
 
     /** Kunci acak 25 karakter (~124 bit), format XXXXX-XXXXX-XXXXX-XXXXX-XXXXX. */
@@ -74,6 +84,17 @@ class License extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function activations(): HasMany
+    {
+        return $this->hasMany(LicenseActivation::class);
+    }
+
+    /** Domain yang sedang memakai kuota (belum dilepas). */
+    public function activeActivations(): HasMany
+    {
+        return $this->activations()->whereNull('released_at');
     }
 
     public function isActive(): bool

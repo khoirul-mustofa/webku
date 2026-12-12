@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\LicenseEdition;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\AuditLog;
@@ -130,6 +131,8 @@ class ProductController extends Controller
                 'price' => $product->price,
                 'version' => $product->version,
                 'activation_limit' => $product->activation_limit,
+                'app_code' => $product->app_code,
+                'license_edition' => $product->license_edition?->value,
                 'meta_title' => $product->meta_title,
                 'meta_description' => $product->meta_description,
                 'status' => $product->status,
@@ -139,6 +142,7 @@ class ProductController extends Controller
             ] : null,
             'storeUrl' => route('admin.products.store'),
             'galleryLimit' => Product::GALLERY_LIMIT,
+            'editions' => collect(LicenseEdition::cases())->map(fn (LicenseEdition $edition): array => ['value' => $edition->value, 'label' => $edition->label()]),
             'seo' => Seo::make(title: ($product ? 'Ubah produk' : 'Produk baru').' | Admin', noindex: true),
         ]);
     }

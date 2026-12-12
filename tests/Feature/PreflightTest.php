@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Tests\Concerns\UsesLicenseSigningKey;
 use Tests\TestCase;
 
 class PreflightTest extends TestCase
 {
     use RefreshDatabase;
+    use UsesLicenseSigningKey;
 
     private string $backupDir;
 
@@ -31,12 +33,13 @@ class PreflightTest extends TestCase
     public function test_reports_blockers_outside_a_production_setup(): void
     {
         User::factory()->create(['email' => 'admin@rakitide.test']);
-        config(['services.xendit.secret_key' => 'xnd_development_abc', 'mail.default' => 'log']);
+        config(['services.xendit.secret_key' => 'xnd_development_abc', 'mail.default' => 'log', 'licensing.signing_key_path' => $this->backupDir.'/missing.pem']);
 
         $this->artisan('app:preflight')
             ->expectsOutputToContain('APP_ENV=production')
             ->expectsOutputToContain('Masih kunci test mode')
             ->expectsOutputToContain('1 akun @rakitide.test')
+            ->expectsOutputToContain('license:generate-key')
             ->expectsOutputToContain('Belum siap go-live')
             ->assertFailed();
     }
@@ -57,6 +60,7 @@ class PreflightTest extends TestCase
             'inertia.ssr.enabled' => true,
             'backup.path' => $this->backupDir,
         ]);
+        $this->useLicenseSigningKey();
         File::put($this->backupDir.'/db-20261212T190000Z.sql.gz', 'x');
         User::factory()->admin()->create(['two_factor_confirmed_at' => now()]);
         // Clone baru belum punya symlink; storage:link adalah langkah setup standar.
