@@ -1,6 +1,6 @@
 # 0006: Server lisensi, edisi Lite/Pro, unduhan, dan web demo
 
-- Status: **Proposed**. Task RTD-047 (server lisensi) dan turunannya (lihat Rencana implementasi)
+- Status: **Accepted** (pemilik produk, 2026-12-12: "setuju ADR 0006"). Task RTD-047 (server lisensi) dan turunannya (lihat Rencana implementasi)
 - Tanggal / owner: 2026-12-12 / Claude Code (keputusan bisnis dari Khoirul Mustofa, 2026-12-12)
 
 ## Context
@@ -89,5 +89,5 @@ Syarat & Ketentuan diperbarui dengan ketentuan lisensi (EULA): lisensi untuk sat
 1. **RTD-047:** edisi di produk/lisensi, kunci RSA, endpoint aktivasi, token, halaman aktivasi `/akun` dan admin, docs 03/04/09/14.
 2. **RTD-063:** checkout upgrade Lite ke Pro dan refund upgrade.
 3. **RTD-064:** rilis produk, unduhan ber-watermark, log unduhan.
-4. **RTD-065:** Web School 3.0.0 (repo `web-school`): klien lisensi baru, hapus `LITE`, edisi dari token, mode demo.
+4. **RTD-065:** Web School 3.0.0 (repo `web-school`, lokal `../web-school`): klien lisensi baru, hapus `LITE`, edisi dari token, mode demo.
 5. **RTD-066:** web demo `demo.rakitide.my.id` + EULA di Syarat & Ketentuan.
