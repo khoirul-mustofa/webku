@@ -113,4 +113,13 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+     * Balasan pembeli diarahkan ke kontak publik, karena email dikirim dari alamat noreply.
+     * Kosong = tanpa Reply-To.
+     */
+    'reply_to' => [
+        'address' => env('MAIL_REPLY_TO_ADDRESS') ?: env('SITE_CONTACT_EMAIL') ?: null,
+        'name' => env('MAIL_FROM_NAME', 'Example'),
+    ],
+
 ];

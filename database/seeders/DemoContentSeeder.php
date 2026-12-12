@@ -23,7 +23,35 @@ class DemoContentSeeder extends Seeder
             $c['slug'] => Category::updateOrCreate(['slug' => $c['slug']], $c),
         ]);
 
-        $articles = [
+        foreach (self::articles() as $a) {
+            $slug = str($a['title'])->slug()->toString();
+
+            Article::updateOrCreate(['slug' => $slug], [
+                'category_id' => $categories[$a['category']]->id,
+                'title' => $a['title'],
+                'excerpt' => $a['excerpt'],
+                'body' => $a['body'],
+                'status' => Article::STATUS_PUBLISHED,
+                'published_at' => now()->subDays($a['days_ago']),
+            ]);
+        }
+
+        foreach (self::products() as $p) {
+            $slug = str($p['name'])->slug()->toString();
+
+            Product::updateOrCreate(['slug' => $slug], $p + [
+                'currency' => 'IDR',
+                'status' => Product::STATUS_ACTIVE,
+            ]);
+        }
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function articles(): array
+    {
+        return [
             [
                 'category' => 'laravel',
                 'title' => 'Memulai Proyek Laravel 12 dengan Struktur yang Rapi',
@@ -67,21 +95,14 @@ class DemoContentSeeder extends Seeder
                 'days_ago' => 30,
             ],
         ];
+    }
 
-        foreach ($articles as $a) {
-            $slug = str($a['title'])->slug()->toString();
-
-            Article::updateOrCreate(['slug' => $slug], [
-                'category_id' => $categories[$a['category']]->id,
-                'title' => $a['title'],
-                'excerpt' => $a['excerpt'],
-                'body' => $a['body'],
-                'status' => Article::STATUS_PUBLISHED,
-                'published_at' => now()->subDays($a['days_ago']),
-            ]);
-        }
-
-        $products = [
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function products(): array
+    {
+        return [
             [
                 'name' => 'Rakit Invoice',
                 'tagline' => 'Aplikasi pembuatan invoice untuk UMKM dan freelancer.',
@@ -104,14 +125,18 @@ class DemoContentSeeder extends Seeder
                 'version' => '1.0.0',
             ],
         ];
+    }
 
-        foreach ($products as $p) {
-            $slug = str($p['name'])->slug()->toString();
-
-            Product::updateOrCreate(['slug' => $slug], $p + [
-                'currency' => 'IDR',
-                'status' => Product::STATUS_ACTIVE,
-            ]);
-        }
+    /**
+     * Slug konten demo; dipakai `app:preflight` untuk memperingatkan bila masih ada di production.
+     *
+     * @return array{articles: list<string>, products: list<string>}
+     */
+    public static function demoSlugs(): array
+    {
+        return [
+            'articles' => array_map(fn (array $a): string => str($a['title'])->slug()->toString(), self::articles()),
+            'products' => array_map(fn (array $p): string => str($p['name'])->slug()->toString(), self::products()),
+        ];
     }
 }

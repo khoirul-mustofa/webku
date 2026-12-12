@@ -61,3 +61,17 @@ Akun admin dibuat lewat `ssh rakitide`, lalu `cd rakitide-app && php artisan app
 
 - `.github/workflows/uptime.yml`: GitHub Actions setiap 15 menit mengecek `/`, `/login`, `/sitemap.xml` (harus 200, dengan retry) dan SSR beranda (`data-server-rendered`). Bila gagal, GitHub mengirim email ke akun yang terakhir mengubah jadwal `cron` workflow. Bisa dijalankan manual dari tab Actions (`workflow_dispatch`). Jadwal GitHub bisa terlambat beberapa menit, dan workflow terjadwal di repo publik nonaktif otomatis setelah 60 hari tanpa aktivitas repo (aktifkan lagi dari tab Actions).
 - Belum dipantau: umur backup terakhir (cek `ls -lt ~/backups` saat menyalin backup) dan error aplikasi (lihat `storage/logs`).
+
+## Go-live production di server yang sama (RTD-062)
+
+Keputusan pemilik produk (2026-12-12): production tetap di `rakitide.my.id`, yaitu server staging di atas dinaikkan menjadi production. Status: **Planned**, menunggu aktivasi akun Xendit live.
+
+`php artisan app:preflight` memeriksa syarat go-live dari kondisi nyata server: GAGAL wajib diperbaiki (exit code 1), PERINGATAN dicek manual. Jalankan setelah setiap langkah di bawah.
+
+1. **Xendit live** (setelah verifikasi bisnis disetujui): buat secret key mode live dengan permission Money-in write, atur URL webhook mode live ke `https://rakitide.my.id/webhooks/xendit`, salin verification token mode live. Metode pembayaran yang butuh dokumen tambahan diaktifkan dari dashboard Xendit.
+2. **`.env` server** (diedit pemilik/agent di server, tidak lewat chat): `APP_ENV=production`, `XENDIT_SECRET_KEY` dan `XENDIT_WEBHOOK_TOKEN` live, `SITE_OWNER_NAME` (nama pemilik/usaha untuk dokumen hukum), lalu `php artisan config:cache`. Dengan `APP_ENV=production`: robots.txt mengizinkan Google, 2FA admin tidak bisa dimatikan, seeder demo menolak jalan.
+3. **Akun:** buat admin asli (`app:create-staff --role=admin`), login dan aktifkan 2FA, lalu hapus akun demo `@rakitide.test`.
+4. **Konten:** ganti atau hapus artikel/produk contoh dari seeder; isi ikon dan screenshot produk asli.
+5. **Email:** email dikirim dari `noreply@rakitide.my.id` (SMTP cPanel), Reply-To ke `SITE_CONTACT_EMAIL`. DNS sudah punya SPF, DKIM (`default._domainkey`), DMARC `p=none`, MX. Uji skor di mail-tester.com sebelum go-live.
+6. **Transaksi uji live:** beli produk termurah dengan uang asli, cek order `paid`, lisensi terbit, email masuk inbox, lalu refund lewat dashboard Xendit + Admin → Pesanan.
+7. **Setelah live:** `app:preflight` tanpa GAGAL; daftarkan domain di Google Search Console dan kirim `https://rakitide.my.id/sitemap.xml`; perbarui CLAUDE.md (staging tidak lagi "tidak diindeks").
