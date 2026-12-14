@@ -20,6 +20,8 @@ return [
         // Nomor WhatsApp format internasional tanpa tanda plus, mis. 6281234567890.
         'whatsapp' => env('SITE_CONTACT_WHATSAPP') ?: null,
         'city' => env('SITE_CITY') ?: null,
+        // Alamat lengkap pengelola; tampil di halaman Kontak dan dokumen hukum.
+        'address' => env('SITE_ADDRESS') ?: null,
     ],
 
 ];

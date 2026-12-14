@@ -27,13 +27,13 @@ class PageController extends Controller
             'route' => 'pages.terms',
             'title' => 'Syarat & Ketentuan',
             'description' => 'Aturan penggunaan situs, pembelian, dan lisensi aplikasi digital.',
-            'updated' => '2026-12-12',
+            'updated' => '2026-12-14',
         ],
         'kebijakan-privasi' => [
             'route' => 'pages.privacy',
             'title' => 'Kebijakan Privasi',
             'description' => 'Data apa yang kami kumpulkan, untuk apa, dan hak Anda atas data tersebut.',
-            'updated' => '2026-12-12',
+            'updated' => '2026-12-14',
         ],
         'kebijakan-refund' => [
             'route' => 'pages.refund',
@@ -50,7 +50,7 @@ class PageController extends Controller
 
         $markdown = strtr(File::get(resource_path("markdown/{$slug}.md")), [
             '{app}' => config('app.name'),
-            '{owner}' => config('site.owner'),
+            '{owner}' => $this->ownerWithAddress(),
         ]);
 
         $updated = Carbon::parse($meta['updated']);
@@ -76,6 +76,7 @@ class PageController extends Controller
             'email' => $contact['email'],
             'whatsapp' => $contact['whatsapp'],
             'city' => $contact['city'],
+            'address' => $contact['address'] ?? null,
             'legalLinks' => $this->legalLinks(),
             'seo' => Seo::make(
                 title: 'Kontak',
@@ -83,6 +84,14 @@ class PageController extends Controller
                 canonical: route('pages.contact'),
             ),
         ]);
+    }
+
+    /** Nama pengelola untuk dokumen hukum, beserta alamat bila diisi. */
+    private function ownerWithAddress(): string
+    {
+        $address = config('site.contact.address');
+
+        return config('site.owner').($address ? ', beralamat di '.$address : '');
     }
 
     /**

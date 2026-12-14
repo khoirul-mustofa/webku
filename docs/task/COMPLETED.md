@@ -2,6 +2,17 @@
 
 Tambahkan task hanya setelah Definition of Done terpenuhi dan verifikasi benar-benar dilakukan.
 
+## RTD-074: Alamat pengelola situs di Kontak dan dokumen hukum
+
+- Owner/agent: Claude Code (2026-12-14), permintaan pemilik produk untuk melengkapi identitas pengelola (persiapan pengajuan ulang payment gateway)
+- Branch: `feat/RTD-074-site-owner-address`
+- Scope: env `SITE_ADDRESS` (`config('site.contact.address')`); halaman `/kontak` menampilkan alamat (fallback `SITE_CITY`); Syarat & Ketentuan dan Kebijakan Privasi menyebut "dikelola oleh {nama}, beralamat di {alamat}" bila diisi; tanggal `updated` kedua dokumen diperbarui.
+- Non-goals: alamat di footer, data bisnis lain (NPWP/NIB).
+
+Verifikasi:
+- `php artisan test --compact tests/Feature/LegalPagesTest.php`: 7 passed (91 assertions), termasuk test alamat baru.
+- `vendor/bin/pint --dirty`, `npm run build` berhasil.
+
 ## RTD-072: Server MCP untuk draf artikel dari AI + standar konten
 
 - Owner/agent: Claude Code (2026-12-12), ADR 0008 `Accepted` dengan koreksi pemilik produk: halaman publik tidak boleh menunjukkan artikel dibuat AI
