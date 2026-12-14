@@ -9,6 +9,7 @@ const props = defineProps({
     email: { type: String, default: null },
     whatsapp: { type: String, default: null },
     city: { type: String, default: null },
+    address: { type: String, default: null },
     legalLinks: { type: Array, required: true },
 });
 
@@ -82,7 +83,7 @@ const hasContact = computed(() => Boolean(props.email || props.whatsapp));
                     Baca dulu <Link href="/kebijakan-refund" class="font-medium text-brand-700 hover:text-brand-900">Kebijakan Refund</Link> untuk syarat dan prosesnya.
                 </p>
                 <p>
-                    Situs ini dikelola oleh {{ owner }}<template v-if="city">, {{ city }}</template>.
+                    Situs ini dikelola oleh {{ owner }}<template v-if="address">, {{ address }}</template><template v-else-if="city">, {{ city }}</template>.
                 </p>
             </div>
 

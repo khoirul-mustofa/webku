@@ -57,6 +57,18 @@ class LegalPagesTest extends TestCase
                 ->where('document.bodyHtml', fn (string $html) => str_contains($html, 'Pemilik Contoh')));
     }
 
+    public function test_terms_and_contact_show_the_owner_address_when_configured(): void
+    {
+        config(['site.owner' => 'Pemilik Contoh', 'site.contact.address' => 'Jl. Contoh No. 1, Bengkulu']);
+
+        $this->get(route('pages.terms'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('document.bodyHtml', fn (string $html) => str_contains($html, 'Pemilik Contoh, beralamat di Jl. Contoh No. 1, Bengkulu')));
+
+        $this->get(route('pages.contact'))
+            ->assertInertia(fn (Assert $page) => $page->where('address', 'Jl. Contoh No. 1, Bengkulu'));
+    }
+
     public function test_contact_page_shows_only_configured_channels(): void
     {
         config(['site.contact' => ['email' => 'halo@contoh.test', 'whatsapp' => null, 'city' => 'Yogyakarta']]);
